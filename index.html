@@ -12599,7 +12599,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
   });
 
   const stickerHint = (state.stickers && state.stickers.length && chatCfg.shareStickers)
-    ? `可用的表情包名称：${state.stickers.map(s => s.desc || '表情').slice(0, 10).join('、')}。${chat.isGroup ? '群聊斗图/接梗/情绪到了时，请积极穿插使用 [STICKER:名称] 发送表情包（可单独一条用 ||| 分隔，或写为 发言人：[STICKER:名称]）。' : '需要时可用独立片段 [STICKER:名称] 发送图片表情包。'}`
+    ? `可用的表情包名称：${state.stickers.map(s => s.desc || '表情').slice(0, 10).join('、')}。${chat.isGroup ? '群聊中各成员按各自习惯自然选择是否使用 [STICKER:名称]（使用时用 ||| 单独拆成一条，格式：发言人：[STICKER:名称]）。' : '需要时可用独立片段 [STICKER:名称] 发送图片表情包。'}`
     : '';
   const voiceRule = chatCfg.voiceChat
     ? '如果你想用发语音的方式说话（如撒娇、唱歌、睡前低语、懒得打字或情绪特别浓），可以在一条消息里使用 [VOICEMSG:你要说的语音内容]（可单独发一条，也可与其他气泡用 ||| 混发，最多 1~2 条）。'
@@ -13753,6 +13753,11 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         }else{
           senderFields = { senderNpcName: spPrefix };
         }
+      }else if(chat.isGroup){
+        // 若 AI 仍漏写了发言人前缀，默认沿用上一条非用户消息的发言人，避免串到默认群主身上
+        const prevAst = [...(chat.messages || [])].reverse().find(m => m && m.role === 'assistant' && !m.recalled);
+        if(prevAst?.senderCharId) senderFields = { senderCharId: prevAst.senderCharId };
+        else if(prevAst?.senderNpcName) senderFields = { senderNpcName: prevAst.senderNpcName };
       }
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'sticker',
