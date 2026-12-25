@@ -2160,7 +2160,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
         <div class="panel" id="msSinglePersonaPanel">
           <div class="panel-title"><h3>网上小设定</h3><span class="hint">ONLINE PERSONA</span></div>
           <div class="field" style="margin-bottom:6px;">
-            <label>TA 在线上的样子（选填，将与主设定自然融合）</label>
+            <label>TA 在线上的样子</label>
             <textarea id="msOnlinePersonaInput" rows="3" placeholder="网名、发消息习惯或线上反差…"></textarea>
           </div>
           <div class="btn-row" style="margin-top:4px;align-items:center;">
@@ -3679,6 +3679,13 @@ function normalizeState(p){
   if(merged.novelApi === undefined || String(merged.novelApi).includes('gutendex.com') || String(merged.novelApi).includes('openlibrary.org') || String(merged.novelApi).includes('zh.wikisource.org')) merged.novelApi = DEFAULT_STATE.novelApi;
   if(merged.webSearchApi === undefined || String(merged.webSearchApi).includes('zh.wikipedia.org') || String(merged.webSearchApi).includes('baike.baidu.com') || String(merged.webSearchApi).includes('duckduckgo.com') || String(merged.webSearchApi).includes('itunes.apple.com')) merged.webSearchApi = DEFAULT_STATE.webSearchApi;
   if(merged.mangaApi === undefined) merged.mangaApi = DEFAULT_STATE.mangaApi;
+  // 后台保留内置默认资源库链接，即使界面上录入新链接也不会丢失默认兜底
+  merged._builtinResourceApis = {
+    musicApi: DEFAULT_STATE.musicApi,
+    webSearchApi: DEFAULT_STATE.webSearchApi,
+    novelApi: DEFAULT_STATE.novelApi,
+    mangaApi: DEFAULT_STATE.mangaApi
+  };
   delete merged.animeApi;
   delete merged.mediaResults_anime;
   if(!merged.musicPlayMode) merged.musicPlayMode = 'one';
@@ -5506,7 +5513,11 @@ function buildSystemPrompt(ch, user, extra = ''){
     const todayIsoStr = dateISO();
     const todayScheds = (state.charLife?.schedule || []).filter(s => s.charId === ch.id && (!s.date || s.date === todayIsoStr || s.isoDate === todayIsoStr)).slice(0, 6);
     if(todayScheds.length){
-      chLines.push(`今日个人日程安排：${todayScheds.map(s => `${s.time || ''}「${s.title || '安排'}」${s.done ? '(已完成)' : '(待办/进行中)'}${s.note ? '·' + s.note : ''}`).join('；')}`);
+      const isDeviating = Math.random() < 0.28; // 25%~30% 概率偏离当前日程
+      const schedLines = todayScheds.map(s => `${s.time || ''}「${s.title || '安排'}」${s.done ? '(已完成)' : '(待办/进行中)'}${s.note ? '·' + s.note : ''}`).join('；');
+      chLines.push(`[后台隐形日程参考：今日日程表「${schedLines}」。${isDeviating ? '本轮触发约28%的临时偏离日程状态，你此刻并未按原定日程走，而是临时改做别的事或偷闲；' : '请基本按上述日程表与当前时间点对照，自行判断你此刻属于【空闲】、【在忙】还是【可沟通】状态，并据此决定回复的篇幅、语气与是否在忙。'}切勿在回复中直接暴露“日程表/隐形条件/系统判定”等字眼]`);
+    }else{
+      chLines.push(`[后台隐形状态参考：当前尚未生成今日日程表，请结合你的人设与当前现实时间，自行判断你此刻属于【空闲】、【在忙】还是【可沟通】状态，并据此自然调整回复节奏与内容，切勿暴露后台机制]`);
     }
     const chLoc = state.charLocations?.[ch.id];
     if(chLoc && chLoc.locName){
@@ -6242,7 +6253,8 @@ async function aiGenerate(kind, ch, extra = ''){
     instruction = `请以${chName}的性格、喜好与生活日常，构思一门「${chName}」最近正在报名学习的网课/兴趣技能课程。严格返回 JSON 对象：{"title":"课程名称","platform":"平台或讲师名","category":"技能分类（如手冲咖啡/油画/声乐/编程）","schedule":"上课时间与周期（如 每周二/四 20:00 · 共12课时）","price":"学费金额（如 ¥399.00）","progress":45,"note":"一句话学习心得与目标"}`;
   }else if(kind === 'schedule'){
     const todayIso = dateISO();
-    instruction = `今天是 ${todayIso}。请为${chName}生成今天（${todayIso}）一整天 24 小时从早到晚的具体日程安排（按时间顺序排满 5~7 条，覆盖早上、上午、下午、傍晚、晚上到睡前）。严格返回 JSON 数组（不要 markdown 说明），每项包含 time（如 "08:30"）、title（8字内）、note（25字内）：[{"time":"08:30","title":"事项标题","note":"简短备注"}]。`;
+    const nightScheduleHint = Math.random() < 0.20 ? '（特别提示：今晚深夜/凌晨时段可自然安排 1~2 条偏私密、夜游、失眠或深夜独处的夜间行程。）' : '';
+    instruction = `今天是 ${todayIso}。请为${chName}生成今天（${todayIso}）一整天 24 小时从早到晚的具体日程安排（按时间顺序排满 5~7 条，覆盖早上、上午、下午、傍晚、晚上到睡前）。${nightScheduleHint}严格返回 JSON 数组（不要 markdown 说明），每项包含 time（如 "08:30"）、title（8字内）、note（25字内）：[{"time":"08:30","title":"事项标题","note":"简短备注"}]。`;
   }else if(kind === 'memo'){
     instruction = `生成一条${chName}留给${uName}的短便签，18字以内。`;
   }else if(kind === 'anniversary'){
@@ -27920,17 +27932,19 @@ async function init(){
       if(!state.activeChatId && state.chats[0]) state.activeChatId = state.chats[0].id;
       renderStatusUser();
       updateNavAvatar();
-      renderAccountPanel();
       updateUnreadBadges();
       if(currentView === 'home' || !currentView) showView('home');
       else showView(currentView);
+      setTimeout(() => { try{ renderAccountPanel(); }catch(_){} }, 500);
+      if(state.currentTrack && state.currentTrack.previewUrl){
+        setTimeout(() => { try{ audio.src = state.currentTrack.previewUrl; }catch(_){} }, 300);
+      }
     }
     const pg = $('#appPage'); if(pg) pg.style.visibility = 'visible';
     if(typeof window._ensureBgBounds === 'function'){
-      window._ensureBgBounds();
       requestAnimationFrame(window._ensureBgBounds);
     }
-    setTimeout(checkAndOfferDraftRecovery, 350);
+    setTimeout(checkAndOfferDraftRecovery, 600);
   }else{
     _initCompleted = true;
     accountsReg.currentAccount = null;
