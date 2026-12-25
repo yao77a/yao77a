@@ -20372,7 +20372,7 @@ function renderApps(){
     return;
   }
   const isPinnedApp = a => a && (a.id === 'app_shop_default' || a.id === 'app_myshop_default');
-  const pinnedList = list.filter(isPinnedApp);
+  const pinnedList = list.filter(isPinnedApp).sort((a, b) => (a.id === 'app_shop_default' ? -1 : 1));
   const normalList = list.filter(a => !isPinnedApp(a));
   const orderedList = [...pinnedList, ...normalList];
   box.innerHTML = `<div class="app-list">` + orderedList.map((a, idx) => {
