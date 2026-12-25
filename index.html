@@ -612,6 +612,9 @@ html[data-is-dark="1"] .wallet-total{background:linear-gradient(135deg,#24222b,#
 .wallet-total .wt-label{font-size:10px;letter-spacing:1.5px;font-family:ui-monospace,monospace;opacity:.7;}
 .wallet-total .wt-amount{font-size:24px;font-weight:700;margin-top:4px;font-family:ui-monospace,monospace;}
 .bank-card{position:relative;height:128px;border-radius:16px;overflow:hidden;margin-bottom:12px;box-shadow:0 8px 22px var(--shadow);border:1px solid var(--line);cursor:pointer;color:#fff;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;background-size:cover;background-position:center;}
+.bank-sort-arrows{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;z-index:3;opacity:0;pointer-events:none;transition:opacity .18s ease;}
+.bank-card.show-sort .bank-sort-arrows{opacity:.85;pointer-events:auto;}
+.bank-sort-arrows button{width:20px;height:18px;border:none;border-radius:6px;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;}
 .bank-card .bc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
 .bank-card .bc-bank{font-size:10.5px;letter-spacing:1px;opacity:.9;}
 .bank-card .bc-name{font-size:12.5px;font-weight:700;margin-top:2px;}
@@ -1263,7 +1266,9 @@ html[data-glass="1"][data-is-dark="1"] .mini-btn.danger{
 .app-list{display:flex;flex-direction:column;gap:10px;}
 .quick-btn,.app-card,.app-drag-handle{-webkit-tap-highlight-color:transparent;outline:none;}
 .quick-btn:focus,.quick-btn:focus-visible{outline:none !important;border-color:var(--line) !important;}
-.app-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 12px var(--shadow);cursor:pointer;transition:border-color .18s;}
+.app-card{display:flex;align-items:center;gap:5px;padding:10px 10px 10px 6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 12px var(--shadow);cursor:pointer;transition:border-color .18s;}
+.app-sort-arrows{display:flex;flex-direction:column;gap:0;flex:none;max-width:0;opacity:0;overflow:hidden;margin-left:0;transition:max-width .18s ease,opacity .18s ease,margin .18s ease;}
+.app-card.show-sort .app-sort-arrows{max-width:22px;opacity:.5;margin-left:-2px;margin-right:2px;}
 .app-card:hover{border-color:var(--accent);}
 .app-icon-box{width:44px;height:44px;border-radius:13px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;}
 .app-icon-box.game{background:linear-gradient(135deg,var(--accent-soft),var(--card-2));color:var(--accent);}
@@ -2266,8 +2271,8 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
               <option value="30">30min</option>
               <option value="60">1hour</option>
               <option value="120">2hour</option>
-              <option value="-1">全天</option>
               <option value="0">不间隔</option>
+              <option value="-1">全天</option>
             </select>
           </div>
           <div class="setting-row" id="msBgAutoDiaryRow">
@@ -6231,7 +6236,9 @@ async function aiGenerate(kind, ch, extra = ''){
   const chName = ch?.name || '角色';
   const uName = user?.name || '我';
   let instruction = '';
-  if(kind === 'letters'){
+  if(kind === 'memo' && extra){
+    instruction = extra;
+  }else if(kind === 'letters'){
     instruction = `请以${chName}的性格、喜好与生活日常，构思一门「${chName}」最近正在报名学习的网课/兴趣技能课程。严格返回 JSON 对象：{"title":"课程名称","platform":"平台或讲师名","category":"技能分类（如手冲咖啡/油画/声乐/编程）","schedule":"上课时间与周期（如 每周二/四 20:00 · 共12课时）","price":"学费金额（如 ¥399.00）","progress":45,"note":"一句话学习心得与目标"}`;
   }else if(kind === 'schedule'){
     const todayIso = dateISO();
@@ -6246,7 +6253,8 @@ async function aiGenerate(kind, ch, extra = ''){
     instruction = extra || `用${chName}的口吻说一句话。`;
   }
   const sys = buildSystemPrompt(ch, user, instruction);
-  const res = await callAIWithStatus(sys, [{ role:'user', content: instruction }], 360);
+  const maxTok = kind === 'schedule' ? 900 : (extra ? 520 : 360);
+  const res = await callAIWithStatus(sys, [{ role:'user', content: instruction }], maxTok);
   if(!res.ok){
     toast(res.error);
     return null;
@@ -10221,6 +10229,7 @@ function openLetterToPicker(){
         ${c.id === state.letterToId ? '<span class="picker-check">✓</span>' : ''}
       </div>
     `).join('')}
+    </div>
   `);
   $$('#modal .picker-item').forEach(el => {
     el.onclick = () => {
@@ -10290,6 +10299,38 @@ function openLetterWriteModal(){
   };
 }
 
+async function refreshHomeTripleByChar(ch){
+  const targetCh = ch || getCurrentLifeChar() || (state.chars || [])[0];
+  if(!targetCh) return false;
+  const curUser = getCurrentUser();
+  const existingStr = (state.anniversaries || []).slice(0, 8).map(x => `${x.title}(${x.date})`).join('、') || '暂无';
+  const prompt = `今天是 ${dateISO()}。请以 ${targetCh.name} 的身份，一次性为 ${curUser?.name || '对方'} 生成首页的三项内容：\n1) memo：留给对方的短便签（18字以内）；\n2) quote：你的个性签名/心情短句（20字以内，不要引号）；\n3) anniv：替你们录入一个有意义的纪念日（避开已有：${existingStr}），含 title（10字内）和 date（YYYY-MM-DD）。\n严格返回 JSON 对象：{"memo":"...","quote":"...","anniv":{"title":"...","date":"YYYY-MM-DD"}}`;
+  const raw = await aiGenerate('memo', targetCh, prompt);
+  if(!raw) return false;
+  try{
+    const jm = raw.match(/\{[\s\S]*\}/);
+    if(jm){
+      const obj = JSON.parse(jm[0]);
+      if(obj.memo && String(obj.memo).trim()) state.stickyNote = String(obj.memo).trim();
+      if(obj.quote && String(obj.quote).trim()){
+        state.quote = String(obj.quote).trim();
+        state.homeQuote = state.quote;
+      }
+      if(obj.anniv && obj.anniv.date && /^\d{4}-\d{2}-\d{2}$/.test(String(obj.anniv.date).trim())){
+        if(!Array.isArray(state.anniversaries)) state.anniversaries = [];
+        const newAn = { id: uid('an'), title: String(obj.anniv.title || '纪念日').trim().slice(0, 12), date: String(obj.anniv.date).trim() };
+        state.anniversaries.unshift(newAn);
+        state.activeAnniversaryId = newAn.id;
+        state.annivDate = newAn.date;
+      }
+      saveState();
+      renderHome();
+      return true;
+    }
+  }catch(_){}
+  return false;
+}
+
 function openAIGenerateModal(kind, ch, currentText){
   if(kind === 'memo'){
     openModal(`
@@ -10297,18 +10338,20 @@ function openAIGenerateModal(kind, ch, currentText){
       <div class="field">
         <textarea id="aiGenEditInput" rows="3">${escapeHtml(state.stickyNote || '')}</textarea>
       </div>
-      <div class="btn-row">
+      <div class="btn-row" style="align-items:center;">
         <button class="btn accent" id="aiGenSave">保存</button>
-        <button class="btn" id="aiGenRefresh">写一条</button>
+        <button class="bare-icon-act" id="aiGenRefresh" type="button" title="一起刷新便签、纪念日与个性签名" aria-label="一起刷新便签、纪念日与个性签名" style="margin-left:auto;"><svg viewBox="0 0 24 24"><path d="M10 3l1.5 4.2L15.7 8.7l-4.2 1.5L10 14.4l-1.5-4.2L4.3 8.7l4.2-1.5z"/><path d="M18 13l.9 2.4L21.3 16.3l-2.4.9L18 19.6l-.9-2.4-2.4-.9 2.4-.9z"/></svg></button>
       </div>
     `);
     $('#modalClose')?.remove();
     $('#aiGenSave').onclick = () => { state.stickyNote = $('#aiGenEditInput').value.trim(); saveState(); closeModal(); renderHome(); };
     $('#aiGenRefresh').onclick = async () => {
-      const b = $('#aiGenRefresh'); b.textContent = '生成中…'; b.disabled = true;
-      const text = await aiGenerate('memo', ch);
-      if(text) $('#aiGenEditInput').value = text;
-      b.textContent = '写一条'; b.disabled = false;
+      const b = $('#aiGenRefresh'); b.classList.add('spin'); b.disabled = true;
+      const ok = await refreshHomeTripleByChar(ch);
+      if($('#aiGenEditInput')) $('#aiGenEditInput').value = state.stickyNote || '';
+      b.classList.remove('spin'); b.disabled = false;
+      if(ok) toast('已同步刷新便签、纪念日与签名');
+      else toast('生成失败，请重试');
     };
     return;
   }
@@ -10325,7 +10368,7 @@ function openAIGenerateModal(kind, ch, currentText){
         <div style="display:flex;gap:6px;align-items:center;">
           <input id="annivNewDate" type="date" style="flex:1;min-width:0;-webkit-appearance:none;appearance:none;min-height:0;height:36px;padding:0 10px;font-size:13px;line-height:36px;display:flex;align-items:center;box-sizing:border-box;">
           <button type="button" class="btn accent" id="annivAddBtn">+ 存入</button>
-          <button type="button" class="btn" id="annivAiCharBtn">录入</button>
+          <button type="button" class="bare-icon-act" id="annivAiCharBtn" title="一起刷新便签、纪念日与个性签名" aria-label="一起刷新便签、纪念日与个性签名"><svg viewBox="0 0 24 24"><path d="M10 3l1.5 4.2L15.7 8.7l-4.2 1.5L10 14.4l-1.5-4.2L4.3 8.7l4.2-1.5z"/><path d="M18 13l.9 2.4L21.3 16.3l-2.4.9L18 19.6l-.9-2.4-2.4-.9 2.4-.9z"/></svg></button>
         </div>
       </div>
       <div style="max-height:190px;overflow-y:auto;">
@@ -10355,43 +10398,17 @@ function openAIGenerateModal(kind, ch, currentText){
       saveState(); drawAnnivModal(); renderHome();
     };
     $('#annivAiCharBtn').onclick = async () => {
-      const targetCh = ch || getCurrentLifeChar() || state.chars[0];
-      if(!targetCh) return toast('先添加角色');
-      if(!state.api?.url || !state.api?.key){ promptConnectApiModal('使用该功能'); return; }
+      const targetCh = getCurrentLifeChar() || (state.chars || [])[0];
+      if(!targetCh) return toast('请先新建或选择一个角色');
       const b = $('#annivAiCharBtn');
-      b.textContent = '录入中…'; b.disabled = true;
-      try{
-        const curUser = getCurrentUser();
-        const existingStr = (state.anniversaries || []).slice(0, 8).map(x => `${x.title}(${x.date})`).join('、') || '暂无';
-        const prompt = `今天是 ${dateISO()}。请以 ${targetCh.name} 的身份，主动替你和 ${curUser?.name || '对方'} 录入一个有意义的纪念日（如初遇、第一次见面、某次难忘约会、或你的生日等；避开已有：${existingStr}）。严格返回 JSON 对象：{"title":"纪念日名称（10字内）","date":"YYYY-MM-DD"}`;
-        const raw = await aiGenerate('anniversary_entry', targetCh, prompt);
-        if(!raw) return;
-        let parsed = null;
-        try{
-          const m = raw.match(/\{[\s\S]*\}/);
-          if(m) parsed = JSON.parse(m[0]);
-        }catch(_){}
-        let title = String(parsed?.title || '').trim();
-        let date = String(parsed?.date || '').trim();
-        if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){
-          const dm = raw.match(/(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
-          if(dm) date = `${dm[1]}-${String(dm[2]).padStart(2,'0')}-${String(dm[3]).padStart(2,'0')}`;
-        }
-        if(!title){
-          title = raw.replace(/\{[\s\S]*\}/g, '').replace(/\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}日?/g, '').trim().slice(0, 12) || `${targetCh.name}的纪念日`;
-        }
-        if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){
-          toast('未能识别纪念日日期，请重试');
-          return;
-        }
-        const newAn = { id: uid('an'), title, date };
-        state.anniversaries.unshift(newAn);
-        state.activeAnniversaryId = newAn.id;
-        state.annivDate = date;
-        saveState(); drawAnnivModal(); renderHome();
-        toast(`${targetCh.name} 录入了「${title}」`);
-      }finally{
-        if($('#annivAiCharBtn')){ $('#annivAiCharBtn').textContent = '录入'; $('#annivAiCharBtn').disabled = false; }
+      if(b){ b.classList.add('spin'); b.disabled = true; }
+      const ok = await refreshHomeTripleByChar(targetCh);
+      if(b){ b.classList.remove('spin'); b.disabled = false; }
+      if(ok){
+        drawAnnivModal();
+        toast('已同步刷新便签、纪念日与签名');
+      }else{
+        toast('生成失败，请重试');
       }
     };
     $$('#modal [data-pickan]').forEach(row => {
@@ -10644,9 +10661,9 @@ function openQuoteModal(onDone){
   openModal(`
     <h3>编辑个性签名 / 引用</h3>
     <div class="field"><label>文本</label><textarea id="quoteInput" rows="3">${escapeHtml(state.homeQuote || '')}</textarea></div>
-    <div class="btn-row">
+    <div class="btn-row" style="align-items:center;">
       <button class="btn accent" id="quoteSave">保存</button>
-      <button class="btn" id="quoteAiGen" type="button">换一句</button>
+      <button class="bare-icon-act" id="quoteAiGen" type="button" title="一起刷新便签、纪念日与个性签名" aria-label="一起刷新便签、纪念日与个性签名" style="margin-left:auto;"><svg viewBox="0 0 24 24"><path d="M10 3l1.5 4.2L15.7 8.7l-4.2 1.5L10 14.4l-1.5-4.2L4.3 8.7l4.2-1.5z"/><path d="M18 13l.9 2.4L21.3 16.3l-2.4.9L18 19.6l-.9-2.4-2.4-.9 2.4-.9z"/></svg></button>
     </div>
   `);
   $('#quoteSave').onclick = () => {
@@ -10656,10 +10673,12 @@ function openQuoteModal(onDone){
   };
   $('#quoteAiGen').onclick = async () => {
     const btn = $('#quoteAiGen');
-    btn.textContent = '生成中…'; btn.disabled = true;
-    const text = await aiGenerate('quote', ch, `以${ch?.name || '角色'}的视角写一句 20 字以内的简短签名或心情句子，不要引号。`);
-    if(text) $('#quoteInput').value = text;
-    btn.textContent = '换一句'; btn.disabled = false;
+    btn.classList.add('spin'); btn.disabled = true;
+    const ok = await refreshHomeTripleByChar(ch);
+    if($('#quoteInput')) $('#quoteInput').value = state.homeQuote || state.quote || '';
+    btn.classList.remove('spin'); btn.disabled = false;
+    if(ok) toast('已同步刷新便签、纪念日与签名');
+    else toast('生成失败，请重试');
   };
 }
 
@@ -10722,7 +10741,7 @@ function openCharSwitchModal(){
   }).join('');
   openModal(`
     <h3>切换角色</h3>
-    ${listHtml || '<div class="empty">暂无</div>'}
+    <div style="max-height:168px;overflow-y:auto;padding-right:2px;scrollbar-width:thin;">${listHtml || '<div class="empty">暂无</div>'}</div>
     <div class="btn-row"><button class="btn accent" id="pickerAddChar">+ 新建</button></div>
   `);
   $$('#modal .picker-item').forEach(el => {
@@ -12198,6 +12217,7 @@ function handleChatSend(){
     chat.messages.push(createUserMsg({ type:'text', content: line, ...(idx === 0 && quoteObj ? { quote: quoteObj } : {}) }));
   });
   delete chat._replyQuote;
+  delete chat._fullDayFollowup;
   chat.awaitingReply = true;
   chat.updatedAt = Date.now();
   inp.value = '';
@@ -20339,7 +20359,11 @@ function renderApps(){
     box.innerHTML = `<div class="empty">还没有添加这类手机 APP，点击右上角「+ 添加 APP」添加你正在玩的游戏、购物软件或自己开一家小店</div>`;
     return;
   }
-  box.innerHTML = `<div class="app-list">` + list.map(a => {
+  const isPinnedApp = a => a && (a.id === 'app_shop_default' || a.id === 'app_myshop_default');
+  const pinnedList = list.filter(isPinnedApp);
+  const normalList = list.filter(a => !isPinnedApp(a));
+  const orderedList = [...pinnedList, ...normalList];
+  box.innerHTML = `<div class="app-list">` + orderedList.map((a, idx) => {
     const cat = a.category || 'other';
     const catLabel = APP_CAT_LABELS[cat] || '应用';
     const subTxt = cat === 'myshop'
@@ -20348,16 +20372,25 @@ function renderApps(){
     const appIconInner = a.id === 'app_shop_default'
       ? `<span style="font-size:24px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;">🐰</span>`
       : (cat === 'shop'
-        ? `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 11.5a2 2 0 0 1-2 1.8H9a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>`
+        ? `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 10.5a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/></svg>`
         : (cat === 'myshop'
           ? `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-4h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>`
           : (cat === 'game'
             ? `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4"/><circle cx="15.5" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="17.5" cy="14" r=".8" fill="currentColor" stroke="none"/></svg>`
             : escapeHtml((a.name || 'A').charAt(0)))));
+    const iconBoxClass = cat === 'myshop' ? 'shop' : cat;
+    const normIdx = normalList.findIndex(x => x.id === a.id);
+    const hasPrev = !isPinnedApp(a) && normIdx > 0;
+    const hasNext = !isPinnedApp(a) && normIdx >= 0 && normIdx < normalList.length - 1;
+    const sortArrows = (!isPinnedApp(a) && orderedList.length >= 3 && normalList.length >= 2) ? `
+      <div class="app-sort-arrows">
+        ${hasPrev ? `<button type="button" class="bare-icon-act app-move-btn" data-appmove="up" data-appid="${a.id}" title="上移" aria-label="上移" style="width:16px;height:14px;padding:0;display:grid;place-items:center;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>` : ''}
+        ${hasNext ? `<button type="button" class="bare-icon-act app-move-btn" data-appmove="down" data-appid="${a.id}" title="下移" aria-label="下移" style="width:16px;height:14px;padding:0;display:grid;place-items:center;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>` : ''}
+      </div>` : '';
     return `
       <div class="app-card" data-appid="${a.id}" style="position:relative;z-index:1;">
-        <span class="app-drag-handle" title="拖动排序" style="cursor:grab;color:var(--muted);font-size:14px;padding:2px 4px 2px 0;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;">⋮⋮</span>
-        <div class="app-icon-box ${cat}">${appIconInner}</div>
+        ${sortArrows}
+        <div class="app-icon-box ${iconBoxClass}">${appIconInner}</div>
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
             <span style="font-size:13.5px;font-weight:700;color:var(--ink);">${escapeHtml(a.name)}</span>
@@ -20400,76 +20433,49 @@ function renderApps(){
         }, '卸载');
       };
     }
-    el.onclick = () => openAppDetailModal(id);
+    let swipeStartX = 0, swipeStartY = 0, didSwipe = false;
+    el.addEventListener('pointerdown', e => {
+      swipeStartX = e.clientX;
+      swipeStartY = e.clientY;
+      didSwipe = false;
+    });
+    el.addEventListener('pointerup', e => {
+      const dx = e.clientX - swipeStartX;
+      const dy = Math.abs(e.clientY - swipeStartY);
+      if(dy < 30 && Math.abs(dx) > 26){
+        didSwipe = true;
+        if(dx > 0 && el.querySelector('.app-sort-arrows')){
+          box.querySelectorAll('.app-card.show-sort').forEach(c => { if(c !== el) c.classList.remove('show-sort'); });
+          el.classList.add('show-sort');
+        }else if(dx < 0){
+          el.classList.remove('show-sort');
+        }
+      }
+    });
+    el.onclick = () => {
+      if(didSwipe){ didSwipe = false; return; }
+      openAppDetailModal(id);
+    };
   });
-  // APP 列表拖动排序（兼容桌面端 dragover/drop 与移动端长按/拖动手柄 touch/pointer）
-  let dragAppId = '';
-  const reorderApps = (fromId, toId) => {
-    if(!fromId || !toId || fromId === toId || !Array.isArray(state.userApps)) return;
-    const fromIdx = state.userApps.findIndex(x => x.id === fromId);
-    const toIdx = state.userApps.findIndex(x => x.id === toId);
-    if(fromIdx < 0 || toIdx < 0) return;
-    const [moved] = state.userApps.splice(fromIdx, 1);
-    state.userApps.splice(toIdx, 0, moved);
-    saveState();
-    const fromEl = box.querySelector(`.app-card[data-appid="${fromId}"]`);
-    const toEl = box.querySelector(`.app-card[data-appid="${toId}"]`);
-    if(fromEl && toEl && fromEl.parentNode === toEl.parentNode){
-      if(fromIdx < toIdx) toEl.after(fromEl);
-      else toEl.before(fromEl);
-    }
-  };
-  box.querySelectorAll('.app-card').forEach(el => {
-    el.addEventListener('dragstart', e => {
-      dragAppId = el.dataset.appid || '';
-      el.style.opacity = '0.55';
-      if(e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-    });
-    el.addEventListener('dragend', () => {
-      el.style.opacity = '';
-      dragAppId = '';
-    });
-    el.addEventListener('dragover', e => {
-      if(!dragAppId || dragAppId === el.dataset.appid) return;
+  box.querySelectorAll('.app-move-btn').forEach(btn => {
+    btn.onclick = e => {
       e.preventDefault();
-    });
-    el.addEventListener('drop', e => {
-      e.preventDefault();
-      const targetId = el.dataset.appid || '';
-      if(dragAppId && targetId && dragAppId !== targetId) reorderApps(dragAppId, targetId);
-    });
-    const handle = el.querySelector('.app-drag-handle');
-    if(handle){
-      handle.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
-      handle.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
-      handle.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        if(document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
-        const startId = el.dataset.appid || '';
-        el.style.opacity = '0.6';
-        try{ handle.setPointerCapture(e.pointerId); }catch(_){}
-        const onMove = ev => {
-          ev.preventDefault();
-          const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.app-card');
-          const hitId = hit?.dataset?.appid || '';
-          if(hitId && hitId !== startId){
-            reorderApps(startId, hitId);
-            cleanup();
-          }
-        };
-        const cleanup = () => {
-          el.style.opacity = '';
-          try{ handle.releasePointerCapture(e.pointerId); }catch(_){}
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', cleanup);
-          window.removeEventListener('pointercancel', cleanup);
-        };
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', cleanup);
-        window.addEventListener('pointercancel', cleanup);
-      });
-    }
+      e.stopPropagation();
+      const id = btn.dataset.appid || '';
+      const dir = btn.dataset.appmove;
+      if(!id || !Array.isArray(state.userApps)) return;
+      const curListIdx = normalList.findIndex(x => x.id === id);
+      if(curListIdx < 0) return;
+      const targetListIdx = dir === 'up' ? curListIdx - 1 : curListIdx + 1;
+      if(targetListIdx < 0 || targetListIdx >= normalList.length) return;
+      const targetId = normalList[targetListIdx].id;
+      const fromIdx = state.userApps.findIndex(x => x.id === id);
+      const toIdx = state.userApps.findIndex(x => x.id === targetId);
+      if(fromIdx < 0 || toIdx < 0) return;
+      [state.userApps[fromIdx], state.userApps[toIdx]] = [state.userApps[toIdx], state.userApps[fromIdx]];
+      saveState();
+      renderApps();
+    };
   });
   });
 }
@@ -21209,7 +21215,9 @@ const THEATER_THEMES_POOL = [
   // 情绪张力 / 暗流 / 日常切片
   '嘴硬心软当场抓包', '秘密半揭未揭的试探', '冷战破冰·谁先递台阶', '醋意/占有欲/胜负欲暗涌',
   '暴雨停电夜·烛光与秘密', '深夜路边摊/大排档烟火气', '生病被强行按住照顾', '翻箱倒柜挖出陈年黑历史',
-  '假装失忆/故意装傻试探', '事后余温与没说出口的话', '双人临时出逃计划', '异地同频·同一时刻的另一边'
+  '假装失忆/故意装傻试探', '事后余温与没说出口的话', '双人临时出逃计划', '异地同频·同一时刻的另一边',
+  // 微醺亲密 / 情欲张力
+  '深夜微醺·擦枪走火的瞬间', '衣衫半解·失控边缘的试探', '耳鬓厮磨·呼吸交错的盲区', '事后清晨·凌乱床单与余温'
 ];
 const THEATER_FORMATS_POOL = [
   '电影感动作场景（开篇直接切入动作或冲突，拒绝慢吞吞抒情开头）',
@@ -22037,7 +22045,7 @@ function renderWallet(){
   $('#walletTotal').textContent = '¥ ' + total.toFixed(2) + (hasUnlimFam ? ' + 无限亲情卡' : '');
   const box = $('#bankList');
   if(!state.bankCards.length){ box.innerHTML = `<div class="empty">暂无</div>`; return; }
-  box.innerHTML = state.bankCards.map(c => {
+  box.innerHTML = state.bankCards.map((c, idx) => {
     const useDefaultThemeCard = !c.image && (c.transparentStyle || (!c.color1 && !c.color2));
     const bg = c.image
       ? `background-image:url('${escapeAttr(c.image)}');background-size:cover;background-position:center;`
@@ -22047,8 +22055,16 @@ function renderWallet(){
     const balTxt = (c.isFamily && c.unlimited) ? '∞ 无限额度' : `¥ ${(parseFloat(c.balance) || 0).toFixed(2)}`;
     const famPartner = c.isFamily ? (getChar(c.partnerId)?.name || c.partnerName || 'TA') : '';
     const isDef = defCard && defCard.id === c.id;
+    const hasPrev = idx > 0;
+    const hasNext = idx < state.bankCards.length - 1;
+    const bankSortArrows = state.bankCards.length >= 2 ? `
+      <div class="bank-sort-arrows">
+        ${hasPrev ? `<button type="button" data-bankmove="up" data-id="${c.id}" title="上移" aria-label="上移"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>` : ''}
+        ${hasNext ? `<button type="button" data-bankmove="down" data-id="${c.id}" title="下移" aria-label="下移"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>` : ''}
+      </div>` : '';
     return `
       <div class="bank-card ${c.isFamily ? 'is-family' : ''}" data-id="${c.id}" style="${bg}">
+        ${bankSortArrows}
         <div class="bc-tools">
           <button data-act="setdefault" style="${isDef ? 'background:rgba(255,255,255,.38);font-weight:700;' : ''}">${isDef ? '主卡' : '设为主卡'}</button>
           <button data-act="edit">${c.isFamily ? '管理' : '编辑'}</button>
@@ -22070,7 +22086,34 @@ function renderWallet(){
   box.querySelectorAll('.bank-card').forEach(el => {
     const id = el.dataset.id;
     const card = state.bankCards.find(x => x.id === id);
+    let swX = 0, swY = 0, didSw = false;
+    el.addEventListener('pointerdown', e => { swX = e.clientX; swY = e.clientY; didSw = false; });
+    el.addEventListener('pointerup', e => {
+      const dx = e.clientX - swX, dy = Math.abs(e.clientY - swY);
+      if(dy < 30 && Math.abs(dx) > 26){
+        didSw = true;
+        if(dx > 0 && el.querySelector('.bank-sort-arrows')){
+          box.querySelectorAll('.bank-card.show-sort').forEach(c => { if(c !== el) c.classList.remove('show-sort'); });
+          el.classList.add('show-sort');
+        }else if(dx < 0){
+          el.classList.remove('show-sort');
+        }
+      }
+    });
+    el.querySelectorAll('[data-bankmove]').forEach(mb => {
+      mb.onclick = e => {
+        e.preventDefault(); e.stopPropagation();
+        const dir = mb.dataset.bankmove;
+        const curIdx = state.bankCards.findIndex(x => x.id === id);
+        if(curIdx < 0) return;
+        const tgtIdx = dir === 'up' ? curIdx - 1 : curIdx + 1;
+        if(tgtIdx < 0 || tgtIdx >= state.bankCards.length) return;
+        [state.bankCards[curIdx], state.bankCards[tgtIdx]] = [state.bankCards[tgtIdx], state.bankCards[curIdx]];
+        saveState(); renderWallet();
+      };
+    });
     el.onclick = () => {
+      if(didSw){ didSw = false; return; }
       if(card?.isFamily) openFamilyCardManageModal(card);
     };
     el.querySelector('[data-act="setdefault"]').onclick = e => {
@@ -24383,6 +24426,24 @@ function bindEvents(){
       pressTimer = null;
       longFired = true;
       await triggerCharReplyByLongPress();
+      // 全天模式（autoMessage && autoMessageMinMinutes === -1）下，长按生成完成后定点 3-5 / 5-10 / 10-30 分钟随机扫描回信
+      const curChat = getActiveChat();
+      if(curChat && !curChat.isGroup){
+        const cCfg = getChatSettingsFor(curChat);
+        const cCh = getChar(curChat.charId);
+        const isCharBusy = !!(cCh && (/忙|开会|上课|开车|洗澡|工作|加班|睡觉|休息中/.test(String(cCh.moodState || '')) || (Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.charId === cCh.id && t.status === 'pending' && Number(t.dueAt) > Date.now()))));
+        if(cCfg.autoMessage && Number(cCfg.autoMessageMinMinutes) === -1 && !isCharBusy){
+          const bucketRoll = Math.random();
+          const mins = bucketRoll < 0.34
+            ? (3 + Math.random() * 2)
+            : (bucketRoll < 0.68 ? (5 + Math.random() * 5) : (10 + Math.random() * 20));
+          curChat._fullDayFollowup = {
+            dueAt: Date.now() + Math.round(mins * 60 * 1000),
+            done: false
+          };
+          saveState();
+        }
+      }
     }, 520);
   };
   const cancelPress = () => { if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; } };
@@ -27994,7 +28055,85 @@ async function init(){
       }
     }
   }, 15000);
-  setTimeout(() => { processDueScheduledTasks(); }, 1800);
+  setTimeout(() => { processDueScheduledTasks(); }, 3500);
+  // 全天模式长按定点回信：仅在存在待触发定点任务时扫描，且降低空转频率至每 3 秒一次
+  setInterval(() => {
+    if(!state.api?.url || !state.api?.key) return;
+    const chats = state.chats;
+    if(!Array.isArray(chats) || !chats.some(c => c && c._fullDayFollowup)) return;
+    const now = Date.now();
+    chats.forEach(chat => {
+      if(!chat || chat.isGroup || chat.replying || !chat._fullDayFollowup) return;
+      const cCfg = getChatSettingsFor(chat);
+      if(!cCfg.autoMessage || Number(cCfg.autoMessageMinMinutes) !== -1) return;
+      const cCh = getChar(chat.charId);
+      const isBrokenRel = !cCh || cCh.blockedChat || cCh.contactDeleted || cCh.blockedByCharChat || cCh.charDeletedUser || cCh.blockedPhone || cCh.blockedSms || cCh.blockedIns || /决裂|拉黑|绝交|断联/.test(String(cCh.relationToUser || ''));
+      if(isBrokenRel) return;
+      const isBusy = /忙|开会|上课|开车|洗澡|工作|加班|睡觉|休息中/.test(String(cCh.moodState || '')) || (Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.charId === cCh.id && t.status === 'pending' && Number(t.dueAt) > now));
+      if(isBusy){
+        chat._fullDayFollowup.done = true;
+        return;
+      }
+      const fu = chat._fullDayFollowup;
+      // 1) 首轮定点（3-5 / 5-10 / 10-30 分钟）
+      if(!fu.done){
+        if(now < Number(fu.dueAt || 0)) return;
+        fu.done = true;
+        fu.firstTriggeredAt = now;
+        const r = Math.random();
+        if(r < 0.45){
+          // 提高不回信息概率至 45%
+          saveState();
+          return;
+        }
+        if(r < 0.72){
+          // 27% 概率正常回信息
+          saveState();
+          requestAIReply(chat, 'auto');
+        }else{
+          // 28% 概率轻追问
+          saveState();
+          requestAIReply(chat, { type: 'auto', followupHint: '（你过了一会儿看手机发现对方还没回你消息，可以自然地轻问一句怎么没回、在忙什么，或顺着刚才的话题再追问一句）' });
+        }
+        return;
+      }
+      // 2) 过去 24 小时用户仍未回消息：触发低强度轻度焦虑（2~4条关心询问）
+      const anchorAt = Number(fu.firstTriggeredAt || fu.dueAt || 0);
+      if(!fu.mildAnxietyDone && anchorAt > 0 && (now - anchorAt) >= 24 * 3600 * 1000){
+        fu.mildAnxietyDone = true;
+        if(Math.random() < 0.65){
+          saveState();
+          requestAIReply(chat, {
+            type: 'auto',
+            followupHint: '（已经过去 24 小时对方还没回消息，你心里有点犯嘀咕和轻度焦虑，自然地发 2~4 条消息问问对方是不是在忙、怎么一天没音讯，用 ||| 分隔气泡）'
+          });
+        }else{
+          saveState();
+        }
+        return;
+      }
+      // 3) 过去 48 小时用户仍未回消息：大概率（80%）触发因担心失踪而焦急的连续消息轰炸（30~50条），并联动电话、短信、动态、手机记录与日记，直到用户回消息才重置
+      if(!fu.bombardDone && anchorAt > 0 && (now - anchorAt) >= 48 * 3600 * 1000){
+        fu.bombardDone = true;
+        if(Math.random() < 0.80){
+          // 同步生成一条担忧短信
+          if(!Array.isArray(state.smsMessages)) state.smsMessages = [];
+          state.smsMessages.unshift({
+            id: uid('sms'), dir: 'in', peerId: cCh.id, peerName: cCh.name, phone: cCh.phoneNum || '',
+            body: `你在哪？两天没回消息了，看到短信回我一下，我很担心你。`, time: `${monthDay()} ${nowHM()}`
+          });
+          if(state.unread) state.unread.sms = (Number(state.unread.sms) || 0) + 1;
+          saveState();
+          requestAIReply(chat, {
+            type: 'auto',
+            followupHint: `（已经过去整整 48 小时对方完全失联没有回消息，你极度焦急、担心对方是不是出事或失踪了！请情绪崩溃/焦急地连续发送 30~50 条短消息轰炸（用 ||| 分隔每一条，每条简短真实，如连环追问、打电话没接、到处找人、报平安要求等），并在其中穿插附带：[CALLME:你到底在哪怎么不接电话]、[POST_MOMENT:有人联系得上${getCurrentUser()?.name || 'TA'}吗，两天没消息了好担心|]、[POST_INS:联系不上你，看到请回话|]、[WRITE_DIARY:失联第48小时|整整两天没回消息，心里慌得不行，一直刷手机等回复…]）`
+          });
+        }else{
+          saveState();
+        }
+      }
+    });
+  }, 3000);
   // 每天 20:00 后弹出一次定时保存提示，点击跳转到「设置」数据槽页面
   setInterval(() => {
     const nowD = new Date();
@@ -28011,7 +28150,7 @@ async function init(){
       }
     }
   }, 60000);
-  setTimeout(() => { processDaytimeAutoBacklog(); }, 2600);
+  setTimeout(() => { processDaytimeAutoBacklog(); }, 4200);
 }
 
 function getDaytimeWindowByMonth(d = new Date()){
