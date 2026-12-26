@@ -11301,12 +11301,18 @@ function renderHomeCharCards(){
     const playBtn = $('#homeMindPlayBtn');
     if(playBtn) playBtn.onclick = async () => {
       if(!state.api?.url || !state.api?.key) return promptConnectApiModal('生成脑内小剧场');
-      playBtn.disabled = true; playBtn.textContent = '构想中…';
+      const oldHtml = playBtn.innerHTML;
+      playBtn.disabled = true; playBtn.style.opacity = '.45';
       try{
         const uName = getCurrentUser()?.name || '你';
         const sys = `你是角色「${ch.name}」。请生成一段你的脑内小剧场（1~3句），可以是独白，也可以是你自己扮演自己和别人对话。严格返回 JSON 数组：[{"side":"right","name":"${ch.name}","text":"..."},{"side":"left","name":"脑海里的${uName}","text":"..."}]`;
         const res = await callAIWithStatus(sys, [{ role: 'user', content: '开始你的脑内小剧场。' }], 260, { skipAutoTranslate: true });
-        const m = String(res || '').match(/\[[\s\S]*\]/);
+        const rawText = (res && typeof res === 'object') ? (res.text || '') : String(res || '');
+        if(res && typeof res === 'object' && !res.ok && !rawText){
+          toast(res.error || '生成失败');
+          return;
+        }
+        const m = rawText.match(/\[[\s\S]*\]/);
         if(m){
           const parsed = JSON.parse(m[0]);
           if(!Array.isArray(state.charLife.mindTheater)) state.charLife.mindTheater = [];
@@ -11319,7 +11325,7 @@ function renderHomeCharCards(){
           toast('生成格式异常，请重试');
         }
       }catch(_){ toast('生成失败'); }
-      finally{ playBtn.disabled = false; playBtn.textContent = '生成幻想'; }
+      finally{ playBtn.disabled = false; playBtn.style.opacity = '1'; playBtn.innerHTML = oldHtml; }
     };
   }
 
@@ -11497,12 +11503,20 @@ function renderHomeCharCards(){
       genPushBtn.disabled = true; genPushBtn.style.opacity = '.45';
       try{
         const res = await callAIWithStatus('你是文艺刊物编辑。请生成一条今日每日推送，严格返回 JSON：{"title":"4~8字标题","body":"25~50字温柔短句","imgPrompt":"10~18个英文单词的唯美摄影画面描述"}', [{ role: 'user', content: '生成今天的每日推送' }], 220, { skipAutoTranslate: true });
-        const m = String(res || '').match(/\{[\s\S]*\}/);
+        const rawText = (res && typeof res === 'object') ? (res.text || '') : String(res || '');
+        if(res && typeof res === 'object' && !res.ok && !rawText){
+          toast(res.error || '生成失败');
+          return;
+        }
+        const m = rawText.match(/\{[\s\S]*\}/);
         if(m){
           const parsed = JSON.parse(m[0]);
           state.dailyPush = { date: todayKey, title: parsed.title || '今日拾光', body: parsed.body || '', imgPrompt: parsed.imgPrompt || '' };
           saveState();
           renderHomeCharCards();
+          toast('每日推送已生成');
+        }else{
+          toast('生成格式异常，请重试');
         }
       }catch(_){ toast('生成失败'); }
       finally{ genPushBtn.disabled = false; genPushBtn.style.opacity = '1'; }
