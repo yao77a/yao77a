@@ -20085,7 +20085,10 @@ function renderCharlife(){
       ${innerWallUrl ? `<img class="cphone-wall-bg" src="${escapeAttr(innerWallUrl)}" alt="">` : ''}
       <div class="cphone-bar">
         <span>${escapeHtml(ch?.name || '')}'s Phone</span>
-        <span>${nowHM()}</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;">
+          <span>${nowHM()}</span>
+          <button type="button" id="cphoneLockBtn" title="锁屏" aria-label="锁屏" style="border:none;background:transparent;color:inherit;padding:0;cursor:pointer;display:inline-flex;align-items:center;opacity:.78;"><svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+        </span>
       </div>
       <div class="cphone-screen" id="cphoneScreen">${buildPhoneScreenHtml()}</div>
       <div class="cphone-apps" id="cphoneCarousel">
@@ -20134,7 +20137,8 @@ function renderCharlife(){
       toast('已恢复默认壁纸');
     };
   };
-  if($('#cphoneLockBtn')) $('#cphoneLockBtn').onclick = () => {
+  const lockBtn = box.querySelector('#cphoneLockBtn');
+  if(lockBtn) lockBtn.onclick = () => {
     if(ch) delete charPhoneUnlockedSession[ch.id];
     window._cphoneTempUnlocked = false;
     if(typeof currentView !== 'undefined' && currentView === 'charphone' && typeof renderCharphoneView === 'function') renderCharphoneView();
