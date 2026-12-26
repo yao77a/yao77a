@@ -11399,15 +11399,18 @@ function autoTickExpiredCharSchedules(){
   if(!Array.isArray(list) || !list.length) return;
   const todayIso = dateISO();
   const nowHm = nowHM();
-  let changed = false;
-  list.forEach(s => {
+  const beforeLen = list.length;
+  // 当日过了就清空：移除早于今天的旧日程
+  state.charLife.schedule = list.filter(s => {
+    if(!s) return false;
+    const sIso = s.isoDate || (s.date && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : '');
+    if(sIso && sIso < todayIso) return false;
+    return true;
+  });
+  let changed = state.charLife.schedule.length !== beforeLen;
+  state.charLife.schedule.forEach(s => {
     if(!s || s.done) return;
     const sIso = s.isoDate || (s.date && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : '');
-    if(sIso && sIso < todayIso){
-      s.done = true;
-      changed = true;
-      return;
-    }
     if(!sIso || sIso === todayIso){
       const m = String(s.time || '').match(/(\d{1,2}):(\d{2})(?:\s*[-~～]\s*(\d{1,2}):(\d{2}))?/);
       if(m){
@@ -11434,15 +11437,18 @@ function autoTickExpiredUserSchedules(){
   if(!Array.isArray(list) || !list.length) return;
   const todayIso = dateISO();
   const nowHm = nowHM();
-  let changed = false;
-  list.forEach(s => {
+  const beforeLen = list.length;
+  // 当日过了就清空：移除早于今天的旧日程
+  u.schedules = list.filter(s => {
+    if(!s) return false;
+    const sIso = s.date && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : '';
+    if(sIso && sIso < todayIso) return false;
+    return true;
+  });
+  let changed = u.schedules.length !== beforeLen;
+  u.schedules.forEach(s => {
     if(!s || s.done) return;
     const sIso = s.date && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : '';
-    if(sIso && sIso < todayIso){
-      s.done = true;
-      changed = true;
-      return;
-    }
     if(!sIso || sIso === todayIso){
       const endRaw = s.endTime || s.startTime || s.time || '';
       const m = String(endRaw).match(/(\d{1,2}):(\d{2})(?:\s*[-~～]\s*(\d{1,2}):(\d{2}))?/);
