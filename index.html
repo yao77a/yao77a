@@ -90,11 +90,31 @@ img:not([data-allow-longpress]){pointer-events:auto;}
 .content::-webkit-scrollbar{display:none;}
 .content.chat-mode{padding:0;overflow:hidden;display:flex;flex-direction:column;}
 .view{display:none;}
-.view.active{display:block;animation:fade .18s ease;}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.view.active{display:block;animation:fade .14s cubic-bezier(.22,1,.36,1);will-change:opacity,transform;}
+.view[data-view="moments"].active{animation:momentsEnter .42s cubic-bezier(.16,1,.3,1);transform-origin:center 28%;}
+.view[data-view="moments"].leaving{display:block !important;pointer-events:none;animation:momentsLeave .26s cubic-bezier(.4,0,1,1) forwards;transform-origin:center 28%;}
+.view[data-view="moments"].active .moment-card{animation:momentCardIn .46s cubic-bezier(.16,1,.3,1) both;}
+.view[data-view="moments"].active .moment-card:nth-child(1){animation-delay:.04s;}
+.view[data-view="moments"].active .moment-card:nth-child(2){animation-delay:.09s;}
+.view[data-view="moments"].active .moment-card:nth-child(3){animation-delay:.14s;}
+.view[data-view="moments"].active .moment-card:nth-child(n+4){animation-delay:.18s;}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes momentsEnter{
+  0%{opacity:0;transform:translateY(36px) scale(.92);filter:blur(6px);}
+  65%{opacity:1;transform:translateY(-3px) scale(1.008);filter:blur(0);}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0);}
+}
+@keyframes momentsLeave{
+  0%{opacity:1;transform:translateY(0) scale(1);filter:blur(0);}
+  100%{opacity:0;transform:translateY(28px) scale(.93);filter:blur(5px);}
+}
+@keyframes momentCardIn{
+  0%{opacity:0;transform:translateY(22px) scale(.96);}
+  100%{opacity:1;transform:translateY(0) scale(1);}
+}
 /* 全局防卡顿：为非当前页面与超长卡片列表节省渲染/排版开销，点击响应即时 */
 button,.btn,.mini-btn,.tab,.cap,.dock-btn,.quick-btn,.contact-card,.post-card,.app-card,.fanfic-card,.ins-post-card,.msg-card,.switch,.bare-icon-act,.bare-del-btn,.plus-btn,.send-pink,.profile-strip,.char-strip,.glass-memo,.thumb-card,.music-card,.mask-switch-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
-.content,.chat-messages,.modal-card,.chat-drawer,.lore-mount-list,.thread-floors,.vc-transcript,.bond-quote{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;}
+.content,.chat-messages,.modal-card,.chat-drawer,.lore-mount-list,.thread-floors,.vc-transcript,.bond-quote{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
 .view:not(.active){content-visibility:hidden;}
 .post-card,.fanfic-card,.ins-post-card,.app-card,.moment-card,.contact-card,.lore-book-card,.diary-card-user,.msg-row{contain:layout style;}
 .view[data-view="chat"].active{display:flex;flex-direction:column;flex:1;min-height:0;}
@@ -443,27 +463,24 @@ html[data-is-dark="1"] .send-pink{background:rgba(255,255,255,.14);color:#fff;bo
 .tab.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
 .charlife-wrap{display:flex;flex-direction:column;gap:12px;}
 
-.archive-box{border:1px solid var(--line-2);background:var(--card);padding:16px;border-radius:4px;margin-bottom:16px;font-family:ui-monospace,Menlo,monospace;}
-.archive-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;gap:12px;}
-.archive-name{font-family:"Songti SC",Georgia,serif;font-size:20px;font-weight:700;color:var(--ink);letter-spacing:1px;margin:2px 0 4px;}
-.archive-code{font-size:9.5px;letter-spacing:1.5px;color:var(--ink-3);}
-.archive-avatar{width:60px;height:72px;border:1px solid var(--line-2);background:linear-gradient(160deg,var(--card-2),var(--accent-soft));display:grid;place-items:center;flex:none;overflow:hidden;font-size:22px;color:var(--ink);}
-.archive-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin-bottom:12px;}
-.archive-cell{padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);}
-.archive-cell:nth-child(2n){border-right:none;}
-.archive-cell:nth-last-child(-n+2){border-bottom:none;}
-.archive-cell label{display:block;font-size:8.5px;letter-spacing:1px;color:var(--ink-3);margin-bottom:3px;}
-.archive-cell span{font-size:11.5px;color:var(--ink);word-break:break-word;}
-.archive-conf{border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);padding:10px 0;margin-bottom:12px;max-height:240px;overflow-y:auto;scrollbar-width:thin;}
-.archive-conf .conf-head{display:flex;justify-content:space-between;font-size:9px;letter-spacing:1px;color:var(--ink-3);margin-bottom:8px;}
-.archive-conf p{margin:0 0 8px;font-family:"PingFang SC",system-ui,sans-serif;font-size:12px;line-height:1.75;color:var(--ink-2);white-space:pre-wrap;word-break:break-word;}
+.archive-box{padding:8px 0;margin-bottom:12px;}
+.archive-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;}
+.archive-name{font-size:18px;font-weight:700;margin:2px 0 4px;}
+.archive-code{font-size:10px;opacity:.65;}
+.archive-avatar{width:60px;height:72px;display:grid;place-items:center;flex:none;overflow:hidden;}
+.archive-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.archive-cell{padding:6px 0;}
+.archive-cell label{display:block;font-size:9px;opacity:.65;margin-bottom:2px;}
+.archive-cell span{font-size:12px;word-break:break-word;}
+.archive-conf{padding:8px 0;margin-bottom:12px;max-height:240px;overflow-y:auto;}
+.archive-conf .conf-head{display:flex;justify-content:space-between;font-size:9px;opacity:.65;margin-bottom:6px;}
+.archive-conf p{margin:0 0 8px;font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
 .avatar-collage-row{position:relative;height:150px;margin-bottom:16px;}
-.avatar-collage-card{position:absolute;width:54%;height:100%;border:3px solid var(--card);border-radius:8px;box-shadow:0 8px 22px var(--shadow);background:var(--card-2);cursor:pointer;overflow:hidden;transition:transform .18s ease;}
-.avatar-collage-card:hover{transform:scale(1.02) rotate(0deg);}
-.avatar-collage-card.left{left:1%;top:0;transform:rotate(-3deg);z-index:1;}
-.avatar-collage-card.right{right:1%;bottom:-4px;transform:rotate(3deg);z-index:2;}
-.avatar-collage-card .acc-img{width:100%;height:calc(100% - 26px);display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,var(--accent-soft),var(--card-2));font-size:34px;color:var(--ink);}
-.avatar-collage-card .acc-label{height:26px;display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:1.6px;font-family:ui-monospace,monospace;color:var(--ink-3);background:var(--card);}
+.avatar-collage-card{position:absolute;width:54%;height:100%;overflow:hidden;cursor:pointer;}
+.avatar-collage-card.left{left:1%;top:0;z-index:1;}
+.avatar-collage-card.right{right:1%;bottom:-4px;z-index:2;}
+.avatar-collage-card .acc-img{width:100%;height:calc(100% - 26px);display:grid;place-items:center;overflow:hidden;}
+.avatar-collage-card .acc-label{height:26px;display:flex;align-items:center;justify-content:center;font-size:9px;}
 
 .board-caps{display:flex;gap:7px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;padding-bottom:2px;}
 .board-caps::-webkit-scrollbar{display:none;}
@@ -2660,8 +2677,8 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
       </div>
 
       <div class="ms-sec" data-mssec="style">
-        <div class="panel">
-          <div class="setting-row">
+        <div class="panel" style="padding:10px 14px;">
+          <div class="setting-row" style="border-bottom:none;padding:2px 0;">
             <div>
               <div class="sr-label">修改聊天背景</div>
               <div class="sr-sub" id="msChatBgDesc">未设置</div>
@@ -2672,25 +2689,26 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
             </div>
           </div>
           <input type="file" id="msChatBgFileInput" accept="image/*" hidden>
-          <div class="field" style="margin-top:10px;">
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>聊天 CSS 美化</h3><span class="hint">BUBBLE &amp; LAYOUT</span></div>
+          <div class="field" style="margin-top:0;">
             <label>聊天气泡美化 CSS</label>
             <textarea id="msChatCssInput" rows="4" placeholder="支持直接写气泡属性或选择器：&#10;例如 .msg-row.user .msg-card{background:#ffe4ee;border-radius:18px;}&#10;或 .msg-row.assistant .msg-card{...}"></textarea>
           </div>
           <div class="btn-row" style="margin-top:6px;align-items:center;">
-            <button class="btn accent" id="msChatCssApply">应用气泡美化</button>
-            <button class="btn danger" id="msChatCssClear">清空</button>
+            <button class="mini-btn accent" id="msChatCssApply">应用气泡美化</button>
+            <button class="mini-btn danger" id="msChatCssClear">清空</button>
             <button type="button" class="bare-icon-act" id="msChatCssSaveSlot" style="margin-left:auto;" title="存入气泡方案" aria-label="存入气泡方案"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
           </div>
-        </div>
-        <div class="panel">
-          <div class="panel-title"><h3>聊天布局 CSS</h3><span class="hint">CHAT LAYOUT</span></div>
-          <div class="field">
-            <label>聊天页面布局样式</label>
+          <div style="border-top:1px dashed var(--line);margin:14px 0 12px;"></div>
+          <div class="field" style="margin-top:0;">
+            <label>聊天页面布局 CSS</label>
             <textarea id="msChatChromeCssInput" rows="4" placeholder="仅作用于当前聊天页面，例如：&#10;.msg-avatar / .msg-row / .statusbar / .navbar / .chat-inputbar / #chatInput / .send-pink / .plus-btn"></textarea>
           </div>
           <div class="btn-row" style="margin-top:6px;align-items:center;">
-            <button class="btn accent" id="msChatChromeApply" type="button">应用布局 CSS</button>
-            <button class="btn danger" id="msChatChromeClear" type="button">清空</button>
+            <button class="mini-btn accent" id="msChatChromeApply" type="button">应用布局 CSS</button>
+            <button class="mini-btn danger" id="msChatChromeClear" type="button">清空</button>
             <button type="button" class="bare-icon-act" id="msChatChromeSaveSlot" style="margin-left:auto;" title="存入布局方案" aria-label="存入布局方案"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
           </div>
         </div>
@@ -3092,7 +3110,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
                 <h3 style="font-size:12.5px;">6. 扩展页（Pet · 档案 · 手帐 · 口袋 · 卡包）</h3>
                 <span class="hint">EXT</span>
               </div>
-              <div class="panel-fold-body" style="font-family:ui-monospace,monospace;font-size:10.5px;line-height:1.7;color:var(--ink-2);word-break:break-all;">Pet（作用域 .view[data-view="pet"]，直接写类名即可）：.pet-kaomoji-stage / .pet-kaomoji-box / .pet-status-card（.psc-head / .psc-title / .psc-state / .pet-status-pills / .pet-status-pill / .pet-status-desc）/ .pet-bars / .pet-bar-card / .pet-meter / .pet-meter i / .pet-shop-grid / .pet-item-btn（全局透明玻璃态覆盖：html[data-glass="1"] .pet-kaomoji-stage、html[data-has-bg="1"] .pet-status-card / .pet-bar-card / .pet-item-btn）<br>档案（作用域 .view[data-view="archive"]，直接写类名即可）：#archiveTabs / #archiveCaps / #charImportBtn / #archiveAddNpcBtn / .cap / .cap.active / .archive-box / .archive-top / .archive-name / .archive-code / .archive-avatar（注意：原样式对图片/头像框加了 border-radius:0 !important）/ .archive-grid / .archive-cell（label / span）/ .archive-conf / .conf-head / #archCharPhoneNum / .avatar-collage-row / .avatar-collage-card / .acc-img / .acc-label（全局有背景图覆盖：html[data-has-bg="1"] .archive-box）<br>手帐/口袋/卡包：.diary-book-card / .cal-wrap / .cphone-shell / .diary-card-user / .bank-card / .fanfic-card / .polaroid-card / .moment-card / .app-card / .user-poster / .bond-poster</div>
+              <div class="panel-fold-body" style="font-family:ui-monospace,monospace;font-size:10.5px;line-height:1.7;color:var(--ink-2);word-break:break-all;">Pet（作用域 .view[data-view="pet"]，直接写类名即可）：.pet-kaomoji-stage / .pet-kaomoji-box / .pet-status-card（.psc-head / .psc-title / .psc-state / .pet-status-pills / .pet-status-pill / .pet-status-desc）/ .pet-bars / .pet-bar-card / .pet-meter / .pet-meter i / .pet-shop-grid / .pet-item-btn（全局透明玻璃态覆盖：html[data-glass="1"] .pet-kaomoji-stage、html[data-has-bg="1"] .pet-status-card / .pet-bar-card / .pet-item-btn）<br>档案（作用域 .view[data-view="archive"]，支持 /* 注释 */，清空时自动套用默认样式）：#archiveTabs / #archiveCaps / #charImportBtn / #archiveAddNpcBtn / .cap / .cap.active / .archive-box / .archive-top / .archive-name / .archive-code / .archive-avatar / .archive-grid / .archive-cell（label / span）/ .archive-conf / .conf-head / #archCharPhoneNum / .avatar-collage-row / .avatar-collage-card / .acc-img / .acc-label<br>手帐/口袋/卡包：.diary-book-card / .cal-wrap / .cphone-shell / .diary-card-user / .bank-card / .fanfic-card / .polaroid-card / .moment-card / .app-card / .user-poster / .bond-poster</div>
             </div>
           </div>
         </div>
@@ -3107,6 +3125,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
           <div class="field"><label>CSS 代码</label><textarea id="cvCodeInp" rows="6" placeholder="输入 CSS 代码…"></textarea></div>
           <div class="btn-row" style="justify-content:space-between;align-items:center;">
             <button type="button" class="btn accent" id="cvApplyNowBtn">立即应用</button>
+            <button type="button" class="mini-btn" id="cvRestoreDefaultBtn" style="display:none;">恢复默认</button>
             <button type="button" class="bare-del-btn" id="cvClearNowBtn" title="清空当前生效" aria-label="清空当前生效"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
           </div>
         </div>
@@ -3784,6 +3803,28 @@ function askConfirm(msg, onOk, okLabel = '确认'){
   };
 }
 
+const DEFAULT_ARCHIVE_CSS = `.archive-box{border:1px solid var(--line-2);background:var(--card);padding:16px;border-radius:4px;margin-bottom:16px;font-family:ui-monospace,Menlo,monospace;}
+.archive-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;gap:12px;}
+.archive-name{font-family:"Songti SC",Georgia,serif;font-size:20px;font-weight:700;color:var(--ink);letter-spacing:1px;margin:2px 0 4px;}
+.archive-code{font-size:9.5px;letter-spacing:1.5px;color:var(--ink-3);}
+.archive-avatar{width:60px;height:72px;border:1px solid var(--line-2);background:linear-gradient(160deg,var(--card-2),var(--accent-soft));display:grid;place-items:center;flex:none;overflow:hidden;font-size:22px;color:var(--ink);}
+.archive-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin-bottom:12px;}
+.archive-cell{padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);}
+.archive-cell:nth-child(2n){border-right:none;}
+.archive-cell:nth-last-child(-n+2){border-bottom:none;}
+.archive-cell label{display:block;font-size:8.5px;letter-spacing:1px;color:var(--ink-3);margin-bottom:3px;}
+.archive-cell span{font-size:11.5px;color:var(--ink);word-break:break-word;}
+.archive-conf{border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);padding:10px 0;margin-bottom:12px;max-height:240px;overflow-y:auto;scrollbar-width:thin;}
+.archive-conf .conf-head{display:flex;justify-content:space-between;font-size:9px;letter-spacing:1px;color:var(--ink-3);margin-bottom:8px;}
+.archive-conf p{margin:0 0 8px;font-family:"PingFang SC",system-ui,sans-serif;font-size:12px;line-height:1.75;color:var(--ink-2);white-space:pre-wrap;word-break:break-word;}
+.avatar-collage-row{position:relative;height:150px;margin-bottom:16px;}
+.avatar-collage-card{position:absolute;width:54%;height:100%;border:3px solid var(--card);border-radius:8px;box-shadow:0 8px 22px var(--shadow);background:var(--card-2);cursor:pointer;overflow:hidden;transition:transform .18s ease;}
+.avatar-collage-card:hover{transform:scale(1.02) rotate(0deg);}
+.avatar-collage-card.left{left:1%;top:0;transform:rotate(-3deg);z-index:1;}
+.avatar-collage-card.right{right:1%;bottom:-4px;transform:rotate(3deg);z-index:2;}
+.avatar-collage-card .acc-img{width:100%;height:calc(100% - 26px);display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,var(--accent-soft),var(--card-2));font-size:34px;color:var(--ink);}
+.avatar-collage-card .acc-label{height:26px;display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:1.6px;font-family:ui-monospace,monospace;color:var(--ink-3);background:var(--card);}`;
+
 const DEFAULT_STATE = {
   theme: 'white',
   liquidGlass: false,
@@ -3810,7 +3851,7 @@ const DEFAULT_STATE = {
   cotSlots: [],
   regexRules: [],
   cssVault: { theme: [], bubble: [], chrome: [], pet: [], archive: [] },
-  archiveCustomCss: '',
+  archiveCustomCss: DEFAULT_ARCHIVE_CSS,
   ins: { profiles: {}, posts: [], dms: {}, following: [] },
   pet: { name: '糯米团', species: '垂耳小兔', coCharId: '', hunger: 78, mood: 84, clean: 80, level: 1, exp: 20, coins: 120, snacks: 2, toys: 1, customCss: '', lastTickAt: 0, lastFeedAt: 0, lastPlayAt: 0, lastCleanAt: 0, starvedDays: 0, isDead: false, isDepressed: false, logs: [] },
   musicApi: 'https://music-api.gdstudio.xyz/api.php?types=search&source=netease&name={q}&count=15',
@@ -4074,7 +4115,7 @@ function normalizeState(p){
   if(!merged.nightActivity || typeof merged.nightActivity !== 'object') merged.nightActivity = { date: '', lastClickAt: 0, lastClickHM: '', lastView: '', saidGoodnightAt: 0, saidGoodnightHM: '', lastChatId: '' };
   if(!merged.cssVault || typeof merged.cssVault !== 'object') merged.cssVault = { theme: [], bubble: [], chrome: [], pet: [], archive: [] };
   ['theme','bubble','chrome','pet','archive'].forEach(k => { if(!Array.isArray(merged.cssVault[k])) merged.cssVault[k] = []; });
-  if(merged.archiveCustomCss === undefined) merged.archiveCustomCss = '';
+  if(merged.archiveCustomCss === undefined) merged.archiveCustomCss = DEFAULT_ARCHIVE_CSS;
   if(merged.chatChromeCss === undefined) merged.chatChromeCss = '';
   if(!merged.ins || typeof merged.ins !== 'object') merged.ins = { profiles: {}, posts: [], dms: {}, following: [] };
   if(!merged.ins.profiles || typeof merged.ins.profiles !== 'object') merged.ins.profiles = {};
@@ -4811,6 +4852,23 @@ function adjustUserBalance(delta, reasonText){
         showPushNotification(`${bankName} 动账提醒`, smsBody, { isCharMessage: false, onClick: () => showView('smsapp') });
       }
     }catch(_){}
+  }else if(delta > 0){
+    try{
+      if(!Array.isArray(state.smsMessages)) state.smsMessages = [];
+      const bankName = card.bank || card.name || '银行账户';
+      const tail = String(card.number || '').slice(-4) || '0816';
+      const balStr = (card.isFamily && card.unlimited) ? '无限额度' : `¥${(parseFloat(card.balance) || 0).toFixed(2)}`;
+      const inAmt = Math.abs(Number(delta) || 0);
+      const smsBody = `【${bankName}】您尾号${tail}的银行卡于${nowHM()}入账收入¥${inAmt.toFixed(2)}（${reasonText || '进账'}），当前可用余额${balStr}。`;
+      state.smsMessages.unshift({
+        id: uid('sms'), dir: 'in', peerId: 'bank_notice', peerName: bankName, phone: '95588',
+        body: smsBody, time: `${monthDay()} ${nowHM()}`
+      });
+      if(state.unread) state.unread.sms = (Number(state.unread.sms) || 0) + 1;
+      if(typeof showPushNotification === 'function'){
+        showPushNotification(`${bankName} 入账提醒`, smsBody, { isCharMessage: false, onClick: () => showView('smsapp') });
+      }
+    }catch(_){}
   }
   saveState();
   if(currentView === 'wallet') renderWallet();
@@ -5247,11 +5305,25 @@ function showView(view, opts = {}){
   }
   if(view === 'msgsettings' && !getActiveChat()) view = 'messages';
   if(view === 'userdiary'){ view = 'album'; if(pocketTab === 'polaroid') pocketTab = 'all'; }
+  const prevView = currentView;
   currentView = view;
+  const momentsEl = $('.view[data-view="moments"]');
+  if(prevView === 'moments' && view !== 'moments' && momentsEl){
+    momentsEl.classList.remove('active');
+    momentsEl.classList.add('leaving');
+    clearTimeout(window._momentsLeaveTimer);
+    window._momentsLeaveTimer = setTimeout(() => {
+      momentsEl.classList.remove('leaving');
+    }, 260);
+  }else if(view === 'moments' && momentsEl){
+    clearTimeout(window._momentsLeaveTimer);
+    momentsEl.classList.remove('leaving');
+  }
   $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === view));
   const content = $('#content');
   content.classList.toggle('chat-mode', view === 'chat');
   $('#dockWrap').style.display = view === 'chat' ? 'none' : '';
+  requestAnimationFrame(() => { applyCustomCss(); });
 
   const rootViews = ['home','messages','offline','lorebook','storage'];
   $('#backBtn').style.visibility = rootViews.includes(view) ? 'hidden' : 'visible';
@@ -5441,7 +5513,7 @@ function applyCustomCss(){
   const inp = $('#customCssInput');
   if(inp && document.activeElement !== inp) inp.value = state.customCss || '';
   const scopeViewCss = (raw, viewName) => {
-    const s = String(raw || '').trim();
+    const s = String(raw || '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
     if(!s) return '';
     return `.view[data-view="${viewName}"]{}${s.replace(/(^|\})\s*([^@{}][^{]+)\{/g, (m, pre, sel) => {
       const scoped = sel.split(',').map(p => {
@@ -5491,14 +5563,22 @@ function applyCustomCss(){
   const pageEl = $('.page');
   if(pageEl) pageEl.classList.toggle('chat-chrome-on', currentView === 'chat');
   const activeStyle = getChatStyleFor(getActiveChat());
+  if(!window._customCssCache) window._customCssCache = { chat: null, chrome: null, pet: null, arch: null };
   const chatEl = $('#chatCustomCss');
-  if(chatEl) chatEl.textContent = currentView === 'chat' ? scopeChatBubbleCss(activeStyle.chatCustomCss || '') : '';
+  const nextChatCss = currentView === 'chat' ? scopeChatBubbleCss(activeStyle.chatCustomCss || '') : '';
+  if(chatEl && window._customCssCache.chat !== nextChatCss){ chatEl.textContent = nextChatCss; window._customCssCache.chat = nextChatCss; }
   const chromeEl = $('#chatChromeCss');
-  if(chromeEl) chromeEl.textContent = currentView === 'chat' ? scopeChatLayoutCss(activeStyle.chatChromeCss || '') : '';
+  const nextChromeCss = currentView === 'chat' ? scopeChatLayoutCss(activeStyle.chatChromeCss || '') : '';
+  if(chromeEl && window._customCssCache.chrome !== nextChromeCss){ chromeEl.textContent = nextChromeCss; window._customCssCache.chrome = nextChromeCss; }
   const petEl = $('#petCustomCss');
-  if(petEl) petEl.textContent = currentView === 'pet' ? scopeViewCss(state.pet?.customCss || '', 'pet') : '';
+  const nextPetCss = currentView === 'pet' ? scopeViewCss(state.pet?.customCss || '', 'pet') : '';
+  if(petEl && window._customCssCache.pet !== nextPetCss){ petEl.textContent = nextPetCss; window._customCssCache.pet = nextPetCss; }
   const archEl = $('#archiveCustomCss');
-  if(archEl) archEl.textContent = currentView === 'archive' ? scopeViewCss(state.archiveCustomCss || '', 'archive') : '';
+  if(archEl){
+    const rawArch = String(state.archiveCustomCss || '').trim();
+    const nextArchCss = currentView === 'archive' ? scopeViewCss(rawArch || DEFAULT_ARCHIVE_CSS, 'archive') : '';
+    if(window._customCssCache.arch !== nextArchCss){ archEl.textContent = nextArchCss; window._customCssCache.arch = nextArchCss; }
+  }
 }
 let customFontStyleEl = null;
 function applyCustomFont(){
@@ -9465,11 +9545,7 @@ function openShopVenueModal(venue, customPin = null){
         </div>
       `);
     if($('#venueRelocatePinBtn')) $('#venueRelocatePinBtn').onclick = () => {
-      window._mapRelocatePinId = customPin.id;
-      closeModal();
-      const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
-      if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast(`已开启重定位：请直接在地图上点击「${customPin.name}」的新位置`);
+      startMapRelocateMode(customPin);
     };
       if($('#saveMapPinEditBtn')) $('#saveMapPinEditBtn').onclick = () => {
         const nm = ($('#editMapPinName')?.value || '').trim();
@@ -9697,11 +9773,7 @@ function openMapZoneActionModal(pin){
       </div>
     `);
     if($('#mzRelocatePinBtn')) $('#mzRelocatePinBtn').onclick = () => {
-      window._mapRelocatePinId = pin.id;
-      closeModal();
-      const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
-      if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast(`已开启重定位：请直接在地图上点击「${pin.name}」的新位置`);
+      startMapRelocateMode(pin);
     };
     if($('#saveMapPinEditBtn')) $('#saveMapPinEditBtn').onclick = () => {
       const nm = ($('#editMapPinName')?.value || '').trim();
@@ -10125,6 +10197,7 @@ function renderMapApp(){
       window._realLeafletMap = lmap;
       window._realLeafletCity = userPos;
       const pinLayer = L.layerGroup().addTo(lmap);
+      window._realLeafletPinLayer = pinLayer;
       const saveView = () => {
         const c = lmap.getCenter();
         mapViewportState.lat = c.lat;
@@ -10155,8 +10228,15 @@ function renderMapApp(){
               if(cp){ cp.lat = target.lat; cp.lng = target.lng; }
             }
             saveState();
+            const oldShield = document.getElementById('mapRelocateShield');
+            if(oldShield) oldShield.remove();
+            const mk = window._realLeafletPinMarkers?.[rid];
+            if(mk){
+              mk.setLatLng([target.lat, target.lng]);
+            }else if(typeof renderMapApp === 'function'){
+              renderMapApp();
+            }
             toast(`已将「${target.name}」移动到新位置`);
-            if(typeof renderMap === 'function') renderMap(); else if(typeof renderMapView === 'function') renderMapView();
             return;
           }
           toast('未找到该坐标点，请重试');
@@ -10193,6 +10273,7 @@ function renderMapApp(){
         if(matchedPin) occupiedPinIds.add(matchedPin.id);
       });
       if(userMatchedPin) occupiedPinIds.add(userMatchedPin.id);
+      window._realLeafletPinMarkers = {};
       pins.forEach(p => {
         const isHomePin = !!(p.isHome || state.mapHomePinIds?.[p.id]);
         const [plat, plng] = toLatLng(p);
@@ -10206,7 +10287,8 @@ function renderMapApp(){
           iconSize: [0, 0],
           iconAnchor: [0, 0]
         });
-        L.marker([plat, plng], { icon, interactive: false }).addTo(pinLayer);
+        const mk = L.marker([plat, plng], { icon, interactive: false }).addTo(pinLayer);
+        if(p.id) window._realLeafletPinMarkers[p.id] = mk;
       });
       // 角色共享位置头像也一并钉在 Leaflet 地图上（保留吸附到对应地点的效果），并绘制与我的虚线连接及距离显示
       if(myLatLng){
@@ -10545,6 +10627,38 @@ function openMapCityModal(){
   }
 }
 
+function startMapRelocateMode(pin){
+  if(!pin) return;
+  window._mapRelocatePinId = pin.id;
+  closeModal();
+  const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
+  if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const wrap = document.querySelector('.map-canvas-wrap') || mapEl?.parentElement;
+  if(wrap){
+    const oldShield = document.getElementById('mapRelocateShield');
+    if(oldShield) oldShield.remove();
+    const banner = document.createElement('div');
+    banner.id = 'mapRelocateShield';
+    banner.style.cssText = 'position:absolute;top:10px;left:0;right:0;z-index:9999;display:flex;justify-content:center;pointer-events:none;';
+    banner.innerHTML = `<div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:11.5px;font-weight:700;color:var(--ink);pointer-events:auto;">
+      <span>可自由拖动地图，点击新位置以移动「${escapeHtml(pin.name)}」</span>
+      <button type="button" id="mapRelocateCancelBtn" style="border:none;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">取消</button>
+    </div>`;
+    wrap.appendChild(banner);
+    const cancelBtn = document.getElementById('mapRelocateCancelBtn');
+    if(cancelBtn){
+      cancelBtn.onclick = e => {
+        e.stopPropagation();
+        window._mapRelocatePinId = null;
+        banner.remove();
+        toast('已取消重定位');
+      };
+    }
+  }else{
+    toast(`已开启重定位：请直接在地图上点击「${pin.name}」的新位置`);
+  }
+}
+
 function openMapAddPinModal(presetCoords = null){
   if(window._mapRelocatePinId && presetCoords && (Number.isFinite(presetCoords.lat) || Number.isFinite(presetCoords.x))){
     const rid = window._mapRelocatePinId;
@@ -10571,8 +10685,10 @@ function openMapAddPinModal(presetCoords = null){
         }
       }
       saveState();
+      const oldShield = document.getElementById('mapRelocateShield');
+      if(oldShield) oldShield.remove();
       toast(`已将「${target.name}」移动到新位置`);
-      if(typeof renderMap === 'function') renderMap(); else if(typeof renderMapView === 'function') renderMapView();
+      if(typeof renderMapApp === 'function') renderMapApp();
       return;
     }
   }
@@ -11228,7 +11344,8 @@ function renderHomeWeekCard(){
   const grid = $('#homeWeekGrid');
   if(grid){
     const activeEl = grid.querySelector('.home-week-day.is-today');
-    if(activeEl){
+    if(activeEl && !window._homeWeekScrollDone){
+      window._homeWeekScrollDone = true;
       requestAnimationFrame(() => {
         grid.scrollLeft = Math.max(0, activeEl.offsetLeft - (grid.clientWidth - activeEl.offsetWidth) / 2);
       });
@@ -11238,8 +11355,7 @@ function renderHomeWeekCard(){
         window._homeWeekSelectedIso = el.dataset.weekIso;
         grid.querySelectorAll('.home-week-day').forEach(x => x.classList.remove('is-today'));
         el.classList.add('is-today');
-        el.scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
-        if(typeof renderHome === 'function') renderHome();
+        if(typeof renderHomeMemoPreview === 'function') renderHomeMemoPreview();
       };
     });
   }
@@ -26372,6 +26488,16 @@ function bindEvents(){
     applyCustomCss(); saveState();
     toast('CSS 已实时应用');
   };
+  const restoreBtn = $('#cvRestoreDefaultBtn');
+  if(restoreBtn){
+    restoreBtn.style.display = cssVaultTab === 'archive' ? '' : 'none';
+    restoreBtn.onclick = () => {
+      state.archiveCustomCss = DEFAULT_ARCHIVE_CSS;
+      if($('#cvCodeInp')) $('#cvCodeInp').value = DEFAULT_ARCHIVE_CSS;
+      applyCustomCss(); saveState();
+      toast('已恢复档案默认样式');
+    };
+  }
   $('#cvClearNowBtn').onclick = () => {
     if(cssVaultTab === 'archive') state.archiveCustomCss = '';
     else if(cssVaultTab === 'pet'){ if(!state.pet) state.pet = clone(DEFAULT_STATE.pet); state.pet.customCss = ''; }
