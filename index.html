@@ -5943,6 +5943,8 @@ function buildSystemPrompt(ch, user, extra = ''){
     if(valOf(ch.phoneNum)) chLines.push(`手机号：${valOf(ch.phoneNum)}（这是你的手机号，对方问起或需要联系时你会记得这个号码）`);
     if(skillItems.length) chLines.push(`近期在学技能/网课：${skillItems.map(s => `《${s.title}》(${s.schedule || ''} · 进度${s.progress || 0}%)`).join('；')}`);
     const todayIsoStr = dateISO();
+    if(typeof autoTickExpiredCharSchedules === 'function') autoTickExpiredCharSchedules();
+    if(typeof autoTickExpiredUserSchedules === 'function') autoTickExpiredUserSchedules();
     const todayScheds = (state.charLife?.schedule || []).filter(s => s.charId === ch.id && (!s.date || s.date === todayIsoStr || s.isoDate === todayIsoStr)).slice(0, 6);
     if(todayScheds.length){
       const isDeviating = Math.random() < 0.28; // 25%~30% 概率偏离当前日程
@@ -11365,7 +11367,79 @@ function renderHomeWeekCard(){
   }
 }
 
+let _lastScheduleTickAt = 0;
+function autoTickExpiredCharSchedules(){
+  const nowTs = Date.now();
+  if(nowTs - _lastScheduleTickAt < 30000) return;
+  _lastScheduleTickAt = nowTs;
+  const list = state.charLife?.schedule;
+  if(!Array.isArray(list) || !list.length) return;
+  const todayIso = dateISO();
+  const nowHm = nowHM();
+  let changed = false;
+  list.forEach(s => {
+    if(!s || s.done) return;
+    const sIso = s.isoDate || (s.date && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : '');
+    if(sIso && sIso < todayIso){
+      s.done = true;
+      changed = true;
+      return;
+    }
+    if(!sIso || sIso === todayIso){
+      const m = String(s.time || '').match(/(\d{1,2}):(\d{2})(?:\s*[-~～]\s*(\d{1,2}):(\d{2}))?/);
+      if(m){
+        const endH = m[3] !== undefined ? m[3].padStart(2, '0') : m[1].padStart(2, '0');
+        const endM = m[4] !== undefined ? m[4] : m[2];
+        const endHm = `${endH}:${endM}`;
+        if(endHm <= nowHm){
+          s.done = true;
+          changed = true;
+        }
+      }
+    }
+  });
+  if(changed) saveState();
+}
+
+let _lastUserScheduleTickAt = 0;
+function autoTickExpiredUserSchedules(){
+  const nowTs = Date.now();
+  if(nowTs - _lastUserScheduleTickAt < 30000) return;
+  _lastUserScheduleTickAt = nowTs;
+  const u = getCurrentUser();
+  const list = u?.schedules;
+  if(!Array.isArray(list) || !list.length) return;
+  const todayIso = dateISO();
+  const nowHm = nowHM();
+  let changed = false;
+  list.forEach(s => {
+    if(!s || s.done) return;
+    const sIso = s.date && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : '';
+    if(sIso && sIso < todayIso){
+      s.done = true;
+      changed = true;
+      return;
+    }
+    if(!sIso || sIso === todayIso){
+      const endRaw = s.endTime || s.startTime || s.time || '';
+      const m = String(endRaw).match(/(\d{1,2}):(\d{2})(?:\s*[-~～]\s*(\d{1,2}):(\d{2}))?/);
+      if(m){
+        const endH = m[3] !== undefined ? m[3].padStart(2, '0') : m[1].padStart(2, '0');
+        const endM = m[4] !== undefined ? m[4] : m[2];
+        const endHm = `${endH}:${endM}`;
+        if(endHm <= nowHm){
+          s.done = true;
+          changed = true;
+        }
+      }
+    }
+  });
+  if(changed) saveState();
+}
+
 function renderHome(){
+  autoTickExpiredCharSchedules();
+  autoTickExpiredUserSchedules();
   const u = getCurrentUser();
   const ch = getCurrentLifeChar();
 
