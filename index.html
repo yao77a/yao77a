@@ -34,7 +34,7 @@ html[data-theme="blue"]{
   --line:rgba(70,105,150,.12); --line-2:rgba(70,105,150,.25);
   --ink:#1b2838; --ink-2:#58687b; --ink-3:#95a4b6;
   --accent:#6f95c9; --accent-soft:rgba(111,149,201,.15);
-  --pink:#9bb8e0; --pink-deep:#7ea0cc;
+  --pink:#9fe3e8; --pink-deep:#6ecad3;
   --glass:rgba(255,255,255,.82); --glass-border:rgba(255,255,255,.93);
   --shadow:rgba(70,105,150,.12);
 }
@@ -48,7 +48,7 @@ html[data-theme="custom"]{
   --shadow:rgba(0,0,0,.09);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{height:100%;margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;}
+html,body{height:100%;margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none;}
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),textarea{font-size:12.5px;}
 select{font-size:12px;}
 input::placeholder,textarea::placeholder{font-size:11.5px;}
@@ -93,13 +93,13 @@ img:not([data-allow-longpress]){pointer-events:auto;}
 .view.active{display:block;animation:fade .18s ease;}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 /* 全局防卡顿：为非当前页面与超长卡片列表节省渲染/排版开销，点击响应即时 */
-button,.btn,.mini-btn,.tab,.cap,.dock-btn,.quick-btn,.contact-card,.post-card,.app-card,.fanfic-card,.ins-post-card,.msg-card,.switch,.bare-icon-act,.bare-del-btn,.plus-btn,.send-pink{touch-action:manipulation;}
-.content,.chat-messages,.modal-card,.chat-drawer,.lore-mount-list,.thread-floors{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;}
+button,.btn,.mini-btn,.tab,.cap,.dock-btn,.quick-btn,.contact-card,.post-card,.app-card,.fanfic-card,.ins-post-card,.msg-card,.switch,.bare-icon-act,.bare-del-btn,.plus-btn,.send-pink,.profile-strip,.char-strip,.glass-memo,.thumb-card,.music-card,.mask-switch-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.content,.chat-messages,.modal-card,.chat-drawer,.lore-mount-list,.thread-floors,.vc-transcript,.bond-quote{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;}
 .view:not(.active){content-visibility:hidden;}
 .post-card,.fanfic-card,.ins-post-card,.app-card,.moment-card,.contact-card,.lore-book-card,.diary-card-user,.msg-row{contain:layout style;}
 .view[data-view="chat"].active{display:flex;flex-direction:column;flex:1;min-height:0;}
 
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 12px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 12px;}
 .section-head h2{margin:0;font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:19px;font-weight:700;letter-spacing:.5px;color:var(--ink);}
 .section-head .sub{font-size:10px;color:var(--ink-3);font-family:ui-monospace,monospace;letter-spacing:1px;margin-top:2px;}
 .section-head-actions{display:flex;gap:6px;align-items:center;flex:none;}
@@ -119,7 +119,7 @@ button,.btn,.mini-btn,.tab,.cap,.dock-btn,.quick-btn,.contact-card,.post-card,.a
 .profile-strip{display:flex;align-items:center;gap:12px;padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px;}
 .avatar-lg{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(145deg,var(--accent-soft),var(--card-2));display:grid;place-items:center;flex:none;font-family:"Songti SC",Georgia,serif;font-size:17px;color:var(--ink);overflow:hidden;cursor:pointer;}
 .profile-info{flex:1;min-width:0;}
-.profile-info .p-name{font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;}
+.profile-info .p-name{font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;background:transparent !important;}
 .profile-info .p-meta{font-size:10.5px;color:var(--ink-3);margin-top:2px;font-family:ui-monospace,Menlo,monospace;}
 .profile-actions{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:10.5px;color:var(--ink-3);flex:none;}
 .profile-actions span{cursor:pointer;}
@@ -211,6 +211,80 @@ html[data-is-dark="1"] .music-card.has-bg::before{border-color:rgba(255,255,255,
 .listen-pill.on{background:rgba(170,235,200,.28);border-color:rgba(170,235,200,.7);}
 
 .letter-wrap{margin-bottom:12px;max-height:280px;overflow-y:auto;padding-right:3px;scrollbar-width:thin;}
+.home-week-card{
+  margin-bottom:12px;
+  border-radius:16px;
+  border:1px solid var(--line);
+  background:var(--card);
+  box-shadow:0 4px 16px var(--shadow);
+  overflow:hidden;
+}
+.home-week-bar{
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  height:26px;
+  border-bottom:1px solid var(--line);
+  background:color-mix(in srgb, var(--card-2) 60%, var(--card));
+}
+.home-week-dots{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:5px;
+}
+.home-week-dots span{
+  width:7px;height:7px;border-radius:50%;
+  border:1px solid var(--line-2);
+  background:transparent;
+}
+.home-week-dots span:nth-child(2){
+  background:color-mix(in srgb, var(--pink) 24%, transparent);
+}
+.home-week-dots span:last-child{
+  background:color-mix(in srgb, var(--pink) 62%, transparent);
+}
+.home-week-title{
+  font-size:11.5px;font-style:italic;color:var(--ink-2);
+  font-family:Georgia,'Times New Roman',serif;
+  letter-spacing:.6px;
+}
+.home-week-grid{
+  display:flex;align-items:center;gap:6px;
+  padding:10px 12px 12px;
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  touch-action:pan-x;
+  scroll-snap-type:x proximity;
+}
+.home-week-grid::-webkit-scrollbar{display:none;}
+.home-week-day{
+  flex:none;width:calc((100% - 36px) / 7);min-width:40px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:7px 2px;border-radius:11px;
+  color:var(--ink-2);
+  cursor:pointer;
+  scroll-snap-align:center;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .15s ease,transform .12s ease,border-color .15s ease;
+}
+.home-week-day:active{transform:scale(.94);}
+.home-week-day .wd-num{
+  font-size:15px;font-weight:500;line-height:1.15;color:var(--ink-2);
+}
+.home-week-day .wd-lbl{
+  font-size:9px;font-style:italic;letter-spacing:.6px;color:var(--ink-3);
+  margin-top:3px;text-transform:uppercase;
+}
+.home-week-day.is-today{
+  border:1px solid var(--line-2);
+  background:linear-gradient(180deg,var(--card),var(--card-2));
+  box-shadow:0 3px 10px rgba(0,0,0,.06);
+}
+.home-week-day.is-today .wd-num{
+  font-weight:700;color:var(--ink);
+}
+.home-week-day.is-today .wd-lbl{
+  color:var(--ink-2);font-weight:600;
+}
 .letter-wrap::-webkit-scrollbar{width:3px;}
 .letter-wrap::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px;}
 .letter-card{position:relative;padding:16px 18px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 22px var(--shadow);margin-bottom:10px;}
@@ -425,7 +499,7 @@ html[data-is-dark="1"] .send-pink{background:rgba(255,255,255,.14);color:#fff;bo
 .theme-dot.active{box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--accent);}
 .theme-dot[data-t="white"]{background:#ffffff;}
 .theme-dot[data-t="pink"]{background:#ffdce9;}
-.theme-dot[data-t="blue"]{background:#d4e3f6;}
+.theme-dot[data-t="blue"]{background:linear-gradient(135deg,#d4e3f6 58%,#b7eef2 100%);}
 .theme-dot[data-t="custom"]{background:conic-gradient(#f3a6c0, #8d72dd, #6f95c9, #f7c6a8, #f3a6c0);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);}
 .theme-dot[data-t="custom"].active{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12), 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);}
 .field{margin-bottom:10px;}
@@ -451,6 +525,24 @@ input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:non
 .lyric-preview{margin-top:8px;min-height:112px;max-height:156px;overflow-y:auto;padding:10px 12px;border-radius:10px;background:var(--card-2);border:1px solid var(--line);font-size:11.5px;line-height:1.9;color:var(--ink-2);scrollbar-width:none;}
 .lyric-line{padding:1px 0;}
 .lyric-line.active{color:var(--accent);font-weight:700;}
+@keyframes musicGlowPulse{
+  0%,100%{opacity:1;text-shadow:0 0 8px var(--accent-soft);}
+  50%{opacity:.32;text-shadow:none;}
+}
+@keyframes musicPianoSwipe{
+  0%{background-position:100% 0;}
+  100%{background-position:-100% 0;}
+}
+.music-anim-blink{animation:none;}
+.music-anim-fade{display:inline-block;animation:musicGlowPulse 2.4s ease-in-out infinite;}
+.music-anim-piano{
+  background:linear-gradient(90deg, var(--ink-3) 0%, var(--ink-3) 38%, var(--ink) 48%, var(--accent) 52%, var(--ink-3) 62%, var(--ink-3) 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent !important;
+  animation:musicPianoSwipe 3.2s linear infinite;
+}
 .result-section-title{font-size:9.5px;letter-spacing:1.4px;color:var(--ink-3);font-family:ui-monospace,monospace;margin:14px 0 8px;}
 .music-result{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:13px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 10px var(--shadow);cursor:pointer;}
 .mr-cover{width:40px;height:40px;border-radius:10px;overflow:hidden;flex:none;background:var(--card-2);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--ink-3);}
@@ -488,7 +580,7 @@ input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:non
 .vc-av img{width:100%;height:100%;object-fit:cover;}
 .vc-name{font-size:18px;font-weight:700;color:#1b1c22;letter-spacing:.4px;}
 .vc-sub{font-size:11.5px;color:#6c6f7a;margin-top:4px;font-family:ui-monospace,monospace;}
-.vc-transcript{width:100%;max-height:145px;overflow-y:auto;text-align:left;padding:10px 12px;border-radius:14px;background:#f2f3f7;border:1px solid rgba(0,0,0,.07);font-size:11.5px;line-height:1.65;color:#2c2e36;margin:12px 0 10px;scrollbar-width:none;}
+.vc-transcript{width:100%;max-height:88px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;text-align:left;padding:8px 12px;border-radius:14px;background:#f2f3f7;border:1px solid rgba(0,0,0,.07);font-size:11.5px;line-height:1.55;color:#2c2e36;margin:10px 0 8px;scrollbar-width:none;}
 .vc-transcript::-webkit-scrollbar{display:none;}
 .vc-input-bar{width:100%;display:flex;gap:6px;align-items:center;padding:5px 6px 5px 12px;border-radius:99px;background:#f2f3f7;border:1px solid rgba(0,0,0,.09);margin-bottom:16px;}
 .vc-input-bar input{flex:1;min-width:0;border:none;background:transparent;color:#1b1c22;font-size:12px;outline:none;}
@@ -1266,6 +1358,185 @@ html[data-glass="1"][data-is-dark="1"] .mini-btn.danger{
 .app-list{display:flex;flex-direction:column;gap:10px;}
 .quick-btn,.app-card,.app-drag-handle{-webkit-tap-highlight-color:transparent;outline:none;}
 .quick-btn:focus,.quick-btn:focus-visible{outline:none !important;border-color:var(--line) !important;}
+@keyframes charlifeEnter{
+  0%{opacity:0;transform:translateY(14px) scale(0.985);}
+  100%{opacity:1;transform:translateY(0) scale(1);}
+}
+.view[data-view="charlife"].active{animation:charlifeEnter .34s cubic-bezier(.22,1,.36,1) both;}
+.view[data-view="charlife"].active .simple-card,
+.view[data-view="charlife"].active .diary-book-card{animation:charlifeEnter .38s cubic-bezier(.22,1,.36,1) both;}
+@keyframes musicWaveBar{
+  0%,100%{transform:scaleY(0.28);opacity:.55;}
+  50%{transform:scaleY(1);opacity:1;}
+}
+@keyframes musicGlowPulse{
+  0%,100%{transform:scale(0.96);opacity:.38;}
+  50%{transform:scale(1.06);opacity:.72;}
+}
+@keyframes musicFloatNote{
+  0%{transform:translateY(6px) scale(0.85) rotate(-6deg);opacity:0;}
+  30%{opacity:.75;}
+  70%{opacity:.75;}
+  100%{transform:translateY(-14px) scale(1.05) rotate(8deg);opacity:0;}
+}
+@keyframes musicBarBounce{
+  0%,100%{transform:scaleY(0.22);opacity:.45;}
+  40%{transform:scaleY(1.05);opacity:1;}
+  70%{transform:scaleY(0.55);opacity:.8;}
+}
+@keyframes musicVinylMiniSpin{
+  0%{transform:rotate(0deg);}
+  100%{transform:rotate(360deg);}
+}
+@keyframes musicFloatNote{
+  0%{transform:translateY(8px) scale(0.8);opacity:0;}
+  25%{opacity:.85;}
+  75%{opacity:.85;}
+  100%{transform:translateY(-18px) scale(1.08);opacity:0;}
+}
+@keyframes musicEcgFlow{
+  0%{stroke-dashoffset:240;}
+  100%{stroke-dashoffset:0;}
+}
+@keyframes musicMarquee{
+  0%{transform:translateX(0);}
+  100%{transform:translateX(-50%);}
+}
+.music-anim-stage{position:relative;margin-top:10px;height:72px;padding:8px 4px;border-radius:0;overflow:hidden;background:transparent;border:none;box-shadow:none;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.music-anim-stage .m-rings{position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center;z-index:1;}
+.music-anim-stage .m-ring-outer{position:absolute;inset:0;border-radius:50%;border:2.5px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent-soft);animation:archiveSpin .95s linear infinite;}
+.music-anim-stage .m-ring-inner{position:absolute;inset:7px;border-radius:50%;border:2px solid transparent;border-bottom-color:var(--pink);border-left-color:var(--accent);animation:archiveSpinRev 1.35s linear infinite;}
+.music-anim-stage .m-star{font-size:14px;color:var(--accent);text-shadow:0 0 10px var(--accent-soft);}
+.music-anim-stage .m-mid{flex:1;min-width:0;overflow:hidden;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 4px;}
+.music-anim-stage .m-marquee-wrap{width:100%;overflow:hidden;white-space:nowrap;}
+.music-anim-stage .m-marquee{display:inline-block;white-space:nowrap;font-size:11.5px;color:var(--ink-2);animation:musicMarquee 24s linear infinite;}
+.music-anim-stage .m-deco-cn{font-size:11.5px;font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;padding-left:2px;}
+.music-anim-stage .m-deco-en{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:1.4px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:2px;opacity:.85;}
+.music-anim-stage .m-eq{display:flex;align-items:center;gap:3px;height:26px;flex:none;z-index:1;}
+.music-anim-stage .m-bar{width:3px;height:22px;border-radius:99px;background:linear-gradient(180deg,var(--accent),var(--pink));transform-origin:center;animation:musicBarBounce .85s cubic-bezier(.4,0,.2,1) infinite;}
+.music-anim-stage .m-note{position:absolute;font-size:11px;color:var(--accent);opacity:0;pointer-events:none;animation:musicFloatNote 2.8s ease-in-out infinite;}
+.music-anim-stage.paused::after,.music-anim-stage.paused .m-ring-outer,.music-anim-stage.paused .m-ring-inner,.music-anim-stage.paused .m-bar,.music-anim-stage.paused .m-marquee,.music-anim-stage.paused .m-note{animation-play-state:paused;}
+.music-anim-stage.paused .m-ring-outer,.music-anim-stage.paused .m-ring-inner{opacity:.35;}
+.music-anim-stage.paused .m-bar{transform:scaleY(0.22);opacity:.3;}
+@keyframes archiveLoaderIn{
+  0%{opacity:0;transform:scale(0.68) translateY(22px);}
+  65%{opacity:1;transform:scale(1.04) translateY(-3px);}
+  100%{opacity:1;transform:scale(1) translateY(0);}
+}
+@keyframes archiveLoaderOut{
+  0%{opacity:1;transform:scaleY(1) scaleX(1);}
+  45%{opacity:1;transform:scaleY(0.04) scaleX(1.03);}
+  100%{opacity:0;transform:scaleY(0.01) scaleX(0.4);}
+}
+@keyframes archiveSpin{
+  0%{transform:rotate(0deg);}
+  100%{transform:rotate(360deg);}
+}
+@keyframes archiveSpinRev{
+  0%{transform:rotate(360deg);}
+  100%{transform:rotate(0deg);}
+}
+@keyframes archiveShimmer{
+  0%{transform:translateX(-140%);}
+  45%{transform:translateX(20%);}
+  100%{transform:translateX(240%);}
+}
+@keyframes archiveFlowBar{
+  0%{transform:translateX(-100%) scaleX(0.6);opacity:.3;}
+  35%{transform:translateX(15%) scaleX(1.15);opacity:1;}
+  100%{transform:translateX(240%) scaleX(0.7);opacity:.2;}
+}
+@keyframes archiveFloatDot{
+  0%,100%{transform:translateY(0) scale(0.9);opacity:.35;}
+  50%{transform:translateY(-8px) scale(1.15);opacity:.85;}
+}
+@keyframes archiveScanLine{
+  0%{transform:translateX(-100%);}
+  100%{transform:translateX(220%);}
+}
+@keyframes archiveRibbonFloat{
+  0%,100%{transform:translateY(0) rotate(-1.5deg);}
+  50%{transform:translateY(-6px) rotate(1.5deg);}
+}
+@keyframes archiveHeartBeat{
+  0%,100%{transform:scale(1);}
+  25%{transform:scale(1.18);}
+  45%{transform:scale(0.95);}
+  65%{transform:scale(1.12);}
+}
+@keyframes archivePetalDrift{
+  0%{transform:translate(0, 6px) scale(0.75) rotate(0deg);opacity:0;}
+  25%{opacity:.85;}
+  75%{opacity:.85;}
+  100%{transform:translate(10px, -16px) scale(1.05) rotate(24deg);opacity:0;}
+}
+@keyframes offlineEnterFade{
+  0%{opacity:0;transform:translateY(16px) scale(0.985);}
+  100%{opacity:1;transform:translateY(0) scale(1);}
+}
+.view[data-view="offline"].active{animation:offlineEnterFade .42s cubic-bezier(.16,1,.3,1) both;}
+.archive-enter-overlay{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:rgba(15,15,20,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none;}
+.archive-enter-overlay .archive-enter-card{animation:archiveLoaderIn .42s cubic-bezier(.34,1.45,.64,1) both;}
+.archive-enter-overlay.closing .archive-enter-card{animation:archiveLoaderOut .28s cubic-bezier(.7,0,.84,0) forwards;}
+.archive-enter-overlay.closing{opacity:0;transition:opacity .28s ease-out;}
+.archive-enter-card{position:relative;overflow:hidden;width:min(368px,91vw);min-height:228px;padding:20px 24px 18px;border-radius:0;background:var(--card);border:1.5px solid #c8cbd4;box-shadow:6px 6px 0 var(--accent-soft),0 22px 54px rgba(0,0,0,.18);display:flex;flex-direction:column;justify-content:space-between;text-align:left;}
+.archive-enter-card::after{content:"";position:absolute;inset:0;width:42%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%);animation:archiveShimmer 1.6s ease-in-out infinite;pointer-events:none;}
+.archive-enter-top{width:100%;display:flex;justify-content:space-between;align-items:flex-end;font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:1.6px;color:#9ea2ad;padding-bottom:10px;border-bottom:none;position:relative;}
+.archive-enter-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#8f94a0 20%,#8f94a0 80%,transparent);}
+@keyframes archiveStampBlink{
+  0%,100%{opacity:1;border-color:#b8bcc6;color:#8e939f;}
+  50%{opacity:0.42;border-color:#d8dbe2;color:#b4b8c2;}
+}
+.archive-enter-stamp{padding:2px 6px;border:1px solid #b8bcc6;font-size:9px;color:#8e939f;letter-spacing:1.2px;transform:rotate(-2deg);animation:archiveStampBlink 1.1s ease-in-out infinite;}
+.archive-enter-poster{position:relative;width:100%;flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:10px 0 12px;}
+.archive-enter-big{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:30px;font-weight:700;line-height:1;color:var(--ink);letter-spacing:2px;}
+.archive-enter-sub{font-size:11px;color:#8c909c;margin-top:6px;letter-spacing:.8px;}
+.archive-enter-user-mini{position:relative;width:30px;height:30px;border:1px solid #b8bcc6;background:var(--card-2);box-shadow:2px 2px 0 #e2e4ea;overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ink);transform:rotate(-5deg);animation:archiveRibbonFloat 2.4s ease-in-out infinite;}
+.archive-enter-emblem{position:relative;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border:1.5px solid #aeb2bd;background:var(--card-2);box-shadow:4px 4px 0 #dcdfe6;flex:none;transform:rotate(5deg);animation:archiveRibbonFloat 2.6s ease-in-out infinite;}
+.archive-enter-emblem img,.archive-enter-user-mini img{width:100%;height:100%;object-fit:cover;}
+.archive-enter-heart{font-size:20px;color:var(--accent);display:inline-block;animation:archiveHeartBeat 1.3s ease-in-out infinite;}
+.archive-enter-petal{position:absolute;font-size:11px;color:#a5a9b4;pointer-events:none;animation:archivePetalDrift 2.4s ease-in-out infinite;}
+.archive-enter-foot{width:100%;display:flex;justify-content:space-between;align-items:center;font-family:ui-monospace,monospace;font-size:9px;color:#9ea2ad;letter-spacing:1.2px;padding-top:8px;border-top:1px dashed #d6d9e0;}
+@keyframes archiveDotPulse{
+  0%,80%,100%{opacity:.25;transform:translateY(0);}
+  40%{opacity:1;transform:translateY(-2px);}
+}
+.archive-ld-dots i{display:inline-block;font-style:normal;animation:archiveDotPulse 1.1s ease-in-out infinite;}
+.archive-ld-dots i:nth-child(2){animation-delay:.18s;}
+.archive-ld-dots i:nth-child(3){animation-delay:.36s;}
+@keyframes archiveTypewriter{
+  0%{width:0;}
+  100%{width:100%;}
+}
+@keyframes receiptSlotIn{
+  0%{opacity:0;transform:scaleX(0.7);}
+  100%{opacity:1;transform:scaleX(1);}
+}
+@keyframes receiptSlideDown{
+  0%{transform:translateY(-100%);}
+  100%{transform:translateY(0);}
+}
+@keyframes receiptTearHalfBottom{
+  0%{opacity:1;transform:translateY(0) rotate(0deg);}
+  30%{opacity:.92;transform:translateY(10px) rotate(1.5deg);}
+  100%{opacity:0;transform:translateY(52px) rotate(4deg) scale(0.96);}
+}
+@keyframes receiptTearHalfTop{
+  0%{opacity:1;transform:translateY(0) rotate(0deg);}
+  30%{opacity:.92;transform:translateY(-6px) rotate(-1deg);}
+  100%{opacity:0;transform:translateY(-22px) rotate(-2.5deg) scale(0.98);}
+}
+.receipt-paper.tearing .receipt-top-part{animation:receiptTearHalfTop .62s cubic-bezier(.16,1,.3,1) forwards;box-shadow:0 6px 18px rgba(0,0,0,.08);}
+.receipt-paper.tearing .receipt-tear-part{animation:receiptTearHalfBottom .62s cubic-bezier(.16,1,.3,1) forwards;box-shadow:0 -4px 14px rgba(0,0,0,.08);}
+.receipt-paper.tearing{background:transparent;border-color:transparent;box-shadow:none;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease;}
+.receipt-paper.tearing::after{opacity:0;transition:opacity .25s ease;}
+.receipt-paper{position:relative;border-radius:0;background:#fffdf9;color:#333;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:18px 18px 16px;border:1px solid #e4e0d8;border-bottom:none;box-shadow:0 14px 36px rgba(0,0,0,.15),inset 0 0 0 3px #fff,inset 0 0 0 4px #f3efe7;animation:receiptSlideDown .95s cubic-bezier(.22,.8,.36,1) .26s both;}
+.receipt-paper::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-10px;height:10px;background-image:linear-gradient(135deg,#fffdf9 50%,transparent 50%),linear-gradient(225deg,#fffdf9 50%,transparent 50%);background-position:0 0,0 0;background-size:12px 10px;background-repeat:repeat-x;filter:drop-shadow(0 3px 2px rgba(0,0,0,.12));pointer-events:none;}
+.receipt-slot-closing{opacity:0 !important;transform:translateY(-8px) scaleY(0.75) !important;transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1) !important;}
+.receipt-hr{border:none;border-top:1px dashed #c8c4bc;margin:10px 0;}
+.archive-enter-type{display:inline-block;overflow:hidden;white-space:nowrap;max-width:100%;width:0;animation:archiveTypewriter .75s steps(32,end) .15s forwards;}
+.archive-enter-bar{width:100%;height:2px;background:var(--card-2);overflow:hidden;position:relative;margin-bottom:6px;}
+.archive-enter-bar i{display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,var(--accent),var(--ink),transparent);animation:archiveFlowBar 1.35s cubic-bezier(.65,0,.35,1) infinite;}
 .app-card{display:flex;align-items:center;gap:5px;padding:10px 10px 10px 6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 12px var(--shadow);cursor:pointer;transition:border-color .18s;}
 .app-sort-arrows{display:flex;flex-direction:column;gap:0;flex:none;max-width:0;opacity:0;overflow:hidden;margin-left:0;transition:max-width .18s ease,opacity .18s ease,margin .18s ease;}
 .app-card.show-sort .app-sort-arrows{max-width:22px;opacity:.5;margin-left:-2px;margin-right:2px;}
@@ -1632,7 +1903,7 @@ input[type="date"],input[type="time"]{max-width:100%;box-sizing:border-box;min-w
 .av-frame,.msg-avatar-frame,.ms-av-frame{z-index:5 !important;pointer-events:none;}
 
 
-.ins-topbar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 10px;}
+.ins-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 10px;}
 .ins-wordmark{font-family:"Georgia","Songti SC",serif;font-size:21px;font-weight:700;letter-spacing:-.3px;color:var(--ink);font-style:italic;}
 .ins-top-acts{display:flex;align-items:center;gap:6px;}
 .ins-stories-strip{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 12px;margin-bottom:8px;border-bottom:1px solid var(--line);}
@@ -1736,10 +2007,84 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
 .bond-line-label{font-size:9.5px;letter-spacing:1.8px;color:var(--ink-3);font-family:ui-monospace,monospace;margin-bottom:6px;}
 .bond-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
 .bond-tag{font-size:10.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--ink-2);background:var(--card-2);}
-.bond-quote{font-size:12px;line-height:1.75;color:var(--ink-2);padding-left:10px;border-left:2px solid var(--line-2);}
-.home-poster-kicker{display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:2.2px;color:var(--ink-3);font-family:ui-monospace,monospace;padding:2px 0 8px;}
+.bond-quote{font-size:12px;line-height:1.75;color:var(--ink-2);padding-left:10px;border-left:2px solid var(--line-2);max-height:10.5em;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;word-break:break-word;}
+.home-poster-kicker{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;letter-spacing:2.2px;color:var(--ink-3);font-family:ui-monospace,monospace;padding:0 0 10px;margin-top:-2px;}
 .home-poster-foot{text-align:center;font-size:9.5px;letter-spacing:2.4px;color:var(--ink-3);font-family:ui-monospace,monospace;padding:6px 0 18px;opacity:.72;}
 
+.mask-switch-overlay{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  opacity:0;pointer-events:none;
+  transition:opacity .26s cubic-bezier(.22,1,.36,1);
+}
+.mask-switch-overlay.show{opacity:1;pointer-events:auto;}
+.mask-switch-stage{
+  width:100%;max-width:360px;height:140px;
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
+}
+.mask-switch-track{
+  display:flex;align-items:center;gap:0;
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  touch-action:pan-x;
+  scroll-snap-type:x proximity;
+  padding:12px 0;
+  width:100%;box-sizing:border-box;
+}
+.mask-switch-track::before,
+.mask-switch-track::after{
+  content:'';flex:none;width:calc(50% - 44px);height:1px;
+}
+.mask-switch-track::-webkit-scrollbar{display:none;}
+.mask-switch-item{
+  flex:none;width:88px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  scroll-snap-align:center;
+  cursor:pointer;
+  will-change:transform,opacity;
+  contain:layout style;
+  transition:transform .16s cubic-bezier(.22,1,.36,1),opacity .16s ease;
+  transform-origin:center center;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.mask-switch-item + .mask-switch-item{margin-left:-10px;}
+.mask-switch-av{
+  width:64px;height:64px;border-radius:50%;overflow:hidden;
+  border:2px solid var(--bg);
+  background:linear-gradient(145deg,var(--accent-soft),var(--card-2));
+  box-shadow:0 6px 18px rgba(0,0,0,.14);
+  display:grid;place-items:center;
+  position:relative;
+  transition:border-color .22s ease,box-shadow .22s ease;
+}
+.mask-switch-item.is-center .mask-switch-av{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft),0 10px 24px rgba(0,0,0,.22);
+}
+.mask-switch-add-av{
+  background:var(--card-2);
+  color:var(--ink-2);
+  font-size:24px;
+  font-weight:500;
+  border:2px solid var(--bg);
+}
+.mask-switch-name{
+  font-size:12px;font-weight:700;color:var(--ink);
+  max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-align:center;
+  transition:opacity .2s ease,color .2s ease;
+}
+.mask-switch-item.is-center .mask-switch-name{color:var(--accent);}
+.mask-switch-hint{
+  font-size:11px;color:var(--ink-3);letter-spacing:.5px;
+  pointer-events:none;
+}
 </style>
 <style id="customCss"></style>
 <style id="chatCustomCss"></style>
@@ -1847,8 +2192,8 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
 <div class="pull-panel" id="pullPanel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
     <div style="min-width:0;">
-      <div style="font-size:14px;font-weight:700;color:var(--ink);" id="pullGreeting">快捷桌面</div>
-      <div class="muted" id="pullSubMeta">🐾小爪机 · 扩展空间</div>
+      <div style="font-size:14px;font-weight:700;color:var(--ink);" id="pullGreeting">小爪口袋</div>
+      <div class="muted" id="pullSubMeta">🐾小爪机 · 秘密小角落</div>
     </div>
     <div style="text-align:right;flex:none;">
       <div style="font-size:11px;font-weight:600;color:var(--ink-2);font-family:ui-monospace,Menlo,monospace;" id="pullDateLabel"></div>
@@ -1879,15 +2224,11 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
 
   <div class="statusbar" title="下拉打开快捷控制">
     <span class="takeover-dot" id="takeoverDot" title="手机接管状态"></span>
-    <div class="status-center" id="statusCenter" title="切换 User 面具">
-      <span class="dot"></span>
-      <span id="statusUserText">我</span>
-    </div>
   </div>
 
   <div class="navbar">
     <button type="button" class="bare-icon-act" id="backBtn" style="visibility:hidden" aria-label="返回"></button>
-    <div class="nav-left">
+    <div class="nav-left" id="navArchiveTrigger" style="cursor:pointer;" title="打开档案">
       <div class="nav-avatar" id="navAvatar">我</div>
       <div class="nav-title">
         <span id="navTitle">首页</span>
@@ -1905,17 +2246,19 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
     <section class="view active" data-view="home">
       <div class="home-poster-kicker">
         <span>ISSUE NO.01 · DAILY ARCHIVE</span>
-        <span id="homePosterDate"></span>
       </div>
       <div class="profile-strip">
         <div class="avatar-lg" id="homeUserAvatar">我</div>
         <div class="profile-info">
-          <div class="p-name" id="homeUserName">我</div>
-          <div class="user-status-chip" id="homeUserStatusChip" title="点击设定此刻状态与装扮">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="homeUserMaskTrigger" title="点击切换面具" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);flex:none;"></span><span id="homeUserMaskBadge">我</span></span>
+          </div>
+          <div class="user-status-chip" id="homeUserStatusChip" title="点击设定此刻状态与装扮" style="padding:2px 7px;font-size:10px;min-height:0;">
             <span id="homeUserStatusText">日常</span>
           </div>
         </div>
-        <div class="profile-actions">
+        <div class="profile-actions" style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+          <span id="homePosterDate" style="font-size:10px;color:var(--ink-3);font-family:ui-monospace,monospace;letter-spacing:1px;"></span>
           <span class="p-weekday" id="homeUserWeekday"></span>
         </div>
       </div>
@@ -1975,9 +2318,11 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
 
       <div id="homeMusicWrap"></div>
 
-      <div class="section-head">
+      <div class="section-head" style="justify-content:flex-start;align-items:baseline;gap:8px;">
         <h2>信件</h2>
+        <span style="font-size:10px;letter-spacing:1.4px;color:var(--ink-3);font-family:ui-monospace,monospace;font-weight:500;">LETTERS · NOTES</span>
       </div>
+      <div class="home-week-card" id="homeWeekCard"></div>
       <div class="letter-wrap" id="homeLetterWrap"></div>
       <div class="letter-inputbar" style="margin-bottom:8px;">
         <button class="letter-to-btn" id="letterToBtn">给：月见</button>
@@ -1993,6 +2338,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
           <h2>消息</h2>
           <div class="sub">CHAR CONTACTS</div>
         </div>
+        <input type="text" id="msgContactSearchInp" placeholder="搜联系人…" style="flex:1;min-width:0;max-width:110px;margin-left:auto;padding:3px 9px;font-size:11px;border-radius:99px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);">
         <div class="section-head-actions" style="position:relative;gap:4px;">
           <button type="button" class="bare-icon-act" id="openMomentsBtn" title="朋友圈" aria-label="朋友圈"></button>
           <button type="button" class="bare-icon-act" id="messagesPlusMenuBtn" title="添加" aria-label="添加"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -2567,16 +2913,6 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
       </div>
       <div id="musicFullWrap"></div>
       <input type="file" id="musicPlayerBgFile" accept="image/*" hidden>
-      <div class="lyrics-panel">
-        <div class="panel-title">
-          <h3>歌词</h3>
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <span class="hint" id="lyricsTrackName" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
-            <button type="button" class="bare-icon-act" id="openLyricsPasteBtn" title="粘贴 / 编辑歌词" aria-label="粘贴歌词"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 12h8M8 16h5"/></svg></button>
-          </div>
-        </div>
-        <div class="lyric-preview" id="lyricPreview"><span class="muted">暂无歌词</span></div>
-      </div>
       <div class="section-head" style="margin-top:4px;">
         <div><h2 style="font-size:15px;">歌曲列表</h2></div>
       </div>
@@ -2684,7 +3020,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
         </div>
       </div>
       <input type="file" id="momentsCoverInput" accept="image/*" hidden>
-      <div class="section-head" style="margin-top:8px;">
+      <div class="section-head" style="margin-top:8px;margin-bottom:6px;">
         <div><h2>朋友圈</h2><div class="sub">MOMENTS</div></div>
         <div style="display:flex;gap:8px;align-items:center;">
           <button type="button" class="bare-icon-act" id="momentNpcWorldBtn" title="挂载世界书" aria-label="挂载世界书"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></button>
@@ -2692,6 +3028,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
           <button type="button" class="bare-icon-act" id="momentNewBtn" title="发朋友圈" aria-label="发朋友圈"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
       </div>
+      <div style="width:100%;height:1px;margin:0 0 10px;background:linear-gradient(90deg,transparent,var(--ink-3) 20%,var(--ink-3) 80%,transparent);opacity:.45;"></div>
       <div id="momentsList"></div>
     </section>
 
@@ -4342,6 +4679,22 @@ function spendFromCard(card, amt, reasonText, actorName = ''){
       time: `${monthDay()} ${nowHM()}`
     });
     if(state.walletLogs.length > 60) state.walletLogs.length = 60;
+    // 统一发送银行扣费短信并弹顶部通知
+    try{
+      if(!Array.isArray(state.smsMessages)) state.smsMessages = [];
+      const bankName = card.bank || card.name || '银行账户';
+      const tail = String(card.number || '').slice(-4) || '0816';
+      const balStr = (card.isFamily && card.unlimited) ? '无限额度' : `¥${(parseFloat(card.balance) || 0).toFixed(2)}`;
+      const smsBody = `【${bankName}】您尾号${tail}的银行卡于${nowHM()}消费支出¥${cost.toFixed(2)}（${reasonText || '消费'}），当前可用余额${balStr}。`;
+      state.smsMessages.unshift({
+        id: uid('sms'), dir: 'in', peerId: 'bank_notice', peerName: bankName, phone: '95588',
+        body: smsBody, time: `${monthDay()} ${nowHM()}`
+      });
+      if(state.unread) state.unread.sms = (Number(state.unread.sms) || 0) + 1;
+      if(typeof showPushNotification === 'function'){
+        showPushNotification(`${bankName} 动账提醒`, smsBody, { isCharMessage: false, onClick: () => showView('smsapp') });
+      }
+    }catch(_){}
     if(card.isFamily && card.partnerId){
       const uName = getCurrentUser()?.name || '对方';
       if(!Array.isArray(card.events)) card.events = [];
@@ -4398,22 +4751,11 @@ function payWithChoiceOrDefault(amount, reasonText, onPaid){
       </select>
     </div>
     <div class="btn-row" style="justify-content:space-between;align-items:center;">
-      <button type="button" class="mini-btn" id="paySetDefBtn">设为主卡</button>
+      <button type="button" class="mini-btn" id="payCancelBtn">取消支付</button>
       <button type="button" class="btn accent" id="payConfirmNowBtn">确认付款 ¥${cost.toFixed(2)}</button>
     </div>
   `);
-  $('#paySetDefBtn').onclick = () => {
-    const cid = $('#payPickCardSel')?.value;
-    if(!cid) return;
-    state.defaultPayCardId = cid;
-    saveState();
-    if(currentView === 'wallet') renderWallet();
-    const sel = $('#payPickCardSel');
-    if(sel){
-      [...sel.options].forEach(o => { o.text = o.text.replace(/\s*\[主卡\]$/, '') + (o.value === cid ? ' [主卡]' : ''); });
-    }
-    toast('已设为主卡');
-  };
+  if($('#payCancelBtn')) $('#payCancelBtn').onclick = () => closeModal();
   $('#payConfirmNowBtn').onclick = () => {
     const cid = $('#payPickCardSel')?.value;
     const card = cards.find(c => c.id === cid);
@@ -4450,6 +4792,25 @@ function adjustUserBalance(delta, reasonText){
       time: `${monthDay()} ${nowHM()}`
     });
     if(state.walletLogs.length > 60) state.walletLogs.length = 60;
+  }
+  // 统一发送银行扣费短信并弹顶部通知（仅在扣款 delta < 0 时触发）
+  if(delta < 0){
+    try{
+      if(!Array.isArray(state.smsMessages)) state.smsMessages = [];
+      const bankName = card.bank || card.name || '银行账户';
+      const tail = String(card.number || '').slice(-4) || '0816';
+      const balStr = (card.isFamily && card.unlimited) ? '无限额度' : `¥${(parseFloat(card.balance) || 0).toFixed(2)}`;
+      const spendAmt = Math.abs(Number(delta) || 0);
+      const smsBody = `【${bankName}】您尾号${tail}的银行卡于${nowHM()}消费支出¥${spendAmt.toFixed(2)}（${reasonText || '消费'}），当前可用余额${balStr}。`;
+      state.smsMessages.unshift({
+        id: uid('sms'), dir: 'in', peerId: 'bank_notice', peerName: bankName, phone: '95588',
+        body: smsBody, time: `${monthDay()} ${nowHM()}`
+      });
+      if(state.unread) state.unread.sms = (Number(state.unread.sms) || 0) + 1;
+      if(typeof showPushNotification === 'function'){
+        showPushNotification(`${bankName} 动账提醒`, smsBody, { isCharMessage: false, onClick: () => showView('smsapp') });
+      }
+    }catch(_){}
   }
   saveState();
   if(currentView === 'wallet') renderWallet();
@@ -4914,7 +5275,7 @@ function showView(view, opts = {}){
     }else{
       const actCh = actChat ? getChar(actChat.charId) : null;
       $('#navTitle').textContent = getCharDisplayName(actCh) || meta[0];
-      $('#navSub').textContent = actCh?.role || meta[1];
+      $('#navSub').textContent = 'CHAT';
     }
   }else{
     $('#navTitle').textContent = meta[0];
@@ -4957,7 +5318,8 @@ function showView(view, opts = {}){
   if(view === 'wallet') renderWallet();
   addPyLog('VIEW', `navigate("${view}")`);
 
-  if(!opts?.preserveScroll) content.scrollTop = 0;
+  const isSameView = currentView === view;
+  if(!opts?.preserveScroll && !isSameView) content.scrollTop = 0;
 }
 
 function updateNavAvatar(){
@@ -4976,7 +5338,7 @@ function updateNavAvatar(){
     entity = state.archiveTab === 'char'
       ? getChar(state.archiveSelectedCharId)
       : state.userMasks.find(u => u.id === state.archiveSelectedUserId);
-  }else if(currentView === 'charlife' || currentView === 'home' || currentView === 'offline'){
+  }else if(currentView === 'charlife' || currentView === 'home' || currentView === 'offline' || currentView === 'lore' || currentView === 'lorebook'){
     if(currentView === 'offline' && state.offlineScene) entity = getChar(state.offlineScene.charId);
     else entity = getCurrentLifeChar() || getCurrentUser();
   }
@@ -4984,7 +5346,7 @@ function updateNavAvatar(){
 }
 function renderStatusUser(){
   const u = getCurrentUser();
-  $('#statusUserText').textContent = u ? u.name : '我';
+  if($('#statusUserText')) $('#statusUserText').textContent = u ? u.name : '我';
 }
 
 function hexToRgb(hex){
@@ -5536,6 +5898,7 @@ function buildSystemPrompt(ch, user, extra = ''){
     if(valOf(ch.likes)) chLines.push(`喜好与习惯：${valOf(ch.likes)}`);
     if(valOf(ch.background)) chLines.push(`生长经历与背景：${valOf(ch.background)}`);
     if(valOf(ch.prompt)) chLines.push(`补充提示词：${valOf(ch.prompt)}`);
+    if(valOf(ch.personaFilterPrompt)) chLines.push(`【后台动态人设过滤净化器（近期避雷与表达重塑，须在不违背主设定的前提下严格执行）】\n${valOf(ch.personaFilterPrompt)}`);
     let chBlock = `【角色设定】\n${chLines.join('\n')}`;
     if(valOf(ch.onlinePersona)){
       chBlock += `\n【互联网/线上小设定（需与主设定自然融合，严禁 OOC）】\n${valOf(ch.onlinePersona)}`;
@@ -6302,6 +6665,29 @@ function showPushNotification(title, body, opts = {}){
     el.classList.remove('show');
     if(typeof opts.onClick === 'function') opts.onClick();
   };
+  // 系统级 Web Notification 同步推送（若尚未授权则尝试请求权限，已授权时无论前台后台均推送到真实手机系统通知）
+  try{
+    if(typeof Notification !== 'undefined'){
+      const fireSysNotify = () => {
+        const nTitle = (isSpecial ? '★ 特别关注 · ' : '') + maskPhoneNumbersInText(title || '🐾小爪机');
+        const nBody = maskPhoneNumbersInText(body || '');
+        const n = new Notification(nTitle, {
+          body: nBody,
+          tag: 'xiao-shouji-push-' + Date.now()
+        });
+        n.onclick = () => {
+          try{ window.focus(); }catch(_){}
+          if(typeof opts.onClick === 'function') opts.onClick();
+          n.close();
+        };
+      };
+      if(Notification.permission === 'granted'){
+        fireSysNotify();
+      }else if(Notification.permission === 'default'){
+        Notification.requestPermission().then(p => { if(p === 'granted') fireSysNotify(); }).catch(() => {});
+      }
+    }
+  }catch(_){}
 }
 
 function getAnniversaryCountdownText(){
@@ -6769,28 +7155,34 @@ function renderMoments(){
     const comments = m.comments || [];
     const visNames = Array.isArray(m.visibleToNames) && m.visibleToNames.length ? m.visibleToNames : [];
     const visTip = visNames.length ? ` · 仅 ${visNames.join('、')} 可见` : '';
+    const likeCount = Number(m.likes) || 0;
+    const hasInteract = likeCount > 0 || comments.length > 0;
     return `
-      <div class="moment-card" data-mid="${m.id}">
-        <div class="moment-head">
-          <div class="moment-av">${avatarHtml(authorEntity)}</div>
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:13px;font-weight:700;color:var(--ink);">${escapeHtml(m.author || '我')}</div>
-            <div class="muted">${escapeHtml(m.time || '')}${m.loc ? ' · ' + escapeHtml(m.loc) : ''}${visTip ? escapeHtml(visTip) : ''}</div>
+      <div class="moment-card" data-mid="${m.id}" style="display:flex;align-items:flex-start;gap:11px;padding:14px 4px;background:transparent;border:none;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);margin-bottom:0;">
+        <div class="moment-av" style="width:34px;height:34px;flex:none;">${avatarHtml(authorEntity, true)}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14px;font-weight:700;color:var(--ink);line-height:1.25;">${escapeHtml(m.author || '我')}</div>
+          <div style="font-size:13.5px;line-height:1.6;color:var(--ink);margin-top:5px;">${formatRichTextHtml(m.text || '')}</div>
+          ${m.image ? `<div class="moment-img" style="margin-top:8px;"><img src="${escapeAttr(m.image)}" alt=""></div>` : ''}
+          ${m.loc ? `<div style="display:flex;align-items:center;gap:3px;font-size:11px;color:var(--ink-3);margin-top:6px;"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>${escapeHtml(m.loc)}</span></div>` : ''}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+            <div style="display:flex;align-items:center;gap:10px;font-size:11px;color:var(--ink-3);">
+              <span>${escapeHtml(m.time || '')}${visTip ? escapeHtml(visTip) : ''}</span>
+              <button type="button" data-act="del" style="border:none;background:none;padding:0;font:inherit;color:var(--ink-3);cursor:pointer;">删除</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button type="button" class="like-btn ${m.liked ? 'liked' : ''}" data-act="like" style="padding:0;transform:scale(1.38);transform-origin:center;">${ICONS.heart}</button>
+              <button type="button" class="ins-bare-ic-btn" data-act="comment" title="评论" style="padding:0;">${ICONS.comment}</button>
+              <button type="button" class="ins-bare-ic-btn" data-act="aireply" title="引来评论" style="padding:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+            </div>
           </div>
-          <button type="button" class="bare-del-btn" data-act="del" title="删除" aria-label="删除">${ICONS.trash}</button>
+          ${hasInteract ? `
+            <div style="margin-top:8px;padding:4px 0 2px 10px;border-left:2px solid var(--line);font-size:12px;line-height:1.65;color:var(--ink-2);">
+              ${likeCount > 0 ? `<div style="display:flex;align-items:center;gap:5px;margin-bottom:${comments.length ? '4px' : '0'};"><span style="color:var(--accent);font-size:11px;line-height:1;">♡</span><span style="font-size:11.5px;color:var(--ink-3);">${likeCount} 人喜欢</span></div>` : ''}
+              ${comments.map(c => `<div class="moment-c-row"><strong>${escapeHtml(c.author)}：</strong>${escapeHtml(c.text)}</div>`).join('')}
+            </div>
+          ` : ''}
         </div>
-        <div style="font-size:13px;line-height:1.7;color:var(--ink-2);">${formatRichTextHtml(m.text || '')}</div>
-        ${m.image ? `<div class="moment-img"><img src="${escapeAttr(m.image)}" alt=""></div>` : ''}
-        <div style="display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);">
-          <button type="button" class="like-btn ${m.liked ? 'liked' : ''}" data-act="like">${ICONS.heart}<span>${m.likes || 0}</span></button>
-          <button type="button" class="ins-bare-ic-btn" data-act="comment" title="评论">${ICONS.comment}<span>${comments.length}</span></button>
-          <button type="button" class="mini-btn accent" data-act="aireply" style="margin-left:auto;border-color:var(--accent);color:var(--accent);">引来评论</button>
-        </div>
-        ${comments.length ? `
-          <div class="moment-comments">
-            ${comments.map(c => `<div class="moment-c-row"><strong>${escapeHtml(c.author)}：</strong>${escapeHtml(c.text)}</div>`).join('')}
-          </div>
-        ` : ''}
       </div>
     `;
   }).join('');
@@ -8978,15 +9370,28 @@ function openShopVenueModal(venue, customPin = null){
     };
     renderEditorModal();
   };
+  if(!v._cart) v._cart = {};
   const drawVenue = () => {
+    const prevShelfScroll = $('#shopVenueShelfWrap')?.scrollTop || 0;
     const items = Array.isArray(v.items) ? v.items : [];
+    const mKey = `map_${v.id || v.name}`;
+    const disc = getMerchantVipDiscount(mKey);
+    const cartEntries = Object.entries(v._cart).filter(([, qty]) => qty > 0 && items[+arguments] !== undefined || qty > 0);
+    const totalQty = Object.entries(v._cart).reduce((s, [i, q]) => s + (items[+i] ? q : 0), 0);
+    const totalAmt = Object.entries(v._cart).reduce((s, [i, q]) => {
+      const it = items[+i];
+      if(!it || !q) return s;
+      const fp = Math.round(Number(it.price || 0) * disc * 100) / 100;
+      return s + fp * q;
+    }, 0);
     openModal(`
-      <h3 style="margin:0 0 4px;">${escapeHtml(v.name)}</h3>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+        <h3 style="margin:0;">${escapeHtml(v.name)}</h3>
+        ${customPin ? `<button type="button" class="bare-icon-act" id="venueRenamePinBtn" title="编辑地点名称" aria-label="编辑地点名称" style="padding:2px;"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>` : ''}
+      </div>
       <div class="muted" style="margin-bottom:10px;">${escapeHtml(v.desc || '')}</div>
       <div id="shopVenueShelfWrap" style="max-height:220px;min-height:84px;overflow-y:auto;cursor:pointer;padding-bottom:6px;" title="点击空白处修改货架物品">
         ${(() => {
-          const mKey = `map_${v.id || v.name}`;
-          const disc = getMerchantVipDiscount(mKey);
           const vipObj = state.merchantVip?.[mKey];
           const vipBanner = vipObj?.active
             ? `<div style="padding:7px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;margin-bottom:8px;">已持会员卡（${vipObj.cardNo}）· 本店消费享 ${Math.round(disc * 10)} 折</div>`
@@ -8994,27 +9399,34 @@ function openShopVenueModal(venue, customPin = null){
           return vipBanner + (items.length ? items.map((it, idx) => {
             const rawP = Number(it.price || 0);
             const finalP = Math.round(rawP * disc * 100) / 100;
+            const qty = v._cart[idx] || 0;
             return `
           <div class="setting-row" style="gap:10px;">
             <div style="min-width:0;flex:1;">
-              <div class="sr-label">${escapeHtml(it.title)}</div>
+              <div class="sr-label" style="display:flex;align-items:center;gap:6px;">
+                <span>${escapeHtml(it.title)}</span>
+                ${qty > 0 ? `<span style="font-size:11px;font-weight:700;color:var(--accent);">×${qty}</span><button type="button" class="mini-btn" data-vsub="${idx}" style="padding:0 6px;min-width:20px;height:20px;line-height:1;">-</button>` : ''}
+              </div>
               ${it.desc ? `<div class="sr-sub">${escapeHtml(it.desc)}</div>` : ''}
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex:none;">
               <strong style="font-size:12.5px;color:var(--accent);font-family:ui-monospace,monospace;">¥${finalP.toFixed(2)}${disc < 1 ? ` <span class="muted" style="text-decoration:line-through;font-weight:400;">¥${rawP.toFixed(0)}</span>` : ''}</strong>
-              <button type="button" class="mini-btn accent" data-vbuy="${idx}">买单</button>
+              <button type="button" class="mini-btn accent" data-vbuy="${idx}">预订</button>
             </div>
           </div>`;
           }).join('') : '<div class="empty" style="padding:16px;">店里暂时还没上架物品，点击空白处添加货架商品</div>');
         })()}
       </div>
-      ${ch ? `
-        <div class="btn-row" style="margin-top:12px;justify-content:flex-end;">
-          <button type="button" class="btn" id="venueInviteCharBtn">约 ${escapeHtml(ch.name)} 来这里</button>
-        </div>
-      ` : ''}
+      <div class="btn-row" style="margin-top:12px;justify-content:flex-end;align-items:center;gap:8px;">
+        ${ch ? `<button type="button" class="btn" id="venueInviteCharBtn">约 ${escapeHtml(ch.name)} 来这里</button>` : ''}
+        <button type="button" class="bare-icon-act" id="venueCheckoutBillBtn" title="买单" aria-label="买单" style="position:relative;color:${totalQty > 0 ? 'var(--accent)' : 'var(--ink-3)'};">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          ${totalQty > 0 ? `<span style="position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;background:var(--accent);color:#fff;font-size:9px;display:grid;place-items:center;">${totalQty}</span>` : ''}
+        </button>
+      </div>
     `);
     $('#modalClose')?.remove();
+    if($('#shopVenueShelfWrap') && prevShelfScroll > 0) $('#shopVenueShelfWrap').scrollTop = prevShelfScroll;
     const modalCard = $('#modal .modal-card');
     if(modalCard){
       modalCard.onclick = e => {
@@ -9023,40 +9435,152 @@ function openShopVenueModal(venue, customPin = null){
       };
     }
     $$('#modal [data-vbuy]').forEach(btn => {
-      btn.onclick = () => {
-        const it = items[+btn.dataset.vbuy];
-        if(!it) return;
-        const mKey = `map_${v.id || v.name}`;
-        const disc = getMerchantVipDiscount(mKey);
-        const finalPrice = Math.round((Number(it.price) || 0) * disc * 100) / 100;
-        payWithChoiceOrDefault(finalPrice, `${v.name} · ${it.title}`, () => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const idx = +btn.dataset.vbuy;
+        if(!items[idx]) return;
+        v._cart[idx] = (v._cart[idx] || 0) + 1;
+        drawVenue();
+      };
+    });
+    $$('#modal [data-vsub]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const idx = +btn.dataset.vsub;
+        if((v._cart[idx] || 0) > 0) v._cart[idx]--;
+        drawVenue();
+      };
+    });
+    if($('#venueRenamePinBtn') && customPin) $('#venueRenamePinBtn').onclick = e => {
+      e.stopPropagation();
+      openModal(`
+        <div style="display:flex;align-items:center;gap:6px;">
+          <h3 style="margin:0;">编辑地点</h3>
+          <button type="button" class="bare-icon-act" id="venueRelocatePinBtn" title="重新定位" aria-label="重新定位" style="padding:2px;"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
+        </div>
+        <div class="field"><label>地点名称</label><input id="editMapPinName" value="${escapeAttr(customPin.name || '')}"></div>
+        <div class="field"><label>地点简介 / 备注</label><textarea id="editMapPinDesc" rows="2">${escapeHtml(customPin.detail || customPin.desc || '')}</textarea></div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" class="btn accent" id="saveMapPinEditBtn">保存</button>
+        </div>
+      `);
+      if($('#venueRelocatePinBtn')) $('#venueRelocatePinBtn').onclick = () => {
+        window._mapRelocatePinId = customPin.id;
+        closeModal();
+        toast(`请在地图上点击「${customPin.name}」的新位置`);
+        const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
+        if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      if($('#saveMapPinEditBtn')) $('#saveMapPinEditBtn').onclick = () => {
+        const nm = ($('#editMapPinName')?.value || '').trim();
+        if(!nm) return toast('地点名称不能为空');
+        customPin.name = nm; v.name = nm;
+        const dsc = ($('#editMapPinDesc')?.value || '').trim();
+        customPin.detail = dsc; customPin.desc = dsc; v.desc = dsc;
+        saveState(); closeModal(); renderMapApp();
+        toast('已更新地点');
+      };
+    };
+    if($('#venueCheckoutBillBtn')) $('#venueCheckoutBillBtn').onclick = e => {
+      e.stopPropagation();
+      if(totalQty <= 0) return toast('请先预订商品');
+      const boughtList = Object.entries(v._cart)
+        .filter(([i, q]) => q > 0 && items[+i])
+        .map(([i, q]) => {
+          const it = items[+i];
+          const fp = Math.round(Number(it.price || 0) * disc * 100) / 100;
+          return { title: it.title, price: fp, qty: q };
+        });
+      const summaryTxt = boughtList.map(b => `${b.title}×${b.qty}`).join('、');
+      payWithChoiceOrDefault(totalAmt, `${v.name} · ${summaryTxt}`, () => {
+          const boughtNames = boughtList.map(b => `${b.title}×${b.qty}`).join('、');
+          const u = getCurrentUser();
+          if(u) u.doing = `在${v.name}买了${boughtNames}`;
           if(!Array.isArray(state.userDiaries)) state.userDiaries = [];
           state.userDiaries.unshift({
             id: uid('ud'),
             date: monthDay(),
-            title: it.title,
-            body: `在「${v.name}」消费购入 · ¥${finalPrice.toFixed(2)}`,
-            price: finalPrice,
-            merchantName: v.name,
-            merchantKey: mKey,
-            refundable: true,
+            title: `${v.name} · 消费小票`,
+            body: `在「${v.name}」消费了 ¥${totalAmt.toFixed(2)}（${boughtNames} · ${nowHM()}）`,
             open: true
           });
-          triggerSpendSmsCallback(mKey, v.name, finalPrice, it.title, 'map');
           if(ch){
             const chat = getOrCreateChat(ch.id);
             chat.messages.push({
               id: uid('m'), role: 'system', type: 'system', hiddenFromUser: true,
-              content: `[系统行程同步：${getCurrentUser()?.name || '对方'} 刚刚在消费区「${v.name}」花 ¥${finalPrice.toFixed(2)} 买了「${it.title}」]`,
+              content: `[系统行程同步：${u?.name || '对方'} 刚刚在地图「${v.name}」消费买了「${boughtNames}」(¥${totalAmt.toFixed(2)})]`,
               time: nowHM(), ts: Date.now()
             });
           }
           saveState();
-          drawVenue();
-          toast(`买单成功！已把「${it.title}」放进口袋`);
-        });
-      };
-    });
+          v._cart = {};
+        const nowStr = `${dateISO()} ${nowHM()}`;
+        const orderNo = 'NO.' + Math.floor(100000 + Math.random() * 899999);
+        openModal(`
+          <div style="position:relative;padding-top:12px;">
+            <div id="receiptSlotBox" style="width:76%;margin:0 auto;height:14px;border-radius:6px;background:linear-gradient(180deg,#f5f6f8 0%,#e3e5ea 100%);border:1px solid #d0d3da;box-shadow:0 4px 12px rgba(0,0,0,.12),inset 0 1px 0 #fff;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;animation:receiptSlotIn .24s ease-out both;">
+              <div style="width:92%;height:3px;border-radius:99px;background:#8c919c;box-shadow:inset 0 1px 2px rgba(0,0,0,.45);"></div>
+            </div>
+            <div style="overflow:hidden;margin-top:-7px;padding-bottom:12px;position:relative;z-index:3;">
+            <div class="receipt-paper" id="shopReceiptPaper" style="touch-action:none;margin:0 auto;width:68%;border-radius:0;position:relative;">
+            <div class="receipt-top-part">
+              <div style="text-align:center;font-size:13.5px;font-weight:700;letter-spacing:2.5px;color:#222;">🐾 ${escapeHtml(v.name)}</div>
+              <div style="text-align:center;font-size:9.5px;color:#999;margin-top:3px;letter-spacing:1.2px;">OFFICIAL RECEIPT // ${escapeHtml(orderNo)}</div>
+              <hr class="receipt-hr">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-bottom:8px;"><span>DATE: ${escapeHtml(nowStr)}</span><span>QTY: ${totalQty}</span></div>
+              ${boughtList.map(b => `
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;margin:5px 0;color:#444;">
+                  <span style="flex:1;padding-right:8px;">${escapeHtml(b.title)} <span style="color:#999;">×${b.qty}</span></span>
+                  <span>¥${(b.price * b.qty).toFixed(2)}</span>
+                </div>
+              `).join('')}
+              <hr class="receipt-hr">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;color:#222;">
+                <span style="font-size:11px;letter-spacing:1px;">TOTAL</span>
+                <span>¥${totalAmt.toFixed(2)}</span>
+              </div>
+              <div style="margin-top:10px;height:14px;background:repeating-linear-gradient(90deg,#333 0 2px,transparent 2px 4px,#333 4px 5px,transparent 5px 8px);opacity:.22;"></div>
+            </div>
+            <div id="receiptTearZone" class="receipt-tear-part" style="margin-top:12px;padding-top:10px;border-top:1.5px dashed #c2bdb2;text-align:center;font-size:9.5px;color:#aaa;letter-spacing:1.5px;cursor:pointer;user-select:none;">
+              THANK YOU · ${escapeHtml(orderNo)}
+            </div>
+          </div>
+          </div>
+          </div>
+        `);
+        const mc = $('#modal .modal-card');
+        if(mc){
+          mc.style.cssText = 'background:transparent !important;border:none !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;overflow:visible !important;';
+        }
+        const paper = $('#shopReceiptPaper');
+        const tearZone = $('#receiptTearZone');
+        const slotBox = $('#receiptSlotBox');
+        const doTear = e => {
+          if(e) e.stopPropagation();
+          if(!paper || paper.classList.contains('tearing')) return;
+          paper.classList.add('tearing');
+          setTimeout(() => { if(slotBox) slotBox.classList.add('receipt-slot-closing'); }, 320);
+          setTimeout(() => {
+            if(paper) paper.style.display = 'none';
+            closeModal();
+            if(typeof showPushNotification === 'function'){
+              showPushNotification('消费小票已收好', `本次在「${v.name}」消费 ¥${totalAmt.toFixed(2)}，扣费短信已送达`, { isCharMessage: false, onClick: () => showView('smsapp') });
+            }
+          }, 650);
+        };
+        if(tearZone){
+          tearZone.onclick = doTear;
+          tearZone.addEventListener('pointerup', doTear);
+        }
+        if(paper){
+          let ty = 0;
+          paper.addEventListener('pointerdown', e => { ty = e.clientY; });
+          paper.addEventListener('pointerup', e => { if(e.clientY - ty > 20) doTear(e); });
+          paper.addEventListener('touchstart', e => { if(e.touches?.[0]) ty = e.touches[0].clientY; }, { passive: true });
+          paper.addEventListener('touchend', e => { if(e.changedTouches?.[0] && e.changedTouches[0].clientY - ty > 20) doTear(e); });
+        }
+      });
+    };
     if($('#venueInviteCharBtn')) $('#venueInviteCharBtn').onclick = () => {
       const chat = getOrCreateChat(ch.id);
       chat.messages.push(createUserMsg({
@@ -9150,13 +9674,23 @@ function openMapZoneActionModal(pin){
   };
   if($('#mzEditPinBtn')) $('#mzEditPinBtn').onclick = () => {
     openModal(`
-      <h3>编辑地点</h3>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <h3 style="margin:0;">编辑地点</h3>
+        <button type="button" class="bare-icon-act" id="mzRelocatePinBtn" title="重新定位" aria-label="重新定位" style="padding:2px;"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
+      </div>
       <div class="field"><label>地点名称</label><input id="editMapPinName" value="${escapeAttr(pin.name || '')}"></div>
       <div class="field"><label>地点简介 / 备注</label><textarea id="editMapPinDesc" rows="2">${escapeHtml(pin.detail || pin.desc || '')}</textarea></div>
       <div class="btn-row" style="justify-content:flex-end;">
         <button type="button" class="btn accent" id="saveMapPinEditBtn">保存</button>
       </div>
     `);
+    if($('#mzRelocatePinBtn')) $('#mzRelocatePinBtn').onclick = () => {
+      window._mapRelocatePinId = pin.id;
+      closeModal();
+      toast(`请在地图上点击「${pin.name}」的新位置`);
+      const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
+      if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
     if($('#saveMapPinEditBtn')) $('#saveMapPinEditBtn').onclick = () => {
       const nm = ($('#editMapPinName')?.value || '').trim();
       if(!nm) return toast('地点名称不能为空');
@@ -9387,6 +9921,72 @@ function getCurrentOfflineSceneContextForMap(){
   return { sc, ch };
 }
 
+function ensureLeafletLoaded(cb){
+  if(window.L && typeof window.L.map === 'function'){ cb(); return; }
+  if(window._leafletLoading){ setTimeout(() => ensureLeafletLoaded(cb), 120); return; }
+  window._leafletLoading = true;
+  // 延迟到当前帧渲染完成再加载，避免阻塞切页动画
+  requestAnimationFrame(() => {
+    if(!document.getElementById('leafletCssLink')){
+      const link = document.createElement('link');
+      link.id = 'leafletCssLink';
+      link.rel = 'stylesheet';
+      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(link);
+    }
+    const sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    sc.async = true;
+    sc.onload = () => { window._leafletLoading = false; cb(); };
+    sc.onerror = () => { window._leafletLoading = false; };
+    document.head.appendChild(sc);
+  });
+}
+
+function getCityLatLng(cityName){
+  const s = String(cityName || '');
+  const dict = {
+    '首尔': [37.5665, 126.9780], '东京': [35.6762, 139.6503], '大阪': [34.6937, 135.5023],
+    '北京': [39.9042, 116.4074], '上海': [31.2304, 121.4737], '广州': [23.1291, 113.2644],
+    '深圳': [22.5431, 114.0579], '杭州': [30.2741, 120.1551], '成都': [30.5728, 104.0668],
+    '南京': [32.0603, 118.7969], '武汉': [30.5928, 114.3055], '重庆': [29.5630, 106.5516],
+    '香港': [22.3193, 114.1694], '台北': [25.0330, 121.5654], '纽约': [40.7128, -74.0060],
+    '伦敦': [51.5074, -0.1278], '巴黎': [48.8566, 2.3522]
+  };
+  for(const k of Object.keys(dict)){
+    if(s.includes(k)) return dict[k];
+  }
+  return [37.5665, 126.9780];
+}
+
+// 计算当前地图可视区域内的随机百分比坐标 (x, y)，确保新坐标落在当前拖动后的可见区域内
+function getRandomVisibleMapPercent(){
+  const wrap = document.getElementById('mapCanvasWrap');
+  const w = wrap?.clientWidth || 320;
+  const h = wrap?.clientHeight || 210;
+  const s = mapViewportState.scale || 1;
+  const tx = mapViewportState.tx || 0;
+  const ty = mapViewportState.ty || 0;
+  const minX = Math.max(8, Math.min(88, ((-tx) / (w * s)) * 100 + 8));
+  const maxX = Math.max(minX + 4, Math.min(92, ((w - tx) / (w * s)) * 100 - 8));
+  const minY = Math.max(12, Math.min(84, ((-ty) / (h * s)) * 100 + 12));
+  const maxY = Math.max(minY + 4, Math.min(88, ((h - ty) / (h * s)) * 100 - 12));
+  return {
+    x: +(minX + Math.random() * (maxX - minX)).toFixed(1),
+    y: +(minY + Math.random() * (maxY - minY)).toFixed(1)
+  };
+}
+
+function getCityWorldOffsetPx(cityName){
+  const [lat, lng] = getCityLatLng(cityName);
+  // 以首尔为基准换算城市间相对偏移，使切换城市后不同城市的坐标点留在各自地理区域，拖动到对应区域仍可看见
+  const baseLat = 37.5665, baseLng = 126.9780;
+  return {
+    ox: Math.round((lng - baseLng) * 180),
+    oy: Math.round((baseLat - lat) * 180)
+  };
+}
+
 function renderMapApp(){
   const box = $('#mapAppBody');
   if(!box) return;
@@ -9415,16 +10015,17 @@ function renderMapApp(){
   box.innerHTML = `
     <div class="panel" style="padding:12px;margin-bottom:12px;">
       <div class="map-canvas-wrap" id="mapCanvasWrap">
-        <div class="map-stage-inner" id="mapStageInner" style="transform:translate(${mapViewportState.tx}px,${mapViewportState.ty}px) scale(${mapViewportState.scale});">
-          <svg viewBox="0 0 320 210" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.45;">
-            <path d="M-10 ${120 + (shift % 30)} Q 90 ${85 + (shift % 25)}, 175 118 T 335 ${65 + (shift % 35)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/>
-            <path d="M${30 + (shift % 40)} -10 Q 115 70, ${130 + (shift % 35)} 215" fill="none" stroke="var(--line)" stroke-width="2.5"/>
-            <path d="M-10 ${48 + (shift % 28)} Q 140 78, 330 ${42 + (shift % 32)}" fill="none" stroke="var(--line)" stroke-width="2"/>
-          </svg>
+        <div id="mapRealTileBg" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .25s ease;"></div>
+        <div class="map-stage-inner" id="mapStageInner" style="position:absolute;inset:0;z-index:1;background:transparent;transform:translate(${mapViewportState.tx}px,${mapViewportState.ty}px) scale(${mapViewportState.scale});">
+          <svg viewBox="0 0 320 210" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;"></svg>
           ${pins.map(p => {
             const isHomePin = !!(p.isHome || state.mapHomePinIds?.[p.id]);
+            const curOff = getCityWorldOffsetPx(userPos);
+            const pinOff = getCityWorldOffsetPx(p.city || userPos);
+            const dx = pinOff.ox - curOff.ox;
+            const dy = pinOff.oy - curOff.oy;
             return `
-            <button type="button" class="map-pin-dot" data-mappin="${escapeAttr(p.id)}" title="${escapeAttr(p.name)}" style="position:absolute;left:${Number(p.x)||50}%;top:${Number(p.y)||50}%;transform:translate(-50%,-100%);border:none;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;">
+            <button type="button" class="map-pin-dot" data-mappin="${escapeAttr(p.id)}" title="${escapeAttr(p.name)}" style="position:absolute;left:calc(${Number(p.x)||50}% + ${dx}px);top:calc(${Number(p.y)||50}% + ${dy}px);transform:translate(-50%,-100%);border:none;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;">
               <span style="padding:2px 6px;border-radius:99px;background:${isHomePin ? 'var(--accent)' : 'var(--card)'};border:1px solid ${isHomePin ? 'var(--accent)' : 'var(--line)'};font-size:9.5px;color:${isHomePin ? '#fff' : 'var(--ink)'};font-weight:${isHomePin ? '700' : '400'};white-space:nowrap;box-shadow:0 2px 6px var(--shadow);margin-bottom:2px;">${escapeHtml(p.name.slice(0, 8))}</span>
               <span style="width:10px;height:10px;border-radius:50%;background:${isHomePin ? 'var(--accent)' : (p.source === 'pin' ? 'var(--accent)' : 'var(--pink)')};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.22);"></span>
             </button>
@@ -9445,13 +10046,27 @@ function renderMapApp(){
             `;
           }).join('')}
         </div>
-        <div style="position:absolute;left:10px;top:10px;font-size:10.5px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink-2);font-weight:600;pointer-events:none;z-index:5;">
-          ${escapeHtml(getCityWeatherSnapshot(userPos).label)}${charLocs.length ? ` · ${charLocs.length}人定位` : ''}
+        <div id="mapTopCornerPill" style="position:absolute;left:10px;top:10px;font-size:10.5px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink-2);font-weight:600;pointer-events:none;z-index:5;display:inline-flex;align-items:center;gap:4px;">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          <span id="mapTopCornerText">${escapeHtml(getCityWeatherSnapshot(userPos).label)}${charLocs.length ? ` · ${charLocs.length}人定位` : ''}</span>
         </div>
       </div>
     </div>
+    ${charLocs.length ? `
+    <div class="panel" style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink);">正在共享实时位置</div>
+        <div class="muted" style="font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${charLocs.map(cl => `${escapeHtml(getChar(cl.charId)?.name || cl.charName || 'TA')}（${escapeHtml(cl.locName || '附近')}）`).join('、')}</div>
+      </div>
+      <button type="button" class="mini-btn danger" id="mapStopShareBtn" style="flex:none;">解除共享</button>
+    </div>
+    ` : ''}
     <div class="panel">
-      <div class="panel-title"><h3>已标记地点</h3><span class="hint">${pins.length}</span></div>
+      <div class="panel-title" style="gap:8px;">
+        <h3 style="flex:none;">已标记地点</h3>
+        <input type="text" id="mapPinSearchInp" placeholder="搜地点…" style="flex:1;min-width:0;max-width:96px;margin-left:auto;padding:2px 7px;font-size:10.5px;border-radius:99px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);">
+        <span class="hint" id="mapPinCountHint">${pins.length}</span>
+      </div>
       <div style="max-height:240px;overflow-y:auto;padding-right:2px;">
       ${pins.length ? pins.map(p => {
         const zObj = MAP_ZONES.find(z => z.id === p.zone);
@@ -9459,7 +10074,7 @@ function renderMapApp(){
         const isShop = p.zone === 'shop' || hasShopItems;
         return `
         <div class="setting-row" style="gap:10px;">
-          <div style="min-width:0;flex:1;">
+          <div class="map-spot-info" data-focuspin="${escapeAttr(p.id)}" style="min-width:0;flex:1;cursor:pointer;" title="点击在地图上定位">
             <div class="sr-label" style="display:flex;align-items:center;gap:6px;">
               ${zObj ? `<span style="font-size:9.5px;padding:1px 6px;border-radius:99px;background:${zObj.color}20;color:${zObj.color};font-weight:700;flex:none;">${zObj.label}</span>` : ''}
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
@@ -9484,6 +10099,140 @@ function renderMapApp(){
       if(tx && ty){ mk.style.left = tx + '%'; mk.style.top = ty + '%'; }
     });
   });
+  ensureLeafletLoaded(() => {
+    const tileEl = document.getElementById('mapRealTileBg');
+    if(!tileEl || !window.L) return;
+    try{
+      if(window._realLeafletMap){ try{ window._realLeafletMap.remove(); }catch(_){} window._realLeafletMap = null; }
+      const sameCity = window._realLeafletCity === userPos && Number.isFinite(mapViewportState.lat) && Number.isFinite(mapViewportState.lng);
+      const [initLat, initLng] = sameCity ? [mapViewportState.lat, mapViewportState.lng] : getCityLatLng(userPos);
+      const initZoom = sameCity && Number.isFinite(mapViewportState.zoom) ? mapViewportState.zoom : 13;
+      const lmap = L.map(tileEl, { zoomControl: false, attributionControl: false, dragging: true, scrollWheelZoom: true, doubleClickZoom: true, boxZoom: false, keyboard: false, touchZoom: true, tap: false, inertia: true, inertiaDeceleration: 2400, zoomSnap: 0.25, zoomDelta: 0.5, maxBoundsViscosity: 1.0, worldCopyJump: true }).setView([initLat, initLng], initZoom);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, minZoom: 3 }).addTo(lmap);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, minZoom: 3 }).addTo(lmap);
+      window._realLeafletMap = lmap;
+      window._realLeafletCity = userPos;
+      const pinLayer = L.layerGroup().addTo(lmap);
+      const saveView = () => {
+        const c = lmap.getCenter();
+        mapViewportState.lat = c.lat;
+        mapViewportState.lng = c.lng;
+        mapViewportState.zoom = lmap.getZoom();
+      };
+      lmap.on('moveend', saveView);
+      lmap.on('zoomend', () => {
+        saveView();
+        const show = lmap.getZoom() >= 11;
+        tileEl.querySelectorAll('.leaflet-custom-pin').forEach(el => { el.style.display = show ? '' : 'none'; });
+      });
+      lmap.on('click', ev => {
+        if(ev.originalEvent && ev.originalEvent.target && ev.originalEvent.target.closest('.leaflet-marker-icon, .leaflet-custom-pin, .leaflet-char-pin')) return;
+        saveView();
+        let exactLat = ev.latlng.lat;
+        let exactLng = ev.latlng.lng;
+        if(window._mapRelocatePinId){
+          const rid = window._mapRelocatePinId;
+          window._mapRelocatePinId = null;
+          const target = (state.mapPins || []).find(x => x.id === rid)
+            || (state.mapCities?.[getActiveMapCity()] || []).find(x => x.id === rid);
+          if(target){
+            target.lat = +exactLat.toFixed(6);
+            target.lng = +exactLng.toFixed(6);
+            if(state.mapCities?.[getActiveMapCity()]){
+              const cp = state.mapCities[getActiveMapCity()].find(x => x.id === rid);
+              if(cp){ cp.lat = target.lat; cp.lng = target.lng; }
+            }
+            saveState();
+            toast(`已将「${target.name}」移动到新位置`);
+            if(typeof renderMap === 'function') renderMap(); else if(typeof renderMapView === 'function') renderMapView();
+            return;
+          }
+          toast('未找到该坐标点，请重试');
+          return;
+        }
+        // 仅在点击坐标点附近才做街区随机落点，否则直接精准落在点击处
+        openMapAddPinModal({ lat: +exactLat.toFixed(6), lng: +exactLng.toFixed(6) });
+      });
+  requestAnimationFrame(() => {
+    try{ lmap.invalidateSize(false); }catch(_){}
+    setTimeout(() => { try{ lmap.invalidateSize(false); }catch(_){} }, 220);
+  });
+      // 将所有坐标点作为真实地理经纬度 Marker 钉死在 Leaflet 地图上，拖动/缩放永不漂移
+      const toLatLng = (p) => {
+        if(Number.isFinite(p.lat) && Number.isFinite(p.lng)) return [p.lat, p.lng];
+        const base = getCityLatLng(p.city || userPos);
+        return [base[0] + (50 - (Number(p.y) || 50)) * 0.0008, base[1] + ((Number(p.x) || 50) - 50) * 0.0012];
+      };
+      const curU = getCurrentUser();
+      const homePinObj = pins.find(p => p.isHome || state.mapHomePinIds?.[p.id]) || pins[0];
+      const userMatchedPin = curU?.location ? findMatchingMapPin(curU.location, '', pins) : null;
+      const myLatLng = userMatchedPin ? toLatLng(userMatchedPin) : (homePinObj ? toLatLng(homePinObj) : [initLat, initLng]);
+      const occupiedPinIds = new Set();
+      charLocs.forEach(cl => {
+        const matchedPin = cl.pinId ? pins.find(x => x.id === cl.pinId) : findMatchingMapPin(cl.locName, cl.locDetail, pins);
+        if(matchedPin) occupiedPinIds.add(matchedPin.id);
+      });
+      if(userMatchedPin) occupiedPinIds.add(userMatchedPin.id);
+      pins.forEach(p => {
+        const isHomePin = !!(p.isHome || state.mapHomePinIds?.[p.id]);
+        const [plat, plng] = toLatLng(p);
+        const hideLabel = occupiedPinIds.has(p.id) || (myLatLng && Math.abs(plat - myLatLng[0]) < 0.0005 && Math.abs(plng - myLatLng[1]) < 0.0005);
+        const icon = L.divIcon({
+          className: `leaflet-custom-pin${hideLabel ? ' pin-occupied' : ''}`,
+          html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:none;">
+            ${hideLabel ? '' : `<span class="lpin-lbl" style="padding:2px 6px;border-radius:99px;background:${isHomePin ? 'var(--accent)' : 'var(--card)'};border:1px solid ${isHomePin ? 'var(--accent)' : 'var(--line)'};font-size:9.5px;color:${isHomePin ? '#fff' : 'var(--ink)'};font-weight:${isHomePin ? '700' : '400'};white-space:nowrap;box-shadow:0 2px 6px var(--shadow);margin-bottom:2px;">${escapeHtml(p.name.slice(0, 8))}</span>`}
+            <span style="width:10px;height:10px;border-radius:50%;background:${isHomePin ? 'var(--accent)' : (p.source === 'pin' ? 'var(--accent)' : 'var(--pink)')};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.22);${hideLabel ? 'opacity:0;' : ''}"></span>
+          </div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+        L.marker([plat, plng], { icon, interactive: false }).addTo(pinLayer);
+      });
+      // 角色共享位置头像也一并钉在 Leaflet 地图上（保留吸附到对应地点的效果），并绘制与我的虚线连接及距离显示
+      const uIcon = L.divIcon({
+        className: 'leaflet-custom-pin leaflet-char-pin',
+        html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:none;">
+          <span style="padding:2px 8px;border-radius:99px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.15);margin-bottom:4px;">${escapeHtml(curU?.name || '我')}${curU?.location ? ' · ' + escapeHtml(curU.location.slice(0, 6)) : ''}</span>
+          <span style="width:36px;height:36px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 0 0 2.5px var(--accent),0 4px 12px rgba(0,0,0,.22);overflow:hidden;background:var(--card);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--accent);">${curU?.avatar ? `<img src="${escapeAttr(curU.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml((curU?.name || '我').slice(0, 1))}</span>
+        </div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+      L.marker(myLatLng, { icon: uIcon, zIndexOffset: 950, interactive: false }).addTo(pinLayer);
+      let firstDistText = '';
+      charLocs.forEach((cl, cIdx) => {
+        const cObj = getChar(cl.charId);
+        const matchedPin = cl.pinId ? pins.find(x => x.id === cl.pinId) : findMatchingMapPin(cl.locName, cl.locDetail, pins);
+        const [clat, clng] = matchedPin ? toLatLng(matchedPin) : toLatLng({ x: cl.x, y: cl.y, city: cl.city || userPos });
+        // 淡淡的点状虚线
+        L.polyline([myLatLng, [clat, clng]], { color: 'var(--accent)', weight: 2, dashArray: '2, 7', lineCap: 'round', opacity: 0.42 }).addTo(pinLayer);
+        if(cIdx === 0){
+          const meters = lmap.distance(myLatLng, [clat, clng]);
+          firstDistText = meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.round(meters)} m`;
+        }
+        const cIcon = L.divIcon({
+          className: 'leaflet-custom-pin leaflet-char-pin',
+          html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:none;">
+            <span style="padding:2px 8px;border-radius:99px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.22);margin-bottom:4px;">${escapeHtml(cObj?.name || cl.charName)} · ${escapeHtml(cl.locName.slice(0, 6))}</span>
+            <span style="width:36px;height:36px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 0 0 2.5px var(--accent),0 4px 12px rgba(0,0,0,.28);overflow:hidden;background:var(--card);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--accent);">${cObj?.avatar ? `<img src="${escapeAttr(cObj.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml((cObj?.name || 'T').slice(0, 1))}</span>
+          </div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+        L.marker([clat, clng], { icon: cIcon, zIndexOffset: 1000, interactive: false }).addTo(pinLayer);
+      });
+      if(firstDistText && $('#mapTopCornerText')){
+        $('#mapTopCornerText').textContent = firstDistText;
+      }
+      const show = lmap.getZoom() >= 11;
+      tileEl.querySelectorAll('.leaflet-custom-pin').forEach(el => { el.style.display = show ? '' : 'none'; });
+      tileEl.style.opacity = '1';
+      tileEl.style.pointerEvents = 'auto';
+      tileEl.style.inset = '0';
+      const stageEl = document.getElementById('mapStageInner');
+      if(stageEl) stageEl.style.display = 'none';
+    }catch(_){}
+  });
 
   const wrap = $('#mapCanvasWrap');
   const stage = $('#mapStageInner');
@@ -9492,10 +10241,11 @@ function renderMapApp(){
     const w = wrap.clientWidth || 320;
     const h = wrap.clientHeight || 210;
     mapViewportState.scale = Math.max(1, Math.min(3.0, mapViewportState.scale));
-    const minTx = w - w * mapViewportState.scale;
-    const minTy = h - h * mapViewportState.scale;
-    mapViewportState.tx = Math.min(0, Math.max(minTx, mapViewportState.tx));
-    mapViewportState.ty = Math.min(0, Math.max(minTy, mapViewportState.ty));
+    const pad = 140;
+    const minTx = w - w * mapViewportState.scale - pad;
+    const minTy = h - h * mapViewportState.scale - pad;
+    mapViewportState.tx = Math.min(pad, Math.max(minTx, mapViewportState.tx));
+    mapViewportState.ty = Math.min(pad, Math.max(minTy, mapViewportState.ty));
     stage.style.transform = `translate(${mapViewportState.tx}px,${mapViewportState.ty}px) scale(${mapViewportState.scale})`;
   };
   const zoomAroundPoint = (nextScale, clientX, clientY) => {
@@ -9514,14 +10264,17 @@ function renderMapApp(){
   clampAndApply();
   if(wrap){
     const activePts = new Map();
-    let lastDist = 0, lastCenter = null;
+    let lastDist = 0, lastCenter = null, tapStart = null, didDragMap = false;
     wrap.onpointerdown = e => {
       if(e.target.closest('button,.map-char-marker')) return;
       activePts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try{ wrap.setPointerCapture(e.pointerId); }catch(_){}
       if(activePts.size === 1){
         lastCenter = { x: e.clientX, y: e.clientY };
+        tapStart = { x: e.clientX, y: e.clientY, t: Date.now() };
+        didDragMap = false;
       }else if(activePts.size === 2){
+        didDragMap = true;
         const pts = [...activePts.values()];
         lastDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         lastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
@@ -9531,8 +10284,11 @@ function renderMapApp(){
       if(!activePts.has(e.pointerId)) return;
       activePts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if(activePts.size === 1 && lastCenter){
-        mapViewportState.tx += e.clientX - lastCenter.x;
-        mapViewportState.ty += e.clientY - lastCenter.y;
+        const dx = e.clientX - lastCenter.x;
+        const dy = e.clientY - lastCenter.y;
+        if(tapStart && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 6) didDragMap = true;
+        mapViewportState.tx += dx;
+        mapViewportState.ty += dy;
         lastCenter = { x: e.clientX, y: e.clientY };
         clampAndApply();
       }else if(activePts.size === 2){
@@ -9554,6 +10310,7 @@ function renderMapApp(){
       }
     };
     const endPt = e => {
+      const wasSingleTap = !didDragMap && tapStart && activePts.size === 1 && (Date.now() - tapStart.t < 450);
       activePts.delete(e.pointerId);
       if(activePts.size === 1){
         const [rem] = activePts.values();
@@ -9562,6 +10319,13 @@ function renderMapApp(){
       }else if(activePts.size === 0){
         lastCenter = null;
         lastDist = 0;
+        if(wasSingleTap && !e.target.closest('button,.map-char-marker')){
+          const rect = wrap.getBoundingClientRect();
+          const s = mapViewportState.scale || 1;
+          const relX = ((e.clientX - rect.left - mapViewportState.tx) / (rect.width * s)) * 100;
+          const relY = ((e.clientY - rect.top - mapViewportState.ty) / (rect.height * s)) * 100;
+          openMapAddPinModal({ x: +relX.toFixed(1), y: +relY.toFixed(1) });
+        }
       }
     };
     wrap.onpointerup = endPt;
@@ -9606,6 +10370,48 @@ function renderMapApp(){
           enterOffline(targetCh.id, { locName: cl.locName, locDetail: cl.locDetail || '', fromMapShare: true });
         };
       }
+    };
+  });
+  if($('#mapStopShareBtn')) $('#mapStopShareBtn').onclick = () => {
+    const names = [];
+    charLocs.forEach(cl => {
+      const cname = getChar(cl.charId)?.name || cl.charName || 'TA';
+      names.push(cname);
+      if(state.charLocations && state.charLocations[cl.charId]) delete state.charLocations[cl.charId];
+    });
+    saveState();
+    renderMapApp();
+    showPushNotification('位置共享已解除', `已停止与 ${names.join('、') || '对方'} 的实时位置共享`, { isCharMessage: false });
+  };
+  if($('#mapPinSearchInp')){
+    $('#mapPinSearchInp').oninput = e => {
+      const q = String(e.target.value || '').trim().toLowerCase();
+      let visCnt = 0;
+      box.querySelectorAll('.map-spot-info').forEach(infoEl => {
+        const row = infoEl.closest('.setting-row');
+        if(!row) return;
+        const txt = (infoEl.textContent || '').toLowerCase();
+        const show = !q || txt.includes(q);
+        row.style.display = show ? '' : 'none';
+        if(show) visCnt++;
+      });
+      if($('#mapPinCountHint')) $('#mapPinCountHint').textContent = String(visCnt);
+    };
+  }
+  box.querySelectorAll('[data-focuspin]').forEach(el => {
+    el.onclick = () => {
+      const p = pins.find(x => x.id === el.dataset.focuspin);
+      if(!p || !window._realLeafletMap) return;
+      const base = getCityLatLng(p.city || userPos);
+      const lat = Number.isFinite(p.lat) ? p.lat : (base[0] + (50 - (Number(p.y) || 50)) * 0.0008);
+      const lng = Number.isFinite(p.lng) ? p.lng : (base[1] + ((Number(p.x) || 50) - 50) * 0.0012);
+      const tgtZoom = Math.max(window._realLeafletMap.getZoom() || 13, 15);
+      window._realLeafletMap.setView([lat, lng], tgtZoom, { animate: true });
+      mapViewportState.lat = lat;
+      mapViewportState.lng = lng;
+      mapViewportState.zoom = tgtZoom;
+      const canvas = document.getElementById('mapCanvasWrap');
+      if(canvas) canvas.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
   });
   box.querySelectorAll('[data-mappin]').forEach(btn => {
@@ -9663,6 +10469,16 @@ function renderMapApp(){
       openMapZoneActionModal(p);
     };
   });
+  box.querySelectorAll('[data-relocate]').forEach(btn => {
+    btn.onclick = () => {
+      const p = pins.find(x => x.id === btn.dataset.relocate);
+      if(!p) return;
+      window._mapRelocatePinId = p.id;
+      toast(`请在地图上点击「${p.name}」的新位置`);
+      const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
+      if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+  });
   box.querySelectorAll('[data-mapsend]').forEach(btn => {
     btn.onclick = () => {
       const p = pins.find(x => x.id === btn.dataset.mapsend);
@@ -9705,7 +10521,37 @@ function openMapCityModal(){
   }
 }
 
-function openMapAddPinModal(){
+function openMapAddPinModal(presetCoords = null){
+  if(window._mapRelocatePinId && presetCoords && (Number.isFinite(presetCoords.lat) || Number.isFinite(presetCoords.x))){
+    const rid = window._mapRelocatePinId;
+    window._mapRelocatePinId = null;
+    const city = getActiveMapCity();
+    const target = (state.mapPins || []).find(x => x.id === rid)
+      || (state.mapCities?.[city] || []).find(x => x.id === rid);
+    if(target){
+      if(Number.isFinite(presetCoords.lat) && Number.isFinite(presetCoords.lng)){
+        target.lat = +Number(presetCoords.lat).toFixed(6);
+        target.lng = +Number(presetCoords.lng).toFixed(6);
+      }
+      if(Number.isFinite(presetCoords.x) && Number.isFinite(presetCoords.y)){
+        target.x = +Number(presetCoords.x).toFixed(1);
+        target.y = +Number(presetCoords.y).toFixed(1);
+      }
+      if(state.mapCities?.[city]){
+        const cp = state.mapCities[city].find(x => x.id === rid);
+        if(cp){
+          if(Number.isFinite(target.lat)) cp.lat = target.lat;
+          if(Number.isFinite(target.lng)) cp.lng = target.lng;
+          if(Number.isFinite(target.x)) cp.x = target.x;
+          if(Number.isFinite(target.y)) cp.y = target.y;
+        }
+      }
+      saveState();
+      toast(`已将「${target.name}」移动到新位置`);
+      if(typeof renderMap === 'function') renderMap(); else if(typeof renderMapView === 'function') renderMapView();
+      return;
+    }
+  }
   const draftItems = [];
   openModal(`
     <h3>标记新地点</h3>
@@ -9758,7 +10604,9 @@ function openMapAddPinModal(){
     if(!name) return toast('请填写地点名称');
     const detail = ($('#mapPinDetailInp')?.value || '').trim();
     const list = getCurrentCityMapPins();
-    const pos = zoneCoords(zone, `${uid('p')}:${name}:${detail}:${Date.now()}:${citySeedShift(getActiveMapCity())}`, list, true);
+    const pos = (presetCoords && Number.isFinite(presetCoords.x) && Number.isFinite(presetCoords.y))
+      ? presetCoords
+      : zoneCoords(zone, `${uid('p')}:${name}:${detail}:${Date.now()}:${citySeedShift(getActiveMapCity())}`, list, true);
     list.unshift({
       id: uid('mp'),
       zone,
@@ -9767,8 +10615,9 @@ function openMapAddPinModal(){
       shopItems: zone === 'shop' ? [...draftItems] : [],
       who: getCurrentUser()?.name || '我',
       time: `${monthDay()} ${nowHM()}`,
-      x: pos.x,
-      y: pos.y
+      x: pos.x || 50,
+      y: pos.y || 50,
+      ...(Number.isFinite(presetCoords?.lat) ? { lat: presetCoords.lat, lng: presetCoords.lng } : {})
     });
     setCurrentCityMapPins(list);
     saveState();
@@ -10143,6 +10992,235 @@ function toggleListenTogetherWithModal(){
   };
 }
 
+function openHomeMaskSwitcher(){
+  openHomeEntitySwitcher({
+    items: state.userMasks || [],
+    emptyText: '暂无面具设定',
+    currentId: state.currentUserMaskId,
+    isUser: true,
+    onSelect: id => {
+      const prevId = state.currentUserMaskId;
+      if(prevId !== id){
+        state.currentUserMaskId = id;
+        state.archiveSelectedUserId = id;
+        const newU = getCurrentUser();
+        const actChat = getActiveChat();
+        if(actChat && newU){
+          actChat.messages.push({ id: uid('m'), role:'system', type:'system', content: `切换了面具「${newU.name || '我'}」`, time: nowHM() });
+        }
+        if(typeof renderStatusUser === 'function') renderStatusUser();
+        saveState();
+        renderHome();
+        updateNavAvatar();
+      }
+    }
+  });
+}
+
+function openHomeCharSwitcher(){
+  openHomeEntitySwitcher({
+    items: state.chars || [],
+    emptyText: '暂无角色设定',
+    currentId: state.currentLifeCharId,
+    isUser: false,
+    onSelect: id => {
+      if(state.currentLifeCharId !== id){
+        state.currentLifeCharId = id;
+        if(!state.letterToId) state.letterToId = id;
+        saveState();
+        renderHome();
+        updateNavAvatar();
+        if(typeof currentView !== 'undefined' && currentView === 'charlife') renderCharlife();
+        if(typeof currentView !== 'undefined' && currentView === 'archive' && state.archiveTab === 'char'){
+          state.archiveSelectedCharId = id;
+          saveState();
+          renderArchive();
+        }
+      }
+    }
+  });
+}
+
+function openHomeEntitySwitcher({ items: list, emptyText, currentId, isUser, onSelect }){
+  if(!list || !list.length) return toast(emptyText || '暂无');
+  let ov = document.getElementById('maskSwitchOverlay');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'maskSwitchOverlay';
+    ov.className = 'mask-switch-overlay';
+    ov.innerHTML = `
+      <div class="mask-switch-stage">
+        <div class="mask-switch-track" id="maskSwitchTrack"></div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => {
+      if(e.target === ov) closeHomeMaskSwitcher();
+    });
+  }
+  const track = document.getElementById('maskSwitchTrack');
+  const curId = currentId || list[0]?.id;
+  track.innerHTML = list.map(m => `
+    <div class="mask-switch-item" data-mask-id="${escapeHtml(m.id)}">
+      <div class="mask-switch-av">${avatarHtml(m, true, true)}</div>
+      <div class="mask-switch-name">${escapeHtml(m.name || (isUser ? '我' : '角色'))}</div>
+    </div>
+  `).join('') + `
+    <div class="mask-switch-item mask-switch-add" data-add-entity="1">
+      <div class="mask-switch-av mask-switch-add-av">+</div>
+      <div class="mask-switch-name">添加</div>
+    </div>
+  `;
+
+  const items = Array.from(track.querySelectorAll('.mask-switch-item'));
+  let itemCenters = [];
+  const measureItems = () => {
+    itemCenters = items.map(it => it.offsetLeft + it.offsetWidth / 2);
+  };
+  measureItems();
+  const updateFocus = () => {
+    if(!itemCenters.length) measureItems();
+    const cx = track.scrollLeft + track.clientWidth / 2;
+    let bestItem = null;
+    let bestDist = Infinity;
+    for(let i = 0; i < items.length; i++){
+      const it = items[i];
+      const d = Math.abs(itemCenters[i] - cx);
+      if(d < bestDist){ bestDist = d; bestItem = it; }
+      const norm = Math.min(1, d / 130);
+      const scale = 1.08 - norm * 0.34;
+      const opacity = Math.max(0.22, 1 - Math.pow(norm, 1.35) * 0.78);
+      const z = Math.round(50 - norm * 40);
+      it.style.transform = `translate3d(0,0,0) scale(${scale.toFixed(3)})`;
+      it.style.opacity = opacity.toFixed(3);
+      it.style.zIndex = String(z);
+      it.classList.remove('is-center');
+    }
+    if(bestItem) bestItem.classList.add('is-center');
+    return bestItem;
+  };
+
+  let rafId = 0;
+  let scrollTimer = null;
+  let lastAutoId = curId;
+  const selectEntity = (id, closeAfter) => {
+    if(id && onSelect) onSelect(id);
+    if(closeAfter) closeHomeMaskSwitcher();
+  };
+
+  track.onscroll = () => {
+    if(!rafId){
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        updateFocus();
+      });
+    }
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const centered = updateFocus();
+      if(centered){
+        const targetLeft = centered.offsetLeft - (track.clientWidth - centered.offsetWidth) / 2;
+        if(Math.abs(track.scrollLeft - targetLeft) > 2){
+          track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
+        if(centered.dataset.maskId && centered.dataset.maskId !== lastAutoId){
+          lastAutoId = centered.dataset.maskId;
+          selectEntity(centered.dataset.maskId, false);
+        }
+      }
+    }, 90);
+  };
+
+  items.forEach(it => {
+    it.onclick = e => {
+      e.stopPropagation();
+      if(it.dataset.addEntity === '1'){
+        closeHomeMaskSwitcher();
+        openEntityModal(isUser ? 'user' : 'char', null);
+        return;
+      }
+      const id = it.dataset.maskId;
+      if(it.classList.contains('is-center')){
+        selectEntity(id, true);
+      }else{
+        const targetLeft = it.offsetLeft - (track.clientWidth - it.offsetWidth) / 2;
+        track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        lastAutoId = id;
+        selectEntity(id, false);
+      }
+    };
+  });
+
+  ov.classList.add('show');
+  requestAnimationFrame(() => {
+    const activeEl = items.find(it => it.dataset.maskId === curId) || items[0];
+    if(activeEl){
+      const left = activeEl.offsetLeft - (track.clientWidth - activeEl.offsetWidth) / 2;
+      track.scrollLeft = Math.max(0, left);
+    }
+    updateFocus();
+  });
+}
+
+function closeHomeMaskSwitcher(){
+  const ov = document.getElementById('maskSwitchOverlay');
+  if(ov) ov.classList.remove('show');
+}
+
+function renderHomeWeekCard(){
+  const box = $('#homeWeekCard');
+  if(!box) return;
+  const now = new Date();
+  const wNames = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  if(!window._homeWeekSelectedIso) window._homeWeekSelectedIso = todayIso;
+  const days = [];
+  for(let i = -14; i <= 7; i++){
+    const d = new Date(now);
+    d.setDate(now.getDate() + i);
+    const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const isToday = i === 0;
+    days.push({
+      iso,
+      num: d.getDate(),
+      lbl: isToday ? 'TODAY' : wNames[d.getDay()],
+      isToday
+    });
+  }
+  box.innerHTML = `
+    <div class="home-week-bar">
+      <div class="home-week-dots"><span></span><span></span><span></span></div>
+      <span class="home-week-title">week</span>
+    </div>
+    <div class="home-week-grid" id="homeWeekGrid">
+      ${days.map(d => `
+        <div class="home-week-day${d.iso === window._homeWeekSelectedIso ? ' is-today' : ''}" data-week-iso="${d.iso}">
+          <span class="wd-num">${d.num}</span>
+          <span class="wd-lbl">${d.lbl}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  const grid = $('#homeWeekGrid');
+  if(grid){
+    const activeEl = grid.querySelector('.home-week-day.is-today');
+    if(activeEl){
+      requestAnimationFrame(() => {
+        grid.scrollLeft = Math.max(0, activeEl.offsetLeft - (grid.clientWidth - activeEl.offsetWidth) / 2);
+      });
+    }
+    grid.querySelectorAll('.home-week-day').forEach(el => {
+      el.onclick = () => {
+        window._homeWeekSelectedIso = el.dataset.weekIso;
+        grid.querySelectorAll('.home-week-day').forEach(x => x.classList.remove('is-today'));
+        el.classList.add('is-today');
+        el.scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
+        if(typeof renderHome === 'function') renderHome();
+      };
+    });
+  }
+}
+
 function renderHome(){
   const u = getCurrentUser();
   const ch = getCurrentLifeChar();
@@ -10150,7 +11228,8 @@ function renderHome(){
   $('#homeUserAvatar').innerHTML = `<div class="av-lg-core">${avatarHtml(u, true)}</div>${frameOverlayHtml(u, 'msg-avatar-frame')}`;
   $('#homeUserStatusText').textContent = u?.spritePose || '日常';
   $('#homeUserStatusChip').onclick = openUserStatusModal;
-  $('#homeUserName').textContent = u ? u.name : '我';
+  if($('#homeUserName')) $('#homeUserName').textContent = u ? u.name : '我';
+  if($('#homeUserMaskBadge')) $('#homeUserMaskBadge').textContent = u ? u.name : '我';
   if($('#homeUserWeekday')) $('#homeUserWeekday').textContent = WEEKDAYS[new Date().getDay()];
   if($('#homePosterDate')) $('#homePosterDate').textContent = dateISO().replace(/-/g, '.');
 
@@ -10164,14 +11243,15 @@ function renderHome(){
     $('#homeCharMoodText').textContent = mTxt || '♡';
   }
   if($('#homeCharMoodPill')) $('#homeCharMoodPill').onclick = e => { e.stopPropagation(); openCharMoodModal(ch); };
-  $('#homeCharSwitch').onclick = e => { e.stopPropagation(); openCharSwitchModal(); };
+  $('#homeCharSwitch').onclick = e => { e.stopPropagation(); openHomeCharSwitcher(); };
   if($('#homeCharStrip')) $('#homeCharStrip').onclick = e => {
     if(e.target.closest('#homeCharAvatar, #homeCharMoodPill, #homeCharSwitch')) return;
     if(!ch) return toast('先添加角色');
     openEntityModal('char', ch.id);
   };
   $('#homeUserAvatar').onclick = () => { if(u) openUserCardModal(u); };
-  $('#homeUserName').onclick = () => { if(u) openEntityModal('user', u.id); };
+  if($('#homeUserMaskTrigger')) $('#homeUserMaskTrigger').onclick = e => { e.stopPropagation(); openHomeMaskSwitcher(); };
+  if($('#homeUserName')) $('#homeUserName').onclick = null;
 
   const memoText = applyMacros(state.stickyNote !== undefined ? state.stickyNote : DEFAULT_STATE.stickyNote, ch, u);
   const anniCountdown = getAnniversaryCountdownText();
@@ -10184,12 +11264,25 @@ function renderHome(){
 
   renderHomeCharCards();
   renderHomeMusicCard();
+  renderHomeWeekCard();
 
   const quote = applyMacros(state.homeQuote !== undefined ? state.homeQuote : DEFAULT_STATE.homeQuote, ch, u);
   $('#quotePill').innerHTML = `<span>${formatRichTextHtml(quote)}</span><span class="qp-right">编辑</span>`;
   $('#quotePill').onclick = openQuoteModal;
 
-  const recent = state.letters;
+  const selIso = window._homeWeekSelectedIso || '';
+  const selMd = selIso ? (() => {
+    const [, mm, dd] = selIso.split('-');
+    return [`${Number(mm)}/${Number(dd)}`, `${mm}/${dd}`, `${Number(mm)}月${Number(dd)}日`, selIso];
+  })() : [];
+  const recent = [...(state.letters || [])].sort((a, b) => {
+    if(!selMd.length) return 0;
+    const da = String(a.date || '');
+    const db = String(b.date || '');
+    const ma = selMd.some(k => da.includes(k)) ? 1 : 0;
+    const mb = selMd.some(k => db.includes(k)) ? 1 : 0;
+    return mb - ma;
+  });
   $('#homeLetterWrap').innerHTML = recent.map(l => {
     const targetChar = getChar(l.type === 'received' ? l.fromId : l.toId) || getChar(state.letterToId);
     const fromLabel = l.type === 'received'
@@ -10631,8 +11724,8 @@ function openUserStatusModal(){
       </div>
     </div>
     <div class="field"><label>此刻在做什么</label><input id="usDoingInp" placeholder="例如：在喝冰美式、刚洗完澡、在写方案" value="${escapeAttr(u.doing || '')}"></div>
-    <div class="field"><label>当前心情</label><input id="usMoodInp" placeholder="例如：平静 / 开心 / 有点低落 / 烦躁" value="${escapeAttr(u.mood || '平静')}"></div>
     <div class="field"><label>健康状态</label><input id="usHealthInp" placeholder="例如：良好 / 微微头疼 / 喉咙不舒服 / 精力充沛" value="${escapeAttr(u.health || '良好')}"></div>
+    <div class="field"><label>当前位置</label><input id="usLocInp" placeholder="例如：家里 / 咖啡馆 / 公司" value="${escapeAttr(u.location || state.userCity || '')}"></div>
     <div class="btn-row" style="justify-content:flex-end;margin-top:8px;">
       <button type="button" class="btn accent" id="usSaveBtn">保存</button>
     </div>
@@ -10642,8 +11735,8 @@ function openUserStatusModal(){
   $('#usOpenSchedBtn').onclick = () => {
     u.spritePose = chosenPose;
     u.doing = $('#usDoingInp').value.trim();
-    u.mood = $('#usMoodInp').value.trim() || '平静';
     u.health = $('#usHealthInp').value.trim() || '良好';
+    u.location = ($('#usLocInp')?.value || '').trim();
     openUserScheduleModal(() => openUserStatusModal());
   };
   $$('#modal .us-pose-btn').forEach(b => {
@@ -10660,12 +11753,12 @@ function openUserStatusModal(){
   $('#usSaveBtn').onclick = () => {
     u.spritePose = chosenPose;
     u.doing = $('#usDoingInp').value.trim();
-    u.mood = $('#usMoodInp').value.trim() || '平静';
     u.health = $('#usHealthInp').value.trim() || '良好';
+    u.location = ($('#usLocInp')?.value || '').trim();
     saveState(); closeModal(); renderHome(); updateNavAvatar();
     const todoNames = (u.schedules || []).filter(s => (!s.date || s.date === todayStr) && !s.done).slice(0, 3).map(s => `${s.time ? s.time + ' ' : ''}${s.title}`).join('、');
-    pushRippleEvent('user_status', `${u.name || '对方'}刚才把个人状态改成了「${u.spritePose || '日常'}」${u.doing ? '（正在做：' + u.doing + '）' : ''}${u.mood ? ' · 心情「' + u.mood + '」' : ''}${u.health && u.health !== '良好' ? ' · 身体状态：' + u.health : ''}${todoNames ? ' · 今日行程：' + todoNames : ''}`);
-    toast('已更新此刻心境与行程');
+    pushRippleEvent('user_status', `${u.name || '对方'}刚才把个人状态改成了「${u.spritePose || '日常'}」${u.doing ? '（正在做：' + u.doing + '）' : ''}${u.location ? ' · 位置「' + u.location + '」' : ''}${u.health && u.health !== '良好' ? ' · 身体状态：' + u.health : ''}${todoNames ? ' · 今日行程：' + todoNames : ''}`);
+    toast('已更新此刻状态与位置');
   };
 }
 function openQuoteModal(onDone){
@@ -11279,8 +12372,14 @@ function renderMsgHtml(m, chat, ch, user){
     const qHtml = `<div class="msg-quote-ref"><strong>${escapeHtml(m.quote.sender || '对方')}:</strong>${escapeHtml(String(m.quote.text).slice(0, 72))}</div>`;
     bodyHtml = qHtml + bodyHtml;
   }
-  if(m.translation && !m.recalled){
-    bodyHtml += `<div class="msg-card" style="margin-top:5px;padding:8px 12px;font-size:12px;background:var(--card-2);border-style:dashed;color:var(--ink-2);"><span class="muted" style="display:block;font-size:9.5px;margin-bottom:2px;">译文</span>${formatRichTextHtml(m.translation)}</div>`;
+  if(m.translation && !m.recalled && bodyHtml){
+    const transBlock = `<div class="msg-trans-inner" style="margin-top:6px;padding-top:5px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.45;color:var(--ink-3);">${formatRichTextHtml(m.translation)}</div>`;
+    const lastCardIdx = bodyHtml.lastIndexOf('</div>');
+    if(lastCardIdx !== -1){
+      bodyHtml = bodyHtml.slice(0, lastCardIdx) + transBlock + bodyHtml.slice(lastCardIdx);
+    }else{
+      bodyHtml += `<div class="msg-card" style="margin-top:5px;padding:8px 12px;font-size:12px;background:var(--card-2);color:var(--ink-2);">${formatRichTextHtml(m.translation)}</div>`;
+    }
   }
   const speakerKey = isUser ? 'user' : (m.senderNpcName || m.senderCharId || chat.charId);
   const grpLvBadge = getGroupMemberLevelBadgeHtml(chat, speakerKey);
@@ -11610,9 +12709,9 @@ function renderChat(){
       const prevD = prevVisibleTs ? new Date(prevVisibleTs) : null;
       const curD = new Date(mTs);
       const dayChanged = !prevD || prevD.toDateString() !== curD.toDateString();
-      const gapLarge = prevVisibleTs && (mTs - prevVisibleTs >= 15 * 60 * 1000);
+      const gapLarge = prevVisibleTs && (mTs - prevVisibleTs >= 10 * 60 * 1000);
       if(dayChanged || gapLarge){
-        divHtml = `<div class="msg-time-divider">${escapeHtml(formatChatDividerTs(mTs))}</div>`;
+        divHtml = `<div class="msg-time-divider" style="display:flex;align-items:center;gap:10px;margin:10px auto;background:transparent;border:none;padding:0;width:78%;"><span style="flex:1;min-width:20px;height:1px;background:var(--line);display:block;"></span><span style="font-size:11px;letter-spacing:1.5px;color:var(--ink-3);font-family:ui-monospace,monospace;flex:none;">${escapeHtml(formatChatDividerTs(mTs))}</span><span style="flex:1;min-width:20px;height:1px;background:var(--line);display:block;"></span></div>`;
       }
       prevVisibleTs = mTs;
     }
@@ -11629,7 +12728,7 @@ function renderChat(){
   renderChatReplyBar(chat);
   if(currentView === 'chat'){
     const subEl = $('#navSub');
-    if(subEl) subEl.textContent = chat.replying ? (chat._typingStatus || '对方正在输入…') : (ch?.role || 'CHAT');
+    if(subEl) subEl.textContent = chat.replying ? (chat._typingStatus || '对方正在输入…') : 'CHAT';
   }
   if($('#chatLoadEarlierBtn')){
     $('#chatLoadEarlierBtn').onclick = () => {
@@ -13616,7 +14715,10 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         locName, locDetail, city: getActiveMapCity(), isLiveShare: true,
         content: `[共享位置邀请] ${locName}`, time: msgHM()
       });
-      if(ch) updateCharMapLocation(ch, locName, locDetail, { sharedByInvite: true });
+      if(ch){
+        updateCharMapLocation(ch, locName, locDetail, { sharedByInvite: true });
+        showPushNotification('收到位置共享邀请', `${ch.name} 向你发起了实时位置共享（${locName}）`, { isCharMessage: false, chat });
+      }
       if(currentView === 'mapapp') renderMapApp();
     }else if(startGameM){
       const kw = startGameM[1].trim() || '海龟汤';
@@ -13708,6 +14810,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
           state.offlineScene.locationName = locName;
           state.offlineScene.prompt = `${ch.name} 此刻正在「${locName}」（${locDetail}）`;
         }
+        showPushNotification('位置共享已开启', `${ch.name} 同意了你的位置共享邀请（${locName}）`, { isCharMessage: false, chat });
       }
       if(currentView === 'mapapp') renderMapApp();
     }else if(locMoveM){
@@ -13954,8 +15057,50 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     delete chat._typingStatus;
     chat.replying = false;
     if(currentView === 'chat' && state.activeChatId === chat.id && $('#navSub')){
-      $('#navSub').textContent = ch?.role || 'CHAT';
+      $('#navSub').textContent = 'CHAT';
     }
+    maybeRunBgPersonaFilter(chat);
+  }
+}
+
+const _bgPersonaFilterRunning = new Set();
+async function maybeRunBgPersonaFilter(chat){
+  if(!chat || chat.isGroup || !chat.charId) return;
+  if(!state.api?.url || !state.api?.key) return;
+  const ch = getChar(chat.charId);
+  if(!ch) return;
+  if(_bgPersonaFilterRunning.has(ch.id)) return;
+  const validMsgs = (chat.messages || []).filter(m => !m.recalled && m.role !== 'system' && m.type !== 'system' && String(m.content || '').trim());
+  const msgCount = validMsgs.length;
+  if(msgCount < 30) return;
+  const lastCount = Number(ch.personaFilterLastCount || 0);
+  if(msgCount - lastCount < 30) return;
+
+  _bgPersonaFilterRunning.add(ch.id);
+  try{
+    const recentSlice = validMsgs.slice(-24).map(m => `${m.role === 'user' ? '对方' : ch.name}：${String(m.content || '').slice(0, 180)}`).join('\n');
+    const basePersona = [
+      ch.name ? `名字：${ch.name}` : '',
+      ch.role ? `身份：${ch.role}` : '',
+      ch.persona ? `主设定：${ch.persona}` : '',
+      ch.likes ? `喜好与习惯：${ch.likes}` : '',
+      ch.background ? `背景：${ch.background}` : '',
+      ch.prompt ? `补充提示词：${ch.prompt}` : ''
+    ].filter(Boolean).join('\n');
+    const prevFilter = ch.personaFilterPrompt ? `\n【上一版过滤器（供迭代参考，需覆盖更新）】\n${ch.personaFilterPrompt}` : '';
+    const sysPrompt = `你是角色扮演后台的「人设过滤净化器」。你的任务是读取角色的原始人设与近期聊天记录，把对话中已经重复出现、套路化、油腻或机械化的特性打碎，再重新揉成一份更贴合原始人设、更鲜活自然的行为与表达过滤器。\n\n要求：\n1. 严格以原始人设为最高锚点，绝不改变角色的核心性格与底色，不使用“他/她”限定性别，统一使用“对方”等性别中立表述。\n2. 揪出近期聊天记录里高频复读的口癖、固定句式、重复小动作或套路化情绪反应，明确列为“近期禁用/降频项”。\n3. 把被禁掉的套路打碎后，结合原始人设与当前语境，重新揉出更自然、克制且不重复的新表达方式与反应习惯。\n4. 输出一份精简、可直接注入系统提示词的过滤指令（150~280字以内，纯文本分点，不要寒暄或多余解释）。`;
+    const userPrompt = `【原始人设】\n${basePersona || '（无详细人设）'}${prevFilter}\n\n【近期聊天记录（最近${Math.min(24, validMsgs.length)}条）】\n${recentSlice}\n\n请生成最新一版的后台人设过滤净化指令：`;
+    const res = await callAI(sysPrompt, [{ role: 'user', content: userPrompt }], 420);
+    const cleaned = String(res || '').trim();
+    if(cleaned && cleaned.length >= 20){
+      ch.personaFilterPrompt = cleaned.slice(0, 600);
+      ch.personaFilterLastCount = msgCount;
+      ch.personaFilterUpdatedAt = Date.now();
+      saveState();
+    }
+  }catch(_e){
+  }finally{
+    _bgPersonaFilterRunning.delete(ch.id);
   }
 }
 
@@ -16035,7 +17180,7 @@ function openShareLocationInviteModal(chat){
         </select>
       </div>
     ` : ''}
-    <div class="field"><label>我当前所在地点</label><input id="locShareMyInp" value="${escapeAttr(opts[0] || city)}" placeholder="例如：家 / 梧桐路咖啡馆 / 地铁口"></div>
+    <div class="field"><label>我当前所在地点</label><input id="locShareMyInp" value="${escapeAttr(getCurrentUser()?.location || opts[0] || city)}" placeholder="例如：家 / 梧桐路咖啡馆 / 地铁口"></div>
     <div class="btn-row" style="justify-content:flex-end;">
       <button type="button" class="btn accent" id="locShareSendBtn">发送共享位置邀请</button>
     </div>
@@ -16047,6 +17192,10 @@ function openShareLocationInviteModal(chat){
   }
   $('#locShareSendBtn').onclick = () => {
     const myLoc = ($('#locShareMyInp')?.value || '').trim() || city;
+    const curU = getCurrentUser();
+    if(curU){
+      curU.location = myLoc;
+    }
     chat.messages.push(createUserMsg({
       type: 'loc_share_invite',
       locName: myLoc,
@@ -16124,7 +17273,16 @@ function enterOffline(charId, opts = {}){
     state.offlineScene.messages.push({ role: 'scene', content: `转场到达 · ${locName}` });
   }
   saveState();
+  const ov = document.createElement('div');
+  ov.className = 'archive-enter-overlay';
+  ov.style.cssText = 'background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);';
+  ov.innerHTML = `<div style="padding:14px 24px;background:transparent;border:none;box-shadow:none;font-size:12.5px;letter-spacing:1.5px;color:var(--ink-2);">✦ 正在前往「${escapeHtml(locName || '线下见面')}」…</div>`;
+  document.body.appendChild(ov);
   showView('offline');
+  setTimeout(() => {
+    ov.classList.add('closing');
+    setTimeout(() => ov.remove(), 260);
+  }, 420);
 }
 
 function openOfflineHistoryModal(){
@@ -17791,7 +18949,7 @@ function renderArchive(){
         <div class="acc-label">CHAR · ${escapeHtml(curChar?.name || '')}</div>
       </div>
       <div class="avatar-collage-card right" id="archUserCard" style="cursor:default;">
-        <div class="acc-img">${avatarHtml(curUser || { name: '我' }, true)}</div>
+        <div class="acc-img">${avatarHtml(curUser || { name: '?' }, true)}</div>
         <div class="acc-label">USER · ${escapeHtml(curUser?.name || '')}</div>
       </div>
     </div>
@@ -18506,7 +19664,9 @@ function renderLyricPreview(){
   const el = $('#lyricPreview');
   if(!el) return;
   const t = state.currentTrack;
-  const lyrics = t ? (state.musicLyrics[trackKey(t)] ?? t.lyrics ?? '') : '';
+  const lyrics = t
+    ? (state.musicLyrics?.[trackKey(t)] || state.musicLyrics?.[t.id] || state.musicLyrics?.[t.title] || t.lyrics || '')
+    : '';
   const lines = lyrics.split('\n').filter(l => l.trim());
   if(!lines.length){ el.innerHTML = `<span class="muted">暂无歌词</span>`; return; }
   const dur = audio.duration && isFinite(audio.duration) ? audio.duration : (t?.duration || 0);
@@ -18551,6 +19711,48 @@ function updateMusicUI(){
         <span>累计听歌：${Math.floor((state.musicStats?.totalSec||0)/60)} 分</span>
         <span>和 ${escapeHtml((state.listenCharId ? getChar(state.listenCharId) : getCurrentLifeChar())?.name || 'TA')} 一起听：${Math.floor((state.musicStats?.togetherSec||0)/60)} 分</span>
       </div>
+      ${(() => {
+        const rawLyric = (t && (state.musicLyrics?.[trackKey(t)] || state.musicLyrics?.[t.id] || state.musicLyrics?.[t.title] || t.lyrics)) || '';
+        const lrcLines = [];
+        String(rawLyric).split(/\r?\n/).forEach(line => {
+          const m = line.match(/^\[(\d{2}):(\d{2})(?:\.(\d+))?\](.*)$/);
+          if(m){
+            const sec = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseFloat('0.' + m[3]) : 0);
+            const txt = m[4].trim();
+            if(txt) lrcLines.push({ sec, txt });
+          }else if(line.trim()){
+            lrcLines.push({ sec: -1, txt: line.trim() });
+          }
+        });
+        let curLyricLine = '';
+        if(lrcLines.length){
+          const hasTime = lrcLines.some(x => x.sec >= 0);
+          if(hasTime){
+            const curT = Number(audio?.currentTime) || 0;
+            const hit = [...lrcLines].reverse().find(x => x.sec >= 0 && x.sec <= curT);
+            curLyricLine = (hit || lrcLines[0]).txt;
+          }else{
+            curLyricLine = lrcLines.map(x => x.txt).join(' · ');
+          }
+        }
+        const midHtml = curLyricLine
+          ? `<div class="m-marquee-wrap"><span class="m-marquee" id="musicStageLiveLyric">${escapeHtml(curLyricLine)}</span></div>`
+          : `<div class="m-deco-cn">夜色太深，<span class="music-anim-fade">心事</span>无处安放</div><div class="m-deco-en music-anim-piano">SILENT ECHOES IN THE DARK</div>`;
+        return `
+      <div class="music-anim-stage ${playing ? '' : 'paused'}">
+        <span class="m-note" style="left:12%;top:10px;animation-delay:0s;">✦</span>
+        <span class="m-note" style="right:14%;bottom:10px;animation-delay:1.1s;">·</span>
+        <div class="m-eq">
+          ${[0.08,0.32,0.55,0.18,0.45,0.68,0.25].map((d)=>`<span class="m-bar" style="animation-delay:${d}s;"></span>`).join('')}
+        </div>
+        <div class="m-mid">${midHtml}</div>
+        <div class="m-rings">
+          <div class="m-ring-outer"></div>
+          <div class="m-ring-inner"></div>
+          <span class="m-star">✦</span>
+        </div>
+      </div>`;
+      })()}
     `;
     const mCard = $('#musicFullCard');
     if(mCard){
@@ -18594,14 +19796,6 @@ function updateMusicUI(){
     });
     updateMusicProgressUI();
   }
-  const pasteBtn = $('#openLyricsPasteBtn');
-  if(pasteBtn){
-    pasteBtn.disabled = false;
-    pasteBtn.style.opacity = t ? '' : '.5';
-  }
-  const ltn = $('#lyricsTrackName');
-  if(ltn) ltn.textContent = t ? `${t.title} - ${t.artist}` : '—';
-  renderLyricPreview();
 }
 
 function openIncomingListenModal(chat, ch, reasonText){
@@ -18685,6 +19879,24 @@ function updateMusicProgressUI(){
   const curEl = $('#musicCur'), durEl = $('#musicDur');
   if(curEl) curEl.textContent = formatSec(cur);
   if(durEl) durEl.textContent = formatSec(dur);
+  const liveLyricEl = document.getElementById('musicStageLiveLyric');
+  if(liveLyricEl && state.currentTrack){
+    const rawL = (state.musicLyrics?.[trackKey(state.currentTrack)] || state.musicLyrics?.[state.currentTrack.id] || state.musicLyrics?.[state.currentTrack.title] || state.currentTrack.lyrics) || '';
+    const timed = [];
+    String(rawL).split(/\r?\n/).forEach(line => {
+      const m = line.match(/^\[(\d{2}):(\d{2})(?:\.(\d+))?\](.*)$/);
+      if(m){
+        const sec = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseFloat('0.' + m[3]) : 0);
+        const txt = m[4].trim();
+        if(txt) timed.push({ sec, txt });
+      }
+    });
+    if(timed.length){
+      const hit = [...timed].reverse().find(x => x.sec <= cur);
+      const nextTxt = (hit || timed[0]).txt;
+      if(liveLyricEl.textContent !== nextTxt) liveLyricEl.textContent = nextTxt;
+    }
+  }
 }
 
 function resultItemHtml(t, type, idx, isCustom){
@@ -18820,7 +20032,7 @@ async function playTrack(track){
   }
   if(!track.previewUrl) return toast('该曲目暂无可用播放链接，请换一首试听');
   const key = trackKey(track);
-  const lyrics = state.musicLyrics[key] || track.lyrics || '';
+  const lyrics = state.musicLyrics?.[key] || state.musicLyrics?.[track.id] || state.musicLyrics?.[track.title] || track.lyrics || '';
   state.currentTrack = { ...track, lyrics };
   audio.src = track.previewUrl;
   try{
@@ -22084,8 +23296,10 @@ function renderWallet(){
         ${bankSortArrows}
         <div class="bc-tools">
           <button data-act="setdefault" style="${isDef ? 'background:rgba(255,255,255,.38);font-weight:700;' : ''}">${isDef ? '主卡' : '设为主卡'}</button>
-          <button data-act="edit">${c.isFamily ? '管理' : '编辑'}</button>
-          <button type="button" class="bare-del-btn" data-act="del" title="删除" aria-label="删除">${ICONS.trash}</button>
+          ${c.isFamily
+            ? `<button data-act="edit">管理</button>`
+            : `<button type="button" class="bare-icon-act" data-act="transfer" title="余额转出" aria-label="余额转出" style="color:#fff;padding:4px;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>`}
+          <button type="button" class="bare-del-btn" data-act="del" title="删除" aria-label="删除" style="color:#fff;">${ICONS.trash}</button>
         </div>
         <div class="bc-top">
           <div>
@@ -22104,8 +23318,12 @@ function renderWallet(){
     const id = el.dataset.id;
     const card = state.bankCards.find(x => x.id === id);
     let swX = 0, swY = 0, didSw = false;
-    el.addEventListener('pointerdown', e => { swX = e.clientX; swY = e.clientY; didSw = false; });
+    el.addEventListener('pointerdown', e => {
+      if(e.target.closest('button')) return;
+      swX = e.clientX; swY = e.clientY; didSw = false;
+    });
     el.addEventListener('pointerup', e => {
+      if(e.target.closest('button')) return;
       const dx = e.clientX - swX, dy = Math.abs(e.clientY - swY);
       if(dy < 30 && Math.abs(dx) > 26){
         didSw = true;
@@ -22129,9 +23347,48 @@ function renderWallet(){
         saveState(); renderWallet();
       };
     });
-    el.onclick = () => {
+    const openCardTransferModal = () => {
+      const bal = parseFloat(card?.balance) || 0;
+      const otherCards = (state.bankCards || []).filter(x => x.id !== id && !x.isFamily);
+      if(bal <= 0) return toast('当前卡内没有可转出余额');
+      if(!otherCards.length) return toast('暂无其他可转入的银行卡');
+      openModal(`
+        <h3>卡内余额转出</h3>
+        <div class="muted" style="margin-bottom:10px;">当前「${escapeHtml(card?.name || '该卡')}」余额 <strong>¥${bal.toFixed(2)}</strong>，可直接转出到其他银行卡：</div>
+        <div class="field"><label>转出金额</label><input id="cardTransferAmtInp" type="number" step="0.01" value="${bal.toFixed(2)}"></div>
+        <div class="field">
+          <label>转入目标银行卡</label>
+          <select id="cardTransferTgtSel">
+            ${otherCards.map(oc => `<option value="${escapeAttr(oc.id)}">${escapeHtml(oc.bank || '')} ${escapeHtml(oc.name || '')}（¥${(parseFloat(oc.balance)||0).toFixed(2)}）</option>`).join('')}
+          </select>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" class="btn" id="cardTransferCancelBtn">取消</button>
+          <button type="button" class="btn accent" id="cardTransferConfirmBtn">确认转出</button>
+        </div>
+      `);
+      if($('#cardTransferCancelBtn')) $('#cardTransferCancelBtn').onclick = closeModal;
+      if($('#cardTransferConfirmBtn')) $('#cardTransferConfirmBtn').onclick = () => {
+        const amt = Math.round((parseFloat($('#cardTransferAmtInp')?.value) || 0) * 100) / 100;
+        if(amt <= 0 || amt > bal) return toast('请输入有效的转出金额');
+        const tgtId = $('#cardTransferTgtSel')?.value;
+        const tgtCard = state.bankCards.find(x => x.id === tgtId);
+        if(!tgtCard) return;
+        card.balance = Math.max(0, Math.round((bal - amt) * 100) / 100);
+        tgtCard.balance = Math.round(((parseFloat(tgtCard.balance) || 0) + amt) * 100) / 100;
+        saveState(); closeModal(); renderWallet();
+        toast(`已将 ¥${amt.toFixed(2)} 转入「${tgtCard.name || '目标卡'}」`);
+      };
+    };
+    const trBtn = el.querySelector('[data-act="transfer"]');
+    if(trBtn) trBtn.onclick = e => { e.stopPropagation(); openCardTransferModal(); };
+    const editBtn = el.querySelector('[data-act="edit"]');
+    if(editBtn) editBtn.onclick = e => { e.stopPropagation(); if(card?.isFamily) openFamilyCardManageModal(card); else openBankModal(id); };
+    el.onclick = e => {
+      if(e.target.closest('button')) return;
       if(didSw){ didSw = false; return; }
       if(card?.isFamily) openFamilyCardManageModal(card);
+      else openBankModal(id);
     };
     el.querySelector('[data-act="setdefault"]').onclick = e => {
       e.stopPropagation();
@@ -22139,7 +23396,8 @@ function renderWallet(){
       saveState(); renderWallet();
       toast(`已将「${card?.name || '该卡'}」设为主卡`);
     };
-    el.querySelector('[data-act="edit"]').onclick = e => {
+    const legacyEditBtn = el.querySelector('[data-act="edit"]');
+    if(legacyEditBtn) legacyEditBtn.onclick = e => {
       e.stopPropagation();
       if(card?.isFamily) openFamilyCardManageModal(card);
       else openBankModal(id);
@@ -22147,6 +23405,36 @@ function renderWallet(){
     const delBtn = el.querySelector('[data-act="del"]');
     if(delBtn) delBtn.onclick = e => {
       e.stopPropagation();
+      const bal = parseFloat(card?.balance) || 0;
+      const otherCards = (state.bankCards || []).filter(x => x.id !== id && !x.isFamily);
+      if(!card?.isFamily && bal > 0 && otherCards.length){
+        openModal(`
+          <h3>销卡前转移余额</h3>
+          <div class="muted" style="margin-bottom:10px;">该卡内还有 <strong>¥${bal.toFixed(2)}</strong>，请选择要转入的银行卡后再删除：</div>
+          <div class="field">
+            <label>转入目标银行卡</label>
+            <select id="delCardTransferSel">
+              ${otherCards.map(oc => `<option value="${escapeAttr(oc.id)}">${escapeHtml(oc.bank || '')} ${escapeHtml(oc.name || '')}（¥${(parseFloat(oc.balance)||0).toFixed(2)}）</option>`).join('')}
+            </select>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn" id="delCardCancelBtn">取消</button>
+            <button type="button" class="btn accent" id="delCardTransferConfirmBtn">转移余额并删除</button>
+          </div>
+        `);
+        if($('#delCardCancelBtn')) $('#delCardCancelBtn').onclick = closeModal;
+        if($('#delCardTransferConfirmBtn')) $('#delCardTransferConfirmBtn').onclick = () => {
+          const tgtId = $('#delCardTransferSel')?.value;
+          const tgtCard = state.bankCards.find(x => x.id === tgtId);
+          if(tgtCard){
+            tgtCard.balance = Math.round(((parseFloat(tgtCard.balance) || 0) + bal) * 100) / 100;
+          }
+          state.bankCards = state.bankCards.filter(x => x.id !== id);
+          saveState(); closeModal(); renderWallet();
+          toast(`已将 ¥${bal.toFixed(2)} 转入「${tgtCard?.name || '目标卡'}」并删除原卡`);
+        };
+        return;
+      }
       askConfirm(`确定删除这张${card?.isFamily ? '亲情卡' : '银行卡'}吗？`, () => {
         state.bankCards = state.bankCards.filter(x => x.id !== id);
         saveState(); renderWallet();
@@ -22164,7 +23452,7 @@ function openFamilyCardManageModal(card, selectedSrcId = ''){
     ? selectedSrcId
     : (card._lastSrcCardId && normalCards.some(c => c.id === card._lastSrcCardId) ? card._lastSrcCardId : (normalCards[0]?.id || ''));
   const events = Array.isArray(card.events) ? card.events : [];
-  const depositEvents = events.filter(ev => ev.kind === 'deposit').slice(0, 5);
+  const depositEvents = events.filter(ev => ev.kind === 'deposit' || ev.kind === 'spend').slice(0, 3);
   openModal(`
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
       <h3 style="margin:0;">${escapeHtml(card.name || '亲情卡')}</h3>
@@ -22196,12 +23484,12 @@ function openFamilyCardManageModal(card, selectedSrcId = ''){
     </div>
     ${depositEvents.length ? `
       <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);">
-        <div class="muted" style="margin-bottom:6px;">最近存钱记录（${depositEvents.length}）</div>
-        <div>
+        <div class="muted" style="margin-bottom:6px;">最近动账记录（${depositEvents.length}）</div>
+        <div style="max-height:140px;overflow-y:auto;">
           ${depositEvents.map(ev => `
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:5px 0;border-bottom:1px dashed var(--line);">
-              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(ev.who)} · ${escapeHtml(ev.reason || '存入')}</span>
-              <span style="font-family:ui-monospace,monospace;flex:none;color:var(--accent);font-weight:700;">+¥${Number(ev.amount || 0).toFixed(2)}</span>
+            <div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:11.5px;border-bottom:1px dashed var(--line);">
+              <span>${escapeHtml(ev.who || 'TA')} ${ev.kind === 'spend' ? '消费' : '存入'} ${ev.reason ? '（' + escapeHtml(ev.reason) + '）' : ''}</span>
+              <strong style="color:${ev.kind === 'spend' ? '#d46565' : 'var(--accent)'};">${ev.kind === 'spend' ? '-' : '+'}¥${Number(ev.amount || 0).toFixed(2)}</strong>
             </div>
           `).join('')}
         </div>
@@ -22359,20 +23647,6 @@ function openBankModal(id){
         <input type="file" id="bcImgFileInp" accept="image/*" hidden>
       </div>
     </div>
-    ${c && !c.isFamily && otherNormalCards.length ? `
-      <div class="field" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);">
-        <label>卡内余额转出（当前 ¥${(parseFloat(c.balance) || 0).toFixed(2)}）</label>
-        <div style="margin-bottom:8px;">
-          <select id="bcTransferDstSel" style="width:100%;">
-            ${otherNormalCards.map(x => `<option value="${escapeAttr(x.id)}">${escapeHtml((x.bank ? x.bank + ' · ' : '') + (x.name || '银行卡'))}（¥${(parseFloat(x.balance) || 0).toFixed(2)}）</option>`).join('')}
-          </select>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input id="bcTransferAmtInp" type="number" step="0.01" placeholder="转出金额 (¥)" style="flex:1;min-width:0;">
-          <button type="button" class="btn accent" id="bcTransferBtn" style="flex:none;">转移</button>
-        </div>
-      </div>
-    ` : ''}
   `);
   $('#modalClose')?.remove();
   $('#bcGradSideSwitch').onclick = () => {
@@ -24342,6 +25616,7 @@ function openModal(innerHtml, lockClose = false, modalKind = ''){
   const card = modal.querySelector('.modal-card');
   if(card){
     card.onclick = null;
+    card.removeAttribute('style');
     card.classList.remove('is-rp-modal', 'is-gift-modal', 'is-sheet-modal', 'is-call-modal', 'is-listen-modal');
     if(modalKind === 'rp') card.classList.add('is-rp-modal');
     if(modalKind === 'gift') card.classList.add('is-gift-modal');
@@ -24357,7 +25632,7 @@ function openModal(innerHtml, lockClose = false, modalKind = ''){
 function closeModal(){
   modalLocked = false;
   const card = $('#modal .modal-card');
-  if(card) card.onclick = null;
+  if(card){ card.onclick = null; card.removeAttribute('style'); }
   $('#modal').hidden = true;
   $('#modalBody').innerHTML = '';
   if(callTimer){ clearInterval(callTimer); callTimer = null; }
@@ -24399,16 +25674,70 @@ function bindEvents(){
     }
   };
 
+  if($('#msgContactSearchInp')) $('#msgContactSearchInp').oninput = e => {
+    const q = String(e.target.value || '').trim().toLowerCase();
+    document.querySelectorAll('.view[data-view="messages"] .contact-card').forEach(card => {
+      const txt = (card.textContent || '').toLowerCase();
+      card.style.display = (!q || txt.includes(q)) ? '' : 'none';
+    });
+  };
   $('#searchBtn').onclick = () => showView('search');
   if($('#chatReplyCancelBtn')) $('#chatReplyCancelBtn').onclick = () => {
     const chat = getActiveChat();
     if(chat){ delete chat._replyQuote; renderChatReplyBar(chat); }
   };
   $('#chatMoreBtn').onclick = () => showView('msgsettings');
-  $('#statusCenter').onclick = () => {
-    state.archiveTab = 'user';
-    state.archiveSelectedUserId = state.currentUserMaskId;
+  if($('#statusCenter')) $('#statusCenter').onclick = null;
+  if($('#navArchiveTrigger')) $('#navArchiveTrigger').onclick = () => {
+    const oldOv = document.getElementById('archiveEnterOverlay');
+    if(oldOv) oldOv.remove();
+    const ov = document.createElement('div');
+    ov.id = 'archiveEnterOverlay';
+    ov.className = 'archive-enter-overlay';
+    const curCh = getCurrentLifeChar() || (state.chars || [])[0];
+    const curU = getCurrentUser();
+    const chAvHtml = curCh?.avatar ? `<img src="${escapeAttr(curCh.avatar)}" alt="">` : escapeHtml((curCh?.name || 'C').slice(0, 1));
+    const uAvHtml = curU?.avatar ? `<img src="${escapeAttr(curU.avatar)}" alt="">` : escapeHtml((curU?.name || 'U').slice(0, 1));
+    ov.innerHTML = `<div class="archive-enter-card">
+      <div class="archive-enter-top">
+        <div style="display:flex;align-items:center;gap:8px;position:relative;">
+          <div class="archive-enter-user-mini">${uAvHtml}</div>
+          <span class="archive-enter-petal" style="top:-8px;left:22px;animation-delay:.2s;font-size:8px;">✦</span>
+          <span class="archive-enter-petal" style="bottom:-6px;left:-8px;animation-delay:.9s;font-size:8px;">·</span>
+          <span>ISSUE NO.01 // ARCHIVE</span>
+        </div>
+        <span class="archive-enter-stamp">INDEXING</span>
+      </div>
+      <div style="font-family:ui-monospace,monospace;font-size:9.5px;color:#9ea2ad;letter-spacing:.8px;margin-top:6px;"><span class="archive-enter-type">&gt; Loading character &amp; world files...</span></div>
+      <div class="archive-enter-poster" style="overflow:hidden;">
+        <span style="position:absolute;right:-20px;bottom:-22px;font-size:128px;line-height:1;color:var(--ink-2);opacity:0.08;pointer-events:none;transform:rotate(18deg);user-select:none;z-index:0;">★</span>
+        <span style="position:absolute;right:112px;top:-6px;font-size:62px;line-height:1;color:var(--ink-3);opacity:0.045;pointer-events:none;transform:rotate(-24deg);user-select:none;z-index:0;">★</span>
+        <div>
+          <div class="archive-enter-big">档案 <span style="font-size:12px;color:var(--ink-3);letter-spacing:2px;">···</span></div>
+          <div class="archive-enter-sub">正在翻开角色与世界记录…</div>
+        </div>
+        <div class="archive-enter-emblem">
+          ${chAvHtml}
+          <span class="archive-enter-petal" style="top:-12px;left:-14px;animation-delay:0s;font-size:12px;">★</span>
+          <span class="archive-enter-petal" style="bottom:-10px;right:-14px;animation-delay:.7s;font-size:9px;">✦</span>
+          <span class="archive-enter-petal" style="top:-8px;right:-12px;animation-delay:1.2s;font-size:9px;">·</span>
+        </div>
+      </div>
+      <div style="width:100%;">
+        <div class="archive-enter-bar"><i></i></div>
+        <div class="archive-enter-foot">
+          <span>CHAR · USER · NPC</span>
+          <span>LOADING <span class="archive-ld-dots"><i>·</i><i>·</i><i>·</i></span></span>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    state.archiveTab = 'char';
     saveState(); showView('archive');
+    setTimeout(() => {
+      ov.classList.add('closing');
+      setTimeout(() => ov.remove(), 280);
+    }, 1100);
   };
 
   $('#homeLetterSend').onclick = sendLetterFromBar;
@@ -26564,6 +27893,9 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
           for(const p of (state.ins?.posts || [])){
             if(p.image) p.image = await shrinkOne(p.image, 920, 0.76, false);
           }
+          for(const bc of (state.bankCards || [])){
+            if(bc && bc.image) bc.image = await shrinkOne(bc.image, 900, 0.76, false);
+          }
         }
         if(doHist){
           for(const c of longChats){
@@ -27803,6 +29135,7 @@ async function init(){
     showView('home');
     const pg0 = $('#appPage'); if(pg0) pg0.style.visibility = 'visible';
   }
+  await new Promise(r => requestAnimationFrame(() => r()));
 
   try{
     const idbAcc = await idbGet(LS_ACCOUNTS_KEY);
@@ -28074,6 +29407,14 @@ async function init(){
       }
     }
   }, 15000);
+  // 首次点击页面任意按钮时，若支持系统通知且尚未询问过权限，静默请求一次通知权限（iOS Safari 需添加到主屏幕后支持）
+  if(typeof Notification !== 'undefined' && Notification.permission === 'default'){
+    const askNotifOnce = () => {
+      document.removeEventListener('click', askNotifOnce);
+      try{ Notification.requestPermission().catch(() => {}); }catch(_){}
+    };
+    document.addEventListener('click', askNotifOnce, { once: true });
+  }
   setTimeout(() => { processDueScheduledTasks(); }, 3500);
   // 全天模式长按定点回信：仅在存在待触发定点任务时扫描，且降低空转频率至每 3 秒一次
   setInterval(() => {
