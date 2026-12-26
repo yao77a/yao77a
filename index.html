@@ -10170,6 +10170,7 @@ function renderMapApp(){
     </div>
   `;
   requestAnimationFrame(() => {
+    if(window._mapRelocatePinId) renderMapRelocateBanner(window._mapRelocatePinName || '地点');
     box.querySelectorAll('.map-char-marker').forEach(mk => {
       const tx = mk.dataset.tx, ty = mk.dataset.ty;
       if(tx && ty){ mk.style.left = tx + '%'; mk.style.top = ty + '%'; }
@@ -10183,7 +10184,7 @@ function renderMapApp(){
       const sameCity = window._realLeafletCity === userPos && Number.isFinite(mapViewportState.lat) && Number.isFinite(mapViewportState.lng);
       const [initLat, initLng] = sameCity ? [mapViewportState.lat, mapViewportState.lng] : getCityLatLng(userPos);
       const initZoom = sameCity && Number.isFinite(mapViewportState.zoom) ? mapViewportState.zoom : 13;
-      const lmap = L.map(tileEl, { zoomControl: false, attributionControl: false, dragging: true, scrollWheelZoom: true, doubleClickZoom: true, boxZoom: false, keyboard: false, touchZoom: true, tap: false, inertia: true, inertiaDeceleration: 2400, zoomSnap: 0.25, zoomDelta: 0.5, maxBoundsViscosity: 1.0, worldCopyJump: true }).setView([initLat, initLng], initZoom);
+      const lmap = L.map(tileEl, { zoomControl: false, attributionControl: false, dragging: true, scrollWheelZoom: true, doubleClickZoom: true, boxZoom: false, keyboard: false, touchZoom: true, tap: false, inertia: true, inertiaDeceleration: 2400, zoomSnap: 0.25, zoomDelta: 0.5, maxBoundsViscosity: 0.0, worldCopyJump: true }).setView([initLat, initLng], initZoom);
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, minZoom: 3 }).addTo(lmap);
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, minZoom: 3 }).addTo(lmap);
       window._realLeafletMap = lmap;
@@ -10213,12 +10214,14 @@ function renderMapApp(){
           const toCity = getActiveMapCity();
           window._mapRelocatePinId = null;
           window._mapRelocateFromCity = null;
+          window._mapRelocatePinName = null;
           const target = (state.mapPins || []).find(x => x.id === rid)
             || (state.mapCities?.[fromCity] || []).find(x => x.id === rid)
             || (state.mapCities?.[toCity] || []).find(x => x.id === rid);
           if(target){
             target.lat = +exactLat.toFixed(6);
             target.lng = +exactLng.toFixed(6);
+            // 若用户直接把地图拖到了较远的新区域，自动同步归属城市或保持自由经纬度
             target.city = toCity;
             if(fromCity !== toCity && state.mapCities){
               if(Array.isArray(state.mapCities[fromCity])){
@@ -10632,46 +10635,55 @@ function openMapCityModal(){
   }
 }
 
+function renderMapRelocateBanner(pinName){
+  const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
+  const wrap = document.querySelector('.map-canvas-wrap') || mapEl?.parentElement;
+  if(!wrap) return;
+  const oldShield = document.getElementById('mapRelocateShield');
+  if(oldShield) oldShield.remove();
+  const banner = document.createElement('div');
+  banner.id = 'mapRelocateShield';
+  banner.style.cssText = 'position:absolute;top:10px;left:0;right:0;z-index:9999;display:flex;justify-content:center;pointer-events:none;';
+  banner.innerHTML = `<div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:11.5px;font-weight:700;color:var(--ink);pointer-events:auto;">
+    <span>可自由拖动地图，点击新位置以移动「${escapeHtml(pinName || '地点')}」</span>
+    <button type="button" id="mapRelocateCancelBtn" style="border:none;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">取消</button>
+  </div>`;
+  wrap.appendChild(banner);
+  const cancelBtn = document.getElementById('mapRelocateCancelBtn');
+  if(cancelBtn){
+    cancelBtn.onclick = e => {
+      e.stopPropagation();
+      window._mapRelocatePinId = null;
+      window._mapRelocateFromCity = null;
+      window._mapRelocatePinName = null;
+      banner.remove();
+      toast('已取消重定位');
+    };
+  }
+}
+
 function startMapRelocateMode(pin){
   if(!pin) return;
   window._mapRelocatePinId = pin.id;
   window._mapRelocateFromCity = pin.city || getActiveMapCity();
+  window._mapRelocatePinName = pin.name;
   closeModal();
   const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
   if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  const wrap = document.querySelector('.map-canvas-wrap') || mapEl?.parentElement;
-  if(wrap){
-    const oldShield = document.getElementById('mapRelocateShield');
-    if(oldShield) oldShield.remove();
-    const banner = document.createElement('div');
-    banner.id = 'mapRelocateShield';
-    banner.style.cssText = 'position:absolute;top:10px;left:0;right:0;z-index:9999;display:flex;justify-content:center;pointer-events:none;';
-    banner.innerHTML = `<div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:11.5px;font-weight:700;color:var(--ink);pointer-events:auto;">
-      <span>可自由拖动地图，点击新位置以移动「${escapeHtml(pin.name)}」</span>
-      <button type="button" id="mapRelocateCancelBtn" style="border:none;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">取消</button>
-    </div>`;
-    wrap.appendChild(banner);
-    const cancelBtn = document.getElementById('mapRelocateCancelBtn');
-    if(cancelBtn){
-      cancelBtn.onclick = e => {
-        e.stopPropagation();
-        window._mapRelocatePinId = null;
-        banner.remove();
-        toast('已取消重定位');
-      };
-    }
-  }else{
-    toast(`已开启重定位：请直接在地图上点击「${pin.name}」的新位置`);
-  }
+  renderMapRelocateBanner(pin.name);
 }
 
 function openMapAddPinModal(presetCoords = null){
   if(window._mapRelocatePinId && presetCoords && (Number.isFinite(presetCoords.lat) || Number.isFinite(presetCoords.x))){
     const rid = window._mapRelocatePinId;
+    const fromCity = window._mapRelocateFromCity || getActiveMapCity();
+    const toCity = getActiveMapCity();
     window._mapRelocatePinId = null;
-    const city = getActiveMapCity();
+    window._mapRelocateFromCity = null;
+    window._mapRelocatePinName = null;
     const target = (state.mapPins || []).find(x => x.id === rid)
-      || (state.mapCities?.[city] || []).find(x => x.id === rid);
+      || (state.mapCities?.[fromCity] || []).find(x => x.id === rid)
+      || (state.mapCities?.[toCity] || []).find(x => x.id === rid);
     if(target){
       if(Number.isFinite(presetCoords.lat) && Number.isFinite(presetCoords.lng)){
         target.lat = +Number(presetCoords.lat).toFixed(6);
@@ -10681,8 +10693,17 @@ function openMapAddPinModal(presetCoords = null){
         target.x = +Number(presetCoords.x).toFixed(1);
         target.y = +Number(presetCoords.y).toFixed(1);
       }
-      if(state.mapCities?.[city]){
-        const cp = state.mapCities[city].find(x => x.id === rid);
+      target.city = toCity;
+      if(fromCity !== toCity && state.mapCities){
+        if(Array.isArray(state.mapCities[fromCity])){
+          state.mapCities[fromCity] = state.mapCities[fromCity].filter(x => x.id !== rid);
+        }
+        if(!Array.isArray(state.mapCities[toCity])) state.mapCities[toCity] = [];
+        if(!state.mapCities[toCity].some(x => x.id === rid)){
+          state.mapCities[toCity].push({ ...target });
+        }
+      }else if(state.mapCities?.[toCity]){
+        const cp = state.mapCities[toCity].find(x => x.id === rid);
         if(cp){
           if(Number.isFinite(target.lat)) cp.lat = target.lat;
           if(Number.isFinite(target.lng)) cp.lng = target.lng;
@@ -10693,10 +10714,11 @@ function openMapAddPinModal(presetCoords = null){
       saveState();
       const oldShield = document.getElementById('mapRelocateShield');
       if(oldShield) oldShield.remove();
-      toast(`已将「${target.name}」移动到新位置`);
+      toast(fromCity !== toCity ? `已将「${target.name}」迁移到${toCity}` : `已将「${target.name}」移动到新位置`);
       if(typeof renderMapApp === 'function') renderMapApp();
       return;
     }
+    return;
   }
   const draftItems = [];
   openModal(`
