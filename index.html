@@ -5999,6 +5999,7 @@ function buildSystemPrompt(ch, user, extra = ''){
     if(uScheds.length){
       uLines.push(`今日日程安排：${uScheds.map(s => `${s.time || ''}「${s.title || ''}」${s.done ? '(已完成)' : '(待办)'}`).join('；')}`);
     }
+    uLines.push(`【防抢戏铁律（严禁代写 User 行为）】这是 ${user.name || '用户'} 本人正在使用的手机，对方是独立操控自己的真人玩家。无论在聊天、朋友圈、INS 还是论坛里，绝对禁止替 ${user.name || '用户'} 发帖、回帖、点赞、评论或代写 ${user.name || '用户'} 的心理活动、台词与动作！你只能扮演你自己（或其它 NPC/网友）并作出反应。`);
     parts.push(`【用户设定与实时状态】\n${uLines.join('\n')}`);
   }
   const _now = (extra && typeof extra === 'object' && extra.overrideTimeMs) ? new Date(Number(extra.overrideTimeMs)) : new Date();
