@@ -6689,7 +6689,8 @@ async function aiGenerate(kind, ch, extra = ''){
   }else if(kind === 'schedule'){
     const todayIso = dateISO();
     const nightScheduleHint = Math.random() < 0.20 ? '（特别提示：今晚深夜/凌晨时段可自然安排 1~2 条偏私密、夜游、失眠或深夜独处的夜间行程。）' : '';
-    instruction = `今天是 ${todayIso}。请为${chName}生成今天（${todayIso}）一整天 24 小时从早到晚的具体日程安排（按时间顺序排满 5~7 条，覆盖早上、上午、下午、傍晚、晚上到睡前）。${nightScheduleHint}严格返回 JSON 数组（不要 markdown 说明），每项包含 time（如 "08:30"）、title（8字内）、note（25字内）：[{"time":"08:30","title":"事项标题","note":"简短备注"}]。`;
+    const curHm = nowHM();
+    instruction = `今天是 ${todayIso}，当前现实时间是 ${curHm}。请为${chName}生成**仅限今天（${todayIso}）当日**从当前时间（${curHm}）往后到今晚睡前（23:59前）的日程安排（只生成今天 ${curHm} 及之后的安排，**绝对不要生成明天、次日或任何跨天日程**，也不要生成已经过去的旧时间段；按时间从早到晚严格递增排列 4~6 条）。${nightScheduleHint}严格返回 JSON 数组（不要 markdown 说明），每项包含 time（如 "15:30"，必须 >= ${curHm} 且 <= 23:59）、title（8字内）、note（25字内）：[{"time":"15:30","title":"事项标题","note":"简短备注"}]。`;
   }else if(kind === 'memo'){
     instruction = `生成一条${chName}留给${uName}的短便签，18字以内。`;
   }else if(kind === 'anniversary'){
@@ -18112,7 +18113,13 @@ function renderCharlife(){
       const hasEvt = allSched.some(s => s.isoDate === iso);
       dayCells += `<button class="cal-day ${iso===todayStr?'today':''} ${iso===selectedCalISO?'selected':''} ${hasEvt?'has-event':''}" data-iso="${iso}">${d}</button>`;
     }
-    const dayItems = allSched.filter(s => s.isoDate === selectedCalISO);
+    const dayItems = allSched.filter(s => s.isoDate === selectedCalISO).sort((a, b) => {
+      const ta = String(a.time || '').match(/(\d{1,2}):(\d{2})/);
+      const tb = String(b.time || '').match(/(\d{1,2}):(\d{2})/);
+      const va = ta ? (+ta[1] * 60 + +ta[2]) : 9999;
+      const vb = tb ? (+tb[1] * 60 + +tb[2]) : 9999;
+      return va - vb;
+    });
     const isPastDay = selectedCalISO < todayStr;
     const isFutureDay = selectedCalISO > todayStr;
     const calActionLabel = isPastDay ? '回顾当日安排' : (isFutureDay ? '查看当日计划' : '查看今日安排');
