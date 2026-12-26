@@ -32195,6 +32195,10 @@ async function init(){
         }
       }
       if(!hasUnrepliedUser) return;
+      // 若用户正在输入框打字，或刚发完消息不足 5 秒，先等一等（防打断用户连发第二句、第三句）
+      const chatInpEl = document.querySelector('#chatInput');
+      const isUserTypingNow = !!(currentView === 'chat' && state.activeChatId === chat.id && chatInpEl && chatInpEl.value.trim());
+      if(isUserTypingNow || (now - (chat.updatedAt || 0) < 5000)) return;
       chat.lastAutoMsgCheckAt = now;
       requestAIReply(chat, 'normal');
       return;
