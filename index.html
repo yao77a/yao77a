@@ -463,24 +463,14 @@ html[data-is-dark="1"] .send-pink{background:rgba(255,255,255,.14);color:#fff;bo
 .tab.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
 .charlife-wrap{display:flex;flex-direction:column;gap:12px;}
 
-.archive-box{padding:8px 0;margin-bottom:12px;}
-.archive-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;}
-.archive-name{font-size:18px;font-weight:700;margin:2px 0 4px;}
-.archive-code{font-size:10px;opacity:.65;}
-.archive-avatar{width:60px;height:72px;display:grid;place-items:center;flex:none;overflow:hidden;}
-.archive-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
-.archive-cell{padding:6px 0;}
-.archive-cell label{display:block;font-size:9px;opacity:.65;margin-bottom:2px;}
-.archive-cell span{font-size:12px;word-break:break-word;}
-.archive-conf{padding:8px 0;margin-bottom:12px;max-height:240px;overflow-y:auto;}
-.archive-conf .conf-head{display:flex;justify-content:space-between;font-size:9px;opacity:.65;margin-bottom:6px;}
-.archive-conf p{margin:0 0 8px;font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
-.avatar-collage-row{position:relative;height:150px;margin-bottom:16px;}
-.avatar-collage-card{position:absolute;width:54%;height:100%;overflow:hidden;cursor:pointer;}
-.avatar-collage-card.left{left:1%;top:0;z-index:1;}
-.avatar-collage-card.right{right:1%;bottom:-4px;z-index:2;}
-.avatar-collage-card .acc-img{width:100%;height:calc(100% - 26px);display:grid;place-items:center;overflow:hidden;}
-.avatar-collage-card .acc-label{height:26px;display:flex;align-items:center;justify-content:center;font-size:9px;}
+.archive-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.archive-avatar{width:60px;height:72px;overflow:hidden;flex:none;}
+.archive-conf{max-height:240px;overflow-y:auto;}
+.avatar-collage-row{position:relative;height:150px;}
+.avatar-collage-card{position:absolute;width:54%;height:100%;overflow:hidden;}
+.avatar-collage-card.left{left:1%;top:0;}
+.avatar-collage-card.right{right:1%;bottom:-4px;}
+.avatar-collage-card .acc-img{width:100%;height:calc(100% - 26px);overflow:hidden;}
 
 .board-caps{display:flex;gap:7px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;padding-bottom:2px;}
 .board-caps::-webkit-scrollbar{display:none;}
@@ -10217,26 +10207,39 @@ function renderMapApp(){
         let exactLng = ev.latlng.lng;
         if(window._mapRelocatePinId){
           const rid = window._mapRelocatePinId;
+          const fromCity = window._mapRelocateFromCity || getActiveMapCity();
+          const toCity = getActiveMapCity();
           window._mapRelocatePinId = null;
+          window._mapRelocateFromCity = null;
           const target = (state.mapPins || []).find(x => x.id === rid)
-            || (state.mapCities?.[getActiveMapCity()] || []).find(x => x.id === rid);
+            || (state.mapCities?.[fromCity] || []).find(x => x.id === rid)
+            || (state.mapCities?.[toCity] || []).find(x => x.id === rid);
           if(target){
             target.lat = +exactLat.toFixed(6);
             target.lng = +exactLng.toFixed(6);
-            if(state.mapCities?.[getActiveMapCity()]){
-              const cp = state.mapCities[getActiveMapCity()].find(x => x.id === rid);
+            target.city = toCity;
+            if(fromCity !== toCity && state.mapCities){
+              if(Array.isArray(state.mapCities[fromCity])){
+                state.mapCities[fromCity] = state.mapCities[fromCity].filter(x => x.id !== rid);
+              }
+              if(!Array.isArray(state.mapCities[toCity])) state.mapCities[toCity] = [];
+              if(!state.mapCities[toCity].some(x => x.id === rid)){
+                state.mapCities[toCity].push({ ...target });
+              }
+            }else if(state.mapCities?.[toCity]){
+              const cp = state.mapCities[toCity].find(x => x.id === rid);
               if(cp){ cp.lat = target.lat; cp.lng = target.lng; }
             }
             saveState();
             const oldShield = document.getElementById('mapRelocateShield');
             if(oldShield) oldShield.remove();
             const mk = window._realLeafletPinMarkers?.[rid];
-            if(mk){
+            if(mk && fromCity === toCity){
               mk.setLatLng([target.lat, target.lng]);
             }else if(typeof renderMapApp === 'function'){
               renderMapApp();
             }
-            toast(`已将「${target.name}」移动到新位置`);
+            toast(fromCity !== toCity ? `已将「${target.name}」迁移到${toCity}` : `已将「${target.name}」移动到新位置`);
             return;
           }
           toast('未找到该坐标点，请重试');
@@ -10630,6 +10633,7 @@ function openMapCityModal(){
 function startMapRelocateMode(pin){
   if(!pin) return;
   window._mapRelocatePinId = pin.id;
+  window._mapRelocateFromCity = pin.city || getActiveMapCity();
   closeModal();
   const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
   if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
