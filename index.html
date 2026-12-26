@@ -20354,7 +20354,6 @@ function buildMusicCandidateSources(q){
   // 1. GDStudio 多源 (网易云 / 酷我 / QQ)
   pushSrc(`https://music-api.gdstudio.xyz/api.php?types=search&source=netease&name=${encodeURIComponent(q)}&count=15`, 'gd');
   pushSrc(`https://music-api.gdstudio.xyz/api.php?types=search&source=kuwo&name=${encodeURIComponent(q)}&count=15`, 'gd');
-  pushSrc(`https://music-api.gdstudio.xyz/api.php?types=search&source=tencent&name=${encodeURIComponent(q)}&count=15`, 'gd');
   pushSrc(`https://music.cenguigui.cn/api/kuwo/?msg=${encodeURIComponent(q)}&n=1&type=json`, 'cenguigui');
   pushSrc(`https://api.injahow.cn/meting/?type=search&id=${encodeURIComponent(q)}`, 'meting');
   // 2. 网易云官方公共搜索 + 外链音源兜底 / 备用镜像
