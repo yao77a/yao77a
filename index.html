@@ -409,7 +409,7 @@ html[data-theme="white"] .send-pink{background:#ececef;border-color:rgba(0,0,0,.
 html[data-theme="blue"] .send-pink{background:#dce7f6;border-color:rgba(70,105,150,.18);color:#3b5272;}
 html[data-is-dark="1"] .send-pink{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.20);}
 .send-pink:hover{filter:brightness(1.04);}
-.send-pink:active{transform:scale(.9);}
+.send-pink:active{transform:none;}
 .send-pink svg{width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;}
 .plus-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--ink-2);display:grid;place-items:center;cursor:pointer;flex:none;transition:color .16s,border-color .16s,transform .14s;}
 .plus-btn:hover{border-color:var(--accent);color:var(--accent);}
@@ -432,7 +432,8 @@ html[data-is-dark="1"] .send-pink{background:rgba(255,255,255,.14);color:#fff;bo
 .chat-messages::-webkit-scrollbar{display:none;}
 .msg-row{display:flex;gap:9px;align-items:flex-start;position:relative;}
 .msg-row.user{justify-content:flex-end;}
-.msg-row.user.just-sent{animation:msgSendPop .24s cubic-bezier(.22,1,.36,1);}
+.msg-row.user.just-sent{animation:none !important;}
+.msg-row.user.just-sent:has(.sticker-msg){animation:msgSendPop .24s cubic-bezier(.22,1,.36,1) !important;}
 @keyframes msgSendPop{
   0%{opacity:0;transform:translateY(14px) scale(.92);}
   70%{opacity:1;transform:translateY(-2px) scale(1.01);}
