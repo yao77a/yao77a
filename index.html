@@ -9464,13 +9464,13 @@ function openShopVenueModal(venue, customPin = null){
           <button type="button" class="btn accent" id="saveMapPinEditBtn">保存</button>
         </div>
       `);
-      if($('#venueRelocatePinBtn')) $('#venueRelocatePinBtn').onclick = () => {
-        window._mapRelocatePinId = customPin.id;
-        closeModal();
-        toast(`请在地图上点击「${customPin.name}」的新位置`);
-        const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
-        if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      };
+    if($('#venueRelocatePinBtn')) $('#venueRelocatePinBtn').onclick = () => {
+      window._mapRelocatePinId = customPin.id;
+      closeModal();
+      const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
+      if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast(`已开启重定位：请直接在地图上点击「${customPin.name}」的新位置`);
+    };
       if($('#saveMapPinEditBtn')) $('#saveMapPinEditBtn').onclick = () => {
         const nm = ($('#editMapPinName')?.value || '').trim();
         if(!nm) return toast('地点名称不能为空');
@@ -9639,6 +9639,7 @@ function openMapZoneActionModal(pin){
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" class="bare-icon-act" id="mzEditPinBtn" title="编辑地点" aria-label="编辑地点"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
         ${z === 'life' ? `<button type="button" class="mini-btn ${pin.isHome || state.mapHomePinIds?.[pin.id] ? 'accent' : ''}" id="mzToggleHomeBtn">${pin.isHome || state.mapHomePinIds?.[pin.id] ? '已设为家' : '设为家'}</button>` : ''}
+        ${z === 'work' ? `<button type="button" class="mini-btn ${pin.isWork || state.mapWorkPinIds?.[pin.id] ? 'accent' : ''}" id="mzToggleWorkBtn">${pin.isWork || state.mapWorkPinIds?.[pin.id] ? '已设为工位' : '设为工位'}</button>` : ''}
         ${z === 'life' && ch ? `<button type="button" class="mini-btn ${pin.isCharHome || state.mapCharHomePinIds?.[pin.id] ? 'accent' : ''}" id="mzToggleCharHomeBtn">${pin.isCharHome || state.mapCharHomePinIds?.[pin.id] ? `已设为 ${escapeHtml(ch.name)} 的家` : `设为 ${escapeHtml(ch.name)} 的家`}</button>` : ''}
       </div>
       ${ch ? `<button type="button" class="btn" id="mzSendChatBtn">发位置约 ${escapeHtml(ch.name)}</button>` : '<span></span>'}
@@ -9654,9 +9655,20 @@ function openMapZoneActionModal(pin){
       state.mapHomePinIds = { [pin.id]: true };
     }
     saveState();
-    renderMapApp();
+    toast(nextHome ? `已将「${pin.name}」设为家` : `已取消「${pin.name}」的家标记`);
     openMapZoneActionModal(pin);
-    toast(nextHome ? `已将「${pin.name}」标为家` : `已取消「${pin.name}」的家标记`);
+    renderMapApp();
+  };
+  if($('#mzToggleWorkBtn')) $('#mzToggleWorkBtn').onclick = () => {
+    const nextWork = !pin.isWork;
+    pin.isWork = nextWork;
+    if(!state.mapWorkPinIds || typeof state.mapWorkPinIds !== 'object') state.mapWorkPinIds = {};
+    if(nextWork) state.mapWorkPinIds[pin.id] = true;
+    else delete state.mapWorkPinIds[pin.id];
+    saveState();
+    toast(nextWork ? `已将「${pin.name}」设为工位` : `已取消「${pin.name}」的工位标记`);
+    openMapZoneActionModal(pin);
+    renderMapApp();
   };
   if($('#mzToggleCharHomeBtn')) $('#mzToggleCharHomeBtn').onclick = () => {
     const nextCharHome = !(pin.isCharHome || state.mapCharHomePinIds?.[pin.id]);
@@ -9687,9 +9699,9 @@ function openMapZoneActionModal(pin){
     if($('#mzRelocatePinBtn')) $('#mzRelocatePinBtn').onclick = () => {
       window._mapRelocatePinId = pin.id;
       closeModal();
-      toast(`请在地图上点击「${pin.name}」的新位置`);
       const mapEl = document.getElementById('mapRealTileBg') || document.getElementById('mapStage');
       if(mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast(`已开启重定位：请直接在地图上点击「${pin.name}」的新位置`);
     };
     if($('#saveMapPinEditBtn')) $('#saveMapPinEditBtn').onclick = () => {
       const nm = ($('#editMapPinName')?.value || '').trim();
@@ -10164,9 +10176,17 @@ function renderMapApp(){
         return [base[0] + (50 - (Number(p.y) || 50)) * 0.0008, base[1] + ((Number(p.x) || 50) - 50) * 0.0012];
       };
       const curU = getCurrentUser();
-      const homePinObj = pins.find(p => p.isHome || state.mapHomePinIds?.[p.id]) || pins[0];
-      const userMatchedPin = curU?.location ? findMatchingMapPin(curU.location, '', pins) : null;
-      const myLatLng = userMatchedPin ? toLatLng(userMatchedPin) : (homePinObj ? toLatLng(homePinObj) : [initLat, initLng]);
+      const homePinObj = pins.find(p => p.isHome || state.mapHomePinIds?.[p.id]) || null;
+      const workPinObj = pins.find(p => p.isWork || state.mapWorkPinIds?.[p.id]) || null;
+      const uTodayIso = dateISO();
+      const uNowHm = nowHM();
+      const uScheds = (Array.isArray(curU?.schedules) ? curU.schedules : []).filter(s => (!s.date || s.date === uTodayIso) && !s.done);
+      const isWorkingSched = uScheds.some(s => /工位|上班|工作|办公|加班|开会|通勤/.test(`${s.title || ''} ${s.note || ''}`) && (!s.time || s.time <= uNowHm));
+      const isWorkingLoc = /工位|上班|工作|公司|办公室/.test(String(curU?.location || ''));
+      const userMatchedPin = (isWorkingLoc || isWorkingSched) && workPinObj
+        ? workPinObj
+        : (curU?.location ? findMatchingMapPin(curU.location, '', pins) : null);
+      const myLatLng = userMatchedPin ? toLatLng(userMatchedPin) : (homePinObj ? toLatLng(homePinObj) : null);
       const occupiedPinIds = new Set();
       charLocs.forEach(cl => {
         const matchedPin = cl.pinId ? pins.find(x => x.id === cl.pinId) : findMatchingMapPin(cl.locName, cl.locDetail, pins);
@@ -10189,26 +10209,30 @@ function renderMapApp(){
         L.marker([plat, plng], { icon, interactive: false }).addTo(pinLayer);
       });
       // 角色共享位置头像也一并钉在 Leaflet 地图上（保留吸附到对应地点的效果），并绘制与我的虚线连接及距离显示
-      const uIcon = L.divIcon({
-        className: 'leaflet-custom-pin leaflet-char-pin',
-        html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:none;">
-          <span style="padding:2px 8px;border-radius:99px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.15);margin-bottom:4px;">${escapeHtml(curU?.name || '我')}${curU?.location ? ' · ' + escapeHtml(curU.location.slice(0, 6)) : ''}</span>
-          <span style="width:36px;height:36px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 0 0 2.5px var(--accent),0 4px 12px rgba(0,0,0,.22);overflow:hidden;background:var(--card);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--accent);">${curU?.avatar ? `<img src="${escapeAttr(curU.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml((curU?.name || '我').slice(0, 1))}</span>
-        </div>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0]
-      });
-      L.marker(myLatLng, { icon: uIcon, zIndexOffset: 950, interactive: false }).addTo(pinLayer);
+      if(myLatLng){
+        const uIcon = L.divIcon({
+          className: 'leaflet-custom-pin leaflet-char-pin',
+          html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:none;">
+            <span style="padding:2px 8px;border-radius:99px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.15);margin-bottom:4px;">${escapeHtml(curU?.name || '我')}${curU?.location ? ' · ' + escapeHtml(curU.location.slice(0, 6)) : ''}</span>
+            <span style="width:36px;height:36px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 0 0 2.5px var(--accent),0 4px 12px rgba(0,0,0,.22);overflow:hidden;background:var(--card);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--accent);">${curU?.avatar ? `<img src="${escapeAttr(curU.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml((curU?.name || '我').slice(0, 1))}</span>
+          </div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+        L.marker(myLatLng, { icon: uIcon, zIndexOffset: 950, interactive: false }).addTo(pinLayer);
+      }
       let firstDistText = '';
       charLocs.forEach((cl, cIdx) => {
         const cObj = getChar(cl.charId);
         const matchedPin = cl.pinId ? pins.find(x => x.id === cl.pinId) : findMatchingMapPin(cl.locName, cl.locDetail, pins);
         const [clat, clng] = matchedPin ? toLatLng(matchedPin) : toLatLng({ x: cl.x, y: cl.y, city: cl.city || userPos });
         // 淡淡的点状虚线
-        L.polyline([myLatLng, [clat, clng]], { color: 'var(--accent)', weight: 2, dashArray: '2, 7', lineCap: 'round', opacity: 0.42 }).addTo(pinLayer);
-        if(cIdx === 0){
-          const meters = lmap.distance(myLatLng, [clat, clng]);
-          firstDistText = meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.round(meters)} m`;
+        if(myLatLng){
+          L.polyline([myLatLng, [clat, clng]], { color: 'var(--accent)', weight: 2, dashArray: '2, 7', lineCap: 'round', opacity: 0.42 }).addTo(pinLayer);
+          if(cIdx === 0){
+            const meters = lmap.distance(myLatLng, [clat, clng]);
+            firstDistText = meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.round(meters)} m`;
+          }
         }
         const cIcon = L.divIcon({
           className: 'leaflet-custom-pin leaflet-char-pin',
