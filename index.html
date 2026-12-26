@@ -20354,6 +20354,8 @@ function buildMusicCandidateSources(q){
   pushSrc(`https://music-api.gdstudio.xyz/api.php?types=search&source=netease&name=${encodeURIComponent(q)}&count=15`, 'gd');
   pushSrc(`https://music-api.gdstudio.xyz/api.php?types=search&source=kuwo&name=${encodeURIComponent(q)}&count=15`, 'gd');
   pushSrc(`https://music-api.gdstudio.xyz/api.php?types=search&source=tencent&name=${encodeURIComponent(q)}&count=15`, 'gd');
+  pushSrc(`https://music.cenguigui.cn/api/kuwo/?msg=${encodeURIComponent(q)}&n=1&type=json`, 'cenguigui');
+  pushSrc(`https://api.injahow.cn/meting/?type=search&id=${encodeURIComponent(q)}`, 'meting');
   // 2. 网易云官方公共搜索 + 外链音源兜底 / 备用镜像
   pushSrc(`https://music.163.com/api/search/get/web?csrf_token=&type=1&s=${encodeURIComponent(q)}&limit=15`, 'wy');
   pushSrc(`https://netease-cloud-music-api.fe-mm.com/cloudsearch?keywords=${encodeURIComponent(q)}&limit=15`, 'wy');
@@ -23112,6 +23114,36 @@ async function searchFanfics(){
       }catch(_){}
     }
     if(!arr.length){
+      try{
+        const jRes = await fetchWithTimeout(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(q)}&limit=10`, {}, 4500);
+        if(jRes.ok){
+          const jd = await jRes.json();
+          arr = (jd?.data || []).slice(0, 10).map(m => ({
+            id: String(m.mal_id || uid('mg')), kind: 'manga_al', kindLabel: 'Jikan 漫画',
+            title: m.title_japanese || m.title || q,
+            author: `${m.chapters ? m.chapters + ' 话' : '连载/完结'} · ★${m.score || '-'}`,
+            desc: stripHtmlText(m.synopsis || '').slice(0, 220),
+            cover: m.images?.jpg?.image_url || ''
+          }));
+        }
+      }catch(_){}
+    }
+    if(!arr.length){
+      try{
+        const bgmRes = await fetchWithTimeout(`https://api.bgm.tv/search/subject/${encodeURIComponent(q)}?type=1&responseGroup=small&max_results=10`, {}, 4500);
+        if(bgmRes.ok){
+          const bd = await bgmRes.json();
+          arr = (bd?.list || []).slice(0, 10).map(m => ({
+            id: String(m.id || uid('mg')), kind: 'manga_bgm', kindLabel: 'Bangumi 漫画',
+            title: m.name_cn || m.name || q,
+            author: m.air_date || '漫画',
+            desc: stripHtmlText(m.summary || ''),
+            cover: m.images?.medium || ''
+          }));
+        }
+      }catch(_){}
+    }
+    if(!arr.length){
       const al = await queryAniList(q, 'MANGA');
       arr = al.map(m => ({
         id: String(m.id), kind: 'manga_al', kindLabel: 'AniList 漫画',
@@ -24472,11 +24504,20 @@ async function refreshForumWithAI(){
   let added = false;
   if(raw){
     try{
-      const m = raw.match(/\[[\s\S]*\]/);
-      if(m){
-        const arr = JSON.parse(m[0]);
-        if(Array.isArray(arr)){
-          arr.forEach((p, idx) => {
+      let arr = null;
+      const objM = raw.match(/\{[\s\S]*\}/);
+      if(objM){
+        try{
+          const parsedObj = JSON.parse(objM[0]);
+          if(parsedObj && Array.isArray(parsedObj.posts)) arr = parsedObj.posts;
+        }catch(_){}
+      }
+      if(!arr){
+        const m = raw.match(/\[[\s\S]*\]/);
+        if(m) arr = JSON.parse(m[0]);
+      }
+      if(Array.isArray(arr)){
+        arr.forEach((p, idx) => {
             if(p && p.title && p.content){
               const floors = [{ author: p.author || '匿名居民', content: p.content, time: nowHM() }];
               if(Array.isArray(p.replies) && p.replies.length){
