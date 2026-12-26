@@ -2920,6 +2920,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
         <button class="btn accent" id="musicSearchBtn">搜索</button>
       </div>
       <div id="musicFullWrap"></div>
+      <div id="musicOutchainWrap" style="display:none;margin:8px 0 4px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card-2);"></div>
       <input type="file" id="musicPlayerBgFile" accept="image/*" hidden>
       <div class="section-head" style="margin-top:4px;">
         <div><h2 style="font-size:15px;">歌曲列表</h2></div>
@@ -20018,6 +20019,27 @@ function updateMusicUI(){
       </div>`;
       })()}
     `;
+    const outWrap = $('#musicOutchainWrap');
+    if(outWrap){
+      const nid = t?.neteaseId || (t?.gdSource === 'netease' ? t?.gdId : '') || '';
+      if(nid && window._showMusicOutchain){
+        outWrap.style.display = 'block';
+        outWrap.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 10px;font-size:10.5px;color:var(--ink-2);border-bottom:1px solid var(--line);"><span>网易云官方外链播放（ID: ${escapeHtml(nid)}）</span><button type="button" id="musicOutchainCloseBtn" style="border:none;background:none;color:var(--ink-3);cursor:pointer;font-size:12px;">收起</button></div><iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="100%" height="86" src="https://music.163.com/outchain/player?type=2&id=${encodeURIComponent(nid)}&auto=1&height=66"></iframe>`;
+        if($('#musicOutchainCloseBtn')) $('#musicOutchainCloseBtn').onclick = () => { window._showMusicOutchain = false; outWrap.style.display = 'none'; outWrap.innerHTML = ''; };
+      }else if(nid){
+        outWrap.style.display = 'flex';
+        outWrap.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);font-size:11px;color:var(--ink-2);';
+        outWrap.innerHTML = `<span>直链放不出？可切换官方外链</span><button type="button" class="mini-btn accent" id="musicOutchainOpenBtn">外链播放</button>`;
+        if($('#musicOutchainOpenBtn')) $('#musicOutchainOpenBtn').onclick = () => {
+          audio.pause();
+          window._showMusicOutchain = true;
+          updateMusicUI();
+        };
+      }else{
+        outWrap.style.display = 'none';
+        outWrap.innerHTML = '';
+      }
+    }
     const mCard = $('#musicFullCard');
     if(mCard){
       mCard.onclick = e => {
@@ -20187,11 +20209,20 @@ function renderMusicResults(){
     html += musicResults.map((t, i) => resultItemHtml(t, 'sr', i, false)).join('');
   }
   if(custom.length){
-    html += `<div class="result-section-title">自定义</div>`;
-    html += custom.map((t, i) => resultItemHtml(t, 'ct', i, true)).join('');
+    const open = window._musicCustomOpen !== false;
+    html += `<div class="result-section-title" id="musicCustomFoldBtn" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;"><span>自定义 (${custom.length})</span><span style="font-size:11px;color:var(--ink-3);">${open ? '▾ 收起' : '▸ 展开'}</span></div>`;
+    if(open){
+      html += `<div style="max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:2px;">${custom.map((t, i) => resultItemHtml(t, 'ct', i, true)).join('')}</div>`;
+    }
   }
   if(!html) html = `<div class="empty">暂无</div>`;
   el.innerHTML = html;
+  if($('#musicCustomFoldBtn')){
+    $('#musicCustomFoldBtn').onclick = () => {
+      window._musicCustomOpen = (window._musicCustomOpen === false);
+      renderMusicResults();
+    };
+  }
   el.querySelectorAll('.music-result').forEach(item => {
     const type = item.dataset.type;
     const idx = parseInt(item.dataset.idx, 10);
