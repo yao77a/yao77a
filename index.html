@@ -13565,7 +13565,14 @@ function handleChatSend(){
   const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
   const quoteObj = chat._replyQuote ? { ...chat._replyQuote } : null;
   lines.forEach((line, idx) => {
-    chat.messages.push(createUserMsg({ type:'text', content: line, ...(idx === 0 && quoteObj ? { quote: quoteObj } : {}) }));
+    const vm = line.match(/^\[VOICEMSG[:：]\s*([^\]]+)\]$/i) || line.match(/^>>\s*(.+)$/);
+    if(vm){
+      const vText = vm[1].trim();
+      const secs = Math.max(2, Math.min(58, Math.round(vText.length * 0.45) + 2));
+      chat.messages.push(createUserMsg({ type:'voice', voiceText: vText, voiceSeconds: secs, content: `[语音 ${secs}"] ${vText}`, ...(idx === 0 && quoteObj ? { quote: quoteObj } : {}) }));
+    }else{
+      chat.messages.push(createUserMsg({ type:'text', content: line, ...(idx === 0 && quoteObj ? { quote: quoteObj } : {}) }));
+    }
   });
   delete chat._replyQuote;
   delete chat._fullDayFollowup;
