@@ -16456,6 +16456,29 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       renderChat();
     }
   }
+  if(!isLiveInChat() && !overrideTimeMs){
+    const lastNewMsg = [...chat.messages].reverse().find(m => m && m.role === 'assistant');
+    if(lastNewMsg){
+      let senderEntity = ch || null;
+      let senderTitle = ch?.name || '新消息';
+      if(lastNewMsg.senderCharId){
+        const sc = state.chars.find(c => c.id === lastNewMsg.senderCharId);
+        if(sc){ senderEntity = sc; senderTitle = sc.name; }
+      }else if(lastNewMsg.senderNpcName){
+        const sn = (state.npcs || []).find(n => n.name === lastNewMsg.senderNpcName);
+        if(sn) senderEntity = sn;
+        senderTitle = lastNewMsg.senderNpcName;
+      }
+      const previewTxt = String(lastNewMsg.content || lastNewMsg.caption || '[新消息]').replace(/\s+/g, ' ').trim().slice(0, 44);
+      if(typeof showPushNotification === 'function'){
+        showPushNotification(senderTitle, previewTxt, {
+          entity: senderEntity,
+          chat,
+          onClick: () => { state.activeChatId = chat.id; saveState(); showView('chat'); }
+        });
+      }
+    }
+  }
   // 兜底：若角色在正文中明确说了做完某事/过一会儿来找你，但漏写 [SCHEDULE_EVENT:...]，自动补建一个定时任务
   if(ch && !chat.isGroup && !overrideTimeMs){
     const hasTurnSched = Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.batchId === turnBatchId);
