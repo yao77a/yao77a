@@ -16484,10 +16484,10 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     const hasTurnSched = Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.batchId === turnBatchId);
     if(!hasTurnSched){
       const plainReply = String(aiRes?.text || '').replace(/\[[A-Z_]+:[^\]]*\]/g, '').trim();
-      const promiseRe = /(等会|待会|一会儿|一会|过会|忙完|洗完澡|洗漱完|吃完|下班|下课|开完会|到家|回来|睡醒|明早|今晚|明天|\d+\s*(?:分钟|小时|秒)|半小时|半个钟头).{0,22}(?:来找你|找你|联系你|发消息|给你发|回你|叫你|喊你|打给你|打电话)/;
+      const promiseRe = /(等会|待会|一会儿|一会|过会|晚点|稍后|忙完|先去|去|等|洗|澡|吃|下班|下课|开完会|到家|回来|睡醒|明早|今晚|明天|\d+\s*(?:分钟|小时|秒)|半小时|半个钟头).{0,24}(?:来找你|出来找你|回去找你|找你|联系你|发消息|给你发|回你|叫你|喊你|打给你|打电话)/;
       if(promiseRe.test(plainReply)){
         const exprM = plainReply.match(/(\d+(?:\.\d+)?\s*(?:分钟|小时|秒)(?:后)?|半小时后?|半个钟头后?|(?:今晚|明早|明晚|明天|后天)?\s*\d{1,2}[:：]\d{2}|(?:今晚|明早|明晚|明天|后天)?\s*\d{1,2}\s*点(?:半|\d{1,2}分)?)/);
-        const rawExpr = exprM ? exprM[1].trim() : (/洗完澡|洗漱完/.test(plainReply) ? '15分钟后' : (/开完会|下班|下课/.test(plainReply) ? '30分钟后' : '12分钟后'));
+        const rawExpr = exprM ? exprM[1].trim() : (/澡|洗/.test(plainReply) ? '15分钟后' : (/开完会|下班|下课/.test(plainReply) ? '30分钟后' : '12分钟后'));
         const dueAt = parseCharScheduleDueAt(rawExpr);
         if(dueAt){
           if(!Array.isArray(state.scheduledTasks)) state.scheduledTasks = [];
