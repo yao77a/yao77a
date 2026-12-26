@@ -23145,7 +23145,23 @@ function renderTheaterView(){
       await spawnIsolatedBgTheater(chat, ch, getCurrentUser(), { manual: true, customWant: want });
     };
   };
-  if($('#dlMenuWorks')) $('#dlMenuWorks').onclick = () => { window._dlsiteCat = '全部'; renderTheaterView(); };
+  if($('#dlMenuWorks')) $('#dlMenuWorks').onclick = () => {
+    openModal(`
+      <h3>作品屏蔽词设置</h3>
+      <div class="field">
+        <label>输入禁止生成的内容 / Tag（用逗号或空格分隔）</label>
+        <textarea id="dlBlockedTagsInp" rows="3" placeholder="例如：NTR、重口、猎奇、虐心…">${escapeHtml(state.dlsiteBlockedTags || '')}</textarea>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn accent" id="dlBlockedSaveBtn">保存设置</button>
+      </div>
+    `);
+    $('#dlBlockedSaveBtn').onclick = () => {
+      state.dlsiteBlockedTags = ($('#dlBlockedTagsInp')?.value || '').trim();
+      saveState(); closeModal();
+      toast(state.dlsiteBlockedTags ? '已保存屏蔽 Tag' : '已清空屏蔽 Tag');
+    };
+  };
   if($('#dlMenuCircle')) $('#dlMenuCircle').onclick = () => {
     const circles = [...new Set(state.theaters.map(x => x.charName).filter(Boolean))];
     toast(circles.length ? `已收录社团：${circles.slice(0, 5).join('、')}` : '暂无社团记录');
@@ -23228,7 +23244,7 @@ function renderTheaterView(){
     };
     el.querySelector('[data-thact="del"]').onclick = e => {
       e.stopPropagation();
-      askConfirm('确定删除这篇小剧场吗？', () => {
+      askConfirm('确定删除这部作品吗？', () => {
         state.theaters = state.theaters.filter(x => x.id !== id);
         saveState(); renderTheaterView();
         toast('已删除');
@@ -23269,7 +23285,7 @@ function openTheaterDetailModal(theaterId){
       else toast('已复制');
     };
     $('#thDetDelBtn').onclick = () => {
-      askConfirm('确定删除这篇小剧场吗？', () => {
+      askConfirm('确定删除这部作品吗？', () => {
         state.theaters = (state.theaters || []).filter(x => x.id !== item.id);
         saveState(); closeModal();
         if(currentView === 'fanfic' && novelTab === 'theater') renderTheaterView();
@@ -25845,6 +25861,7 @@ async function startCharPhoneTakeover(chat){
       `14. dial_phone（打开电话页查看通话或拨打 / target=联系人名）\n` +
       `15. shop_buy（去购物 APP 下单买东西放进TA口袋并扣卡包余额 / target=APP名, detail=商品名或留空买第一个）\n` +
       `16. open_app（点开某个游戏/应用逛逛 / target=APP名, detail=想记的进度/备注）\n` +
+      `17. refresh_feed（在手机上顺手刷新朋友圈、论坛、INS 或 DLsite 作品库看新内容 / target=moments|forum|ins|dlsite）\n` +
       `17. play_music（打开音乐搜歌播放 / target=歌名或歌手）\n` +
       `18. search_web（在搜索页真搜一个词并看结果 / target=搜索关键词）\n` +
       `19. add_pocket（在「我的口袋」塞进随身纸条或小礼物 / target=标题, detail=内容）\n` +
@@ -26031,6 +26048,25 @@ async function startCharPhoneTakeover(chat){
         }else{
           showView('apps');
           observation = '翻了翻手机 APP 页，没有找到带商品的购物软件';
+        }
+      }else if(act === 'refresh_feed'){
+        const tFeed = String(step.target || '').toLowerCase();
+        if(tFeed.includes('forum') || tFeed.includes('论坛')){
+          showView('forum'); await sleep(350);
+          if($('#forumRefreshBtn')) $('#forumRefreshBtn').click();
+          feedback = '已点开并刷新了论坛新帖';
+        }else if(tFeed.includes('ins')){
+          showView('ins'); await sleep(350);
+          if($('#insRefreshBtn')) $('#insRefreshBtn').click();
+          feedback = '已点开并刷新了 INS 动态';
+        }else if(tFeed.includes('dlsite') || tFeed.includes('dl') || tFeed.includes('音声')){
+          showView('fanfic'); novelTab = 'theater'; renderNovelArea(); await sleep(350);
+          if($('#dlsiteQuickGenBtn')) $('#dlsiteQuickGenBtn').click();
+          feedback = '已点开 DLsite 并点击了刷新作';
+        }else{
+          showView('moments'); await sleep(350);
+          if($('#momentsRefreshBtn')) $('#momentsRefreshBtn').click();
+          feedback = '已点开并刷新了朋友圈动态';
         }
       }else if(act === 'open_app'){
         showView('apps');
