@@ -28902,8 +28902,7 @@ function bindEvents(){
       if(curChat && !curChat.isGroup){
         const cCfg = getChatSettingsFor(curChat);
         const cCh = getChar(curChat.charId);
-        const isCharBusy = !!(cCh && (/忙|开会|上课|开车|洗澡|工作|加班|睡觉|休息中/.test(String(cCh.moodState || '')) || (Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.charId === cCh.id && t.status === 'pending' && Number(t.dueAt) > Date.now()))));
-        if(cCfg.autoMessage && Number(cCfg.autoMessageMinMinutes) === -1 && !isCharBusy){
+        if(cCfg.autoMessage && Number(cCfg.autoMessageMinMinutes) === -1){
           const bucketRoll = Math.random();
           const mins = bucketRoll < 0.34
             ? (3 + Math.random() * 2)
@@ -32623,29 +32622,39 @@ async function init(){
       const cCh = getChar(chat.charId);
       const isBrokenRel = !cCh || cCh.blockedChat || cCh.contactDeleted || cCh.blockedByCharChat || cCh.charDeletedUser || cCh.blockedPhone || cCh.blockedSms || cCh.blockedIns || /决裂|拉黑|绝交|断联/.test(String(cCh.relationToUser || ''));
       if(isBrokenRel) return;
-      const isBusy = isCharBusyAway(cCh, 0.30) || /忙|开会|上课|开车|洗澡|工作|加班|睡觉|休息中/.test(String(cCh.moodState || '')) || (Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.charId === cCh.id && t.status === 'pending' && Number(t.dueAt) > now));
-      if(isBusy){
-        chat._fullDayFollowup.done = true;
-        return;
-      }
       const fu = chat._fullDayFollowup;
-      // 1) 首轮定点（3-5 / 5-10 / 10-30 分钟）
+      // 1) 首轮定点（3-5 / 5-10 / 10-30 分钟）：根据忙/闲等级区分不回概率
       if(!fu.done){
         if(now < Number(fu.dueAt || 0)) return;
         fu.done = true;
         fu.firstTriggeredAt = now;
+        const moodStr = String(cCh.moodState || '');
+        const hasPendingTask = Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.charId === cCh.id && t.status === 'pending' && Number(t.dueAt) > now);
+        // 忙碌等级拆分：
+        // - 重度忙碌（睡觉/休息中/开会/上课/开车/洗澡 等完全抽不开身）：90% 不回
+        // - 中度忙碌（工作/加班/忙/有待办日程/日程忙碌）：70% 不回
+        // - 轻度忙碌（普通忙碌抽空或随机外出状态）：50% 不回
+        // - 空闲状态：仅 12% 不回（绝大概率会回复或轻追问）
+        let noReplyProb = 0.12;
+        if(/睡觉|休息中|开会|上课|开车|洗澡/.test(moodStr)){
+          noReplyProb = 0.90;
+        }else if(/工作|加班|忙/.test(moodStr) || hasPendingTask){
+          noReplyProb = 0.70;
+        }else if(isCharBusyAway(cCh, 0.30)){
+          noReplyProb = 0.50;
+        }
         const r = Math.random();
-        if(r < 0.45){
-          // 提高不回信息概率至 45%
+        if(r < noReplyProb){
           saveState();
           return;
         }
-        if(r < 0.72){
-          // 27% 概率正常回信息
+        const replyRoll = (r - noReplyProb) / Math.max(0.01, 1 - noReplyProb);
+        if(replyRoll < 0.50){
+          // 正常回信息
           saveState();
           requestAIReply(chat, 'auto');
         }else{
-          // 28% 概率轻追问
+          // 轻追问
           saveState();
           requestAIReply(chat, { type: 'auto', followupHint: '（你过了一会儿看手机发现对方还没回你消息，可以自然地轻问一句怎么没回、在忙什么，或顺着刚才的话题再追问一句）' });
         }
