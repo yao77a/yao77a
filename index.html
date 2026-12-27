@@ -15673,6 +15673,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       }
       return await callAIWithStatus(sys, fallbackHistory, 4096, { modelOverride: chat.modelOverride || '', signal: replyAbortCtrl.signal });
     };
+    const aiPromise = callMainWithVoiceFallback();
     const [mainRes, refRes] = await Promise.all([
       aiPromise.catch(err => ({ ok: false, error: err?.message || '请求异常' })),
       refereeSysPromise ? refereeSysPromise.catch(() => null) : Promise.resolve(null)
