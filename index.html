@@ -14991,11 +14991,7 @@ function openMsgActions(chatId, msgId){
     };
   }
   $('#maDelete').onclick = () => {
-    if(msg.role === 'user' && msg.type !== 'system' && !msg.recalled){
-      msg.hiddenFromUser = true;
-    }else{
-      chat.messages = chat.messages.filter(m => m.id !== msgId);
-    }
+    chat.messages = chat.messages.filter(m => m.id !== msgId);
     chat.selected = (chat.selected || []).filter(id => id !== msgId);
     saveState(); closeModal(); renderChat();
   };
@@ -17584,11 +17580,7 @@ function renderMsgSettings(){
         const mid = btn.dataset.delhit;
         const targetMsg = (chat.messages || []).find(x => x.id === mid);
         if(!targetMsg) return;
-        if(targetMsg.role === 'user' && targetMsg.type !== 'system' && !targetMsg.recalled){
-          targetMsg.hiddenFromUser = true;
-        }else{
-          chat.messages = (chat.messages || []).filter(x => x.id !== mid);
-        }
+        chat.messages = (chat.messages || []).filter(x => x.id !== mid);
         saveState();
         runChatHistorySearch();
         toast('已删除');
@@ -29059,14 +29051,7 @@ function bindEvents(){
     if(!sel.length) return toast('请先选择要删除的消息');
     askConfirm(`确定删除选中的 ${sel.length} 条消息吗？`, () => {
       const selSet = new Set(sel);
-      chat.messages = chat.messages.filter(m => {
-        if(!selSet.has(m.id)) return true;
-        if(m.role === 'user' && m.type !== 'system' && !m.recalled){
-          m.hiddenFromUser = true;
-          return true;
-        }
-        return false;
-      });
+      chat.messages = chat.messages.filter(m => !selSet.has(m.id));
       chat.selected = [];
       chat.multi = false;
       const box = $('#chatMessages');
@@ -30381,6 +30366,15 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
       chat.awaitingReply = false;
       chat.multi = false;
       chat.selected = [];
+      chat.replying = false;
+      chat._abortRequested = false;
+      chat._fullDayFollowup = null;
+      chat._realtimeReplyTimer = null;
+      chat.lastAutoReplyAt = 0;
+      chat.pendingMsgs = [];
+      if(Array.isArray(state.scheduledTasks) && chat.charId){
+        state.scheduledTasks = state.scheduledTasks.filter(t => !t || t.charId !== chat.charId);
+      }
       saveState();
       showView('chat');
       toast('已清空当前聊天');
