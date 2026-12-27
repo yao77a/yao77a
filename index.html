@@ -27161,8 +27161,9 @@ function openThread(postId){
     <div class="muted" style="margin-bottom:10px;">${escapeHtml(post.author)} · ${escapeHtml(post.time)}</div>
     <div class="thread-floors" id="threadFloors">
       ${(post.floors || []).map((f, i) => `
-        <div class="floor">
+        <div class="floor" data-floor-idx="${i}">
           <div class="floor-head">${i + 1}F · ${escapeHtml(f.author)} · ${escapeHtml(f.time || '')}</div>
+          ${f.quote ? `<div style="font-size:11.5px;color:var(--ink-3);background:var(--bg-soft, rgba(0,0,0,0.04));border-left:2px solid var(--accent);padding:4px 8px;border-radius:4px;margin:4px 0 6px;">引用 ${f.quote.floorNo}F ${escapeHtml(f.quote.author)}：${escapeHtml(String(f.quote.content || '').slice(0, 60))}</div>` : ''}
           <div>${formatRichTextHtml(applyMacros(f.content, getCurrentLifeChar(), getCurrentUser()))}</div>
         </div>
       `).join('')}
@@ -27178,29 +27179,72 @@ function openThread(postId){
         </div>
       </div>
     ` : ''}
+    <div id="threadQuoteBar" style="display:none;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink-2);background:var(--bg-soft, rgba(0,0,0,0.04));border-left:2px solid var(--accent);padding:5px 8px;border-radius:6px;margin:6px 0 4px;">
+      <span id="threadQuoteText" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+      <button type="button" id="threadQuoteCancel" style="border:none;background:none;color:var(--ink-3);font-size:12px;cursor:pointer;flex:none;">✕</button>
+    </div>
     <div class="reply-box">
-      <input id="replyInput" placeholder="写下你的回帖…">
+      <input id="replyInput" placeholder="写下你的回帖…（长按楼层可引用）">
       <button class="btn accent" id="replySendBtn">回复</button>
       <button class="btn" id="replyAiBtn" type="button">引来围观</button>
     </div>
   `);
+  let activeQuote = null;
+  const setThreadQuote = q => {
+    activeQuote = q;
+    const bar = $('#threadQuoteBar');
+    const txtEl = $('#threadQuoteText');
+    if(!bar || !txtEl) return;
+    if(q){
+      txtEl.textContent = `引用 ${q.floorNo}F ${q.author}：${String(q.content || '').slice(0, 42)}`;
+      bar.style.display = 'flex';
+      $('#replyInput')?.focus();
+    }else{
+      bar.style.display = 'none';
+    }
+  };
+  if($('#threadQuoteCancel')) $('#threadQuoteCancel').onclick = () => setThreadQuote(null);
+  const bindFloorLongPress = (el, idx) => {
+    let pt = null;
+    const start = () => {
+      if(pt) clearTimeout(pt);
+      pt = setTimeout(() => {
+        pt = null;
+        const f = post.floors[idx];
+        if(!f) return;
+        setThreadQuote({ floorNo: idx + 1, author: f.author || '网友', content: f.content || '' });
+        toast(`已引用 ${idx + 1}F`);
+      }, 450);
+    };
+    const cancel = () => { if(pt){ clearTimeout(pt); pt = null; } };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', cancel);
+    el.addEventListener('pointerleave', cancel);
+    el.addEventListener('pointercancel', cancel);
+  };
+  $$('#threadFloors .floor').forEach((el, idx) => bindFloorLongPress(el, idx));
   const sendReply = () => {
     const inp = $('#replyInput');
     const txt = inp.value.trim();
     if(!txt) return;
     const u = getCurrentUser();
-    const floor = { author: u?.name || '', content: txt, time: nowHM() };
+    const floor = { author: u?.name || '', content: txt, time: nowHM(), ...(activeQuote ? { quote: activeQuote } : {}) };
     post.floors.push(floor);
     saveState();
     const floorsEl = $('#threadFloors');
     const div = document.createElement('div');
     div.className = 'floor';
+    const newIdx = post.floors.length - 1;
+    div.dataset.floorIdx = String(newIdx);
     div.innerHTML = `
       <div class="floor-head">${post.floors.length}F · ${escapeHtml(floor.author)} · ${escapeHtml(floor.time)}</div>
+      ${floor.quote ? `<div style="font-size:11.5px;color:var(--ink-3);background:var(--bg-soft, rgba(0,0,0,0.04));border-left:2px solid var(--accent);padding:4px 8px;border-radius:4px;margin:4px 0 6px;">引用 ${floor.quote.floorNo}F ${escapeHtml(floor.quote.author)}：${escapeHtml(String(floor.quote.content || '').slice(0, 60))}</div>` : ''}
       <div>${escapeHtml(txt).replace(/\n/g, '<br>')}</div>
     `;
     floorsEl.appendChild(div);
+    bindFloorLongPress(div, newIdx);
     inp.value = '';
+    setThreadQuote(null);
     renderForum();
   };
   $('#replySendBtn').onclick = sendReply;
