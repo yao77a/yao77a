@@ -13616,6 +13616,15 @@ function openCreateGroupModal(editGroupId = null){
   drawGroupModal();
 }
 
+function formatMsgListPreview(last){
+  if(!last) return '';
+  if((last.type || 'text') === 'sticker'){
+    const rawName = String(last.stickerDesc || last.content || '').replace(/^\[?表情包[:：]\s*/i, '').replace(/\]$/, '').split(/[；;]/)[0].trim();
+    return `[${rawName || '表情包'}]`;
+  }
+  return (last.content || '').replace(/\s+/g, ' ').slice(0, 42);
+}
+
 function renderMessages(){
   const box = $('#contactList');
   const getChatLastTs = (chat) => {
@@ -13644,7 +13653,7 @@ function renderMessages(){
     const allNames = [...charMembers.map(m => m.name), ...npcMembers.map(n => n.name)];
     const visibleGc = (gc.messages || []).filter(m => !m.hiddenFromUser);
     const last = visibleGc.length ? visibleGc[visibleGc.length - 1] : null;
-    const preview = last ? (last.content || '').replace(/\s+/g, ' ').slice(0, 42) : '';
+    const preview = formatMsgListPreview(last);
     const time = last ? (last.time || '') : '';
     return `
       <div class="contact-card" data-group="${gc.id}">
@@ -13682,7 +13691,7 @@ function renderMessages(){
   const charHtml = rawEntries.map(({ ent: ch, chat }) => {
     const visibleList = (chat?.messages || []).filter(m => !m.hiddenFromUser);
     const last = visibleList.length ? visibleList[visibleList.length - 1] : null;
-    const preview = last ? (last.content || '').replace(/\s+/g, ' ').slice(0, 42) : '';
+    const preview = formatMsgListPreview(last);
     const time = last ? (last.time || '') : '';
     return `
       <div class="contact-card" data-char="${ch.id}">
