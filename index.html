@@ -16247,7 +16247,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       return;
     }
     if(voiceM && chatCfg.voiceChat){
-      chat.messages.push({ id: uid('m'), role:'assistant', type:'voicemsg', content: voiceM[1].trim(), time: msgHM() });
+      chat.messages.push({ id: uid('m'), role:'assistant', type:'voicemsg', content: voiceM[1].trim(), ts: Date.now(), time: msgHM() });
     }else if(grpSysM){
       chat.messages.push({ id: uid('m'), role:'system', type:'system', content: grpSysM[1].trim(), time: msgHM() });
     }else if(grpTagM && chat.isGroup){
@@ -16264,7 +16264,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       if(hit && tagTitle){
         if(!chat.memberSpecialTags || typeof chat.memberSpecialTags !== 'object') chat.memberSpecialTags = {};
         chat.memberSpecialTags[hit.key] = tagTitle.slice(0, 12);
-        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `管理员 授予 ${hit.name} 专属头衔「${tagTitle.slice(0, 12)}」`, time: msgHM() });
+        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `管理员 授予 ${hit.name} 专属头衔「${tagTitle.slice(0, 12)}」`, ts: Date.now(), time: msgHM() });
       }
     }else if((grpMuteM || grpUnmuteM) && chat.isGroup){
       const isMuteAct = !!grpMuteM;
@@ -16275,7 +16275,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         if(!Array.isArray(chat.mutedMembers)) chat.mutedMembers = [];
         if(isMuteAct && !chat.mutedMembers.includes(hit.id)){
           chat.mutedMembers.push(hit.id);
-          chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `管理员 将 ${hit.name} 禁言了`, time: msgHM() });
+          chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `管理员 将 ${hit.name} 禁言了`, ts: Date.now(), time: msgHM() });
         }else if(!isMuteAct && chat.mutedMembers.includes(hit.id)){
           chat.mutedMembers = chat.mutedMembers.filter(x => x !== hit.id);
           chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `管理员 解除了 ${hit.name} 的禁言`, time: msgHM() });
@@ -16291,7 +16291,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         id: uid('m'), role:'assistant', type:'redpacket', isGroupRp: true, rpKind: 'lucky',
         senderName, amount: totAmt.toFixed(2), totalCount: cnt, portions, grabs: [],
         note: ps[2] || '手慢无～',
-        content: `[群红包] ${senderName} 发了 ¥${totAmt.toFixed(2)}（共${cnt}个）`, time: msgHM()
+        content: `[群红包] ${senderName} 发了 ¥${totAmt.toFixed(2)}（共${cnt}个）`, ts: Date.now(), time: msgHM()
       });
       chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${senderName} 发出了一个拼手气红包`, time: msgHM() });
     }else if(rpM){
@@ -16303,7 +16303,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         chat.messages.push({
           id: uid('m'), role:'assistant', type:'redpacket', isGroupRp: true, rpKind: 'lucky',
           senderName: ch?.name || '群友', amount: amt, totalCount: cnt, portions, grabs: [],
-          note: ps[1] || '一点心意', content: `[群红包] ¥${amt}（共${cnt}个）`, time: msgHM()
+          note: ps[1] || '一点心意', content: `[群红包] ¥${amt}（共${cnt}个）`, ts: Date.now(), time: msgHM()
         });
       }else{
         chat.messages.push({ id: uid('m'), role:'assistant', type:'redpacket', amount: amt, note: ps[1] || '一点心意', claimed: false, content: `[红包] ¥${amt}`, time: msgHM() });
@@ -16311,19 +16311,19 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     }else if(trM){
       const ps = trM[1].split('|').map(x => x.trim());
       const amt = Math.max(0.01, parseFloat(ps[0]) || 52.00).toFixed(2);
-      chat.messages.push({ id: uid('m'), role:'assistant', type:'transfer', amount: amt, note: ps[1] || '拿去花', claimed: false, content: `[转账] ¥${amt}`, time: msgHM() });
+      chat.messages.push({ id: uid('m'), role:'assistant', type:'transfer', amount: amt, note: ps[1] || '拿去花', claimed: false, content: `[转账] ¥${amt}`, ts: Date.now(), time: msgHM() });
     }else if(giftM){
       const ps = giftM[1].split('|').map(x => x.trim());
       const gName = ps[0] || '小礼物';
       const gNote = ps[1] || '送给你的小礼物';
-      chat.messages.push({ id: uid('m'), role:'assistant', type:'gift', giftName: gName, note: gNote, content: `[礼物] ${gName}：${gNote}`, time: msgHM() });
+      chat.messages.push({ id: uid('m'), role:'assistant', type:'gift', giftName: gName, note: gNote, content: `[礼物] ${gName}：${gNote}`, ts: Date.now(), time: msgHM() });
     }else if(patM){
       const customAction = (patM[1] || '').trim();
       const uName = user?.name || '你';
       const patLine = customAction
         ? `${ch.name} ${applyMacros(customAction, ch, user)}`
         : `${ch.name} 轻轻拍了拍 ${uName}`;
-      chat.messages.push({ id: uid('m'), role:'system', type:'system', isPat: true, content: patLine, time: msgHM() });
+      chat.messages.push({ id: uid('m'), role:'system', type:'system', isPat: true, content: patLine, ts: Date.now(), time: msgHM() });
     }else if(approveCourseM){
       const pending = [...(chat.messages || [])].reverse().find(m => m.type === 'course_req' && m.status === 'pending');
       if(pending && pending.course){
@@ -16331,13 +16331,13 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         if(!state.charLife) state.charLife = { diary:[], letters:[], schedule:[], shop:[], phone:[] };
         if(!Array.isArray(state.charLife.letters)) state.charLife.letters = [];
         state.charLife.letters.unshift({ id: uid('skl'), charId: ch.id, ...clone(pending.course), date: monthDay() });
-        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 已同意报名《${pending.course.title}》`, time: msgHM() });
+        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 已同意报名《${pending.course.title}》`, ts: Date.now(), time: msgHM() });
       }
     }else if(rejectCourseM){
       const pending = [...(chat.messages || [])].reverse().find(m => m.type === 'course_req' && m.status === 'pending');
       if(pending && pending.course){
         pending.status = 'rejected';
-        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 暂时婉拒了《${pending.course.title}》`, time: msgHM() });
+        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 暂时婉拒了《${pending.course.title}》`, ts: Date.now(), time: msgHM() });
       }
     }else if(payForMeM){
       const ps = payForMeM[1].split('|').map(x => x.trim());
@@ -16347,7 +16347,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'payforme',
         itemTitle, amount: amt, note, paid: false,
-        content: `[代付请求] ${itemTitle} · ¥${amt}`, time: msgHM()
+        content: `[代付请求] ${itemTitle} · ¥${amt}`, ts: Date.now(), time: msgHM()
       });
     }else if(pickCourseM){
       const ps = pickCourseM[1].split('|').map(x => x.trim());
@@ -16363,7 +16363,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'course_pick',
         course: courseObj, status: 'pending',
-        content: `[推荐网课] 《${courseObj.title}》(${courseObj.schedule} · ${courseObj.price})`, time: msgHM()
+        content: `[推荐网课] 《${courseObj.title}》(${courseObj.schedule} · ${courseObj.price})`, ts: Date.now(), time: msgHM()
       });
     }else if(callM){
       chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 发起了语音通话邀请：${callM[1].trim()}`, time: msgHM() });
@@ -16378,14 +16378,14 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         question: ps[0] || '小调查',
         options: ps.slice(1).length ? ps.slice(1) : ['好', '再想想'],
         pickedIndex: null,
-        content: `[问卷] ${ps[0] || ''}`, time: msgHM()
+        content: `[问卷] ${ps[0] || ''}`, ts: Date.now(), time: msgHM()
       });
     }else if(linkM){
       const ls = linkM[1].split('|').map(x => x.trim());
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'link',
         title: ls[0] || '分享链接', desc: ls[1] || '', url: ls[2] || '', site: 'SHARE LINK',
-        content: `[链接] ${ls[0] || ''}`, time: msgHM()
+        content: `[链接] ${ls[0] || ''}`, ts: Date.now(), time: msgHM()
       });
     }else if(fileM){
       const fs = fileM[1].split('|').map(x => x.trim());
@@ -16397,7 +16397,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'file',
         fileName: fName, fileSize: fSize, filePreview: fPreview,
-        content: `[文件] ${fName}`, time: msgHM()
+        content: `[文件] ${fName}`, ts: Date.now(), time: msgHM()
       });
     }else if(famCardM && ch && !chat.isGroup){
       const ps = famCardM[1].split('|').map(x => x.trim());
@@ -16409,7 +16409,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         id: uid('m'), role:'assistant', type:'family_card',
         unlimited: isUnlim, limit: parsedLimit, amount: parsedLimit.toFixed(2),
         note, status: 'pending',
-        content: `[亲情卡] ${isUnlim ? '无限额度' : '¥' + parsedLimit.toFixed(2)} · ${note}`, time: msgHM()
+        content: `[亲情卡] ${isUnlim ? '无限额度' : '¥' + parsedLimit.toFixed(2)} · ${note}`, ts: Date.now(), time: msgHM()
       });
     }else if(famDepM && ch && !chat.isGroup){
       const ps = famDepM[1].split('|').map(x => x.trim());
@@ -16420,7 +16420,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         fc.balance = Math.round(((parseFloat(fc.balance) || 0) + depAmt) * 100) / 100;
         if(!Array.isArray(fc.events)) fc.events = [];
         fc.events.unshift({ id: uid('fe'), who: ch.name, kind: 'deposit', amount: depAmt, reason: depNote, time: `${monthDay()} ${msgHM()}` });
-        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 往你们的亲情卡存入了 ¥${depAmt.toFixed(2)}（${depNote}）`, time: msgHM() });
+        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 往你们的亲情卡存入了 ¥${depAmt.toFixed(2)}（${depNote}）`, ts: Date.now(), time: msgHM() });
         if(!Array.isArray(state.walletLogs)) state.walletLogs = [];
         state.walletLogs.unshift({ id: uid('wl'), delta: depAmt, reason: `亲情卡存入(${ch.name})`, cardName: fc.name, time: `${monthDay()} ${msgHM()}` });
       }
@@ -16435,7 +16435,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         fc.events.unshift({ id: uid('fe'), who: ch.name, kind: 'spend', amount: spAmt, reason: spReason, time: `${monthDay()} ${msgHM()}` });
         if(!Array.isArray(state.walletLogs)) state.walletLogs = [];
         state.walletLogs.unshift({ id: uid('wl'), delta: -spAmt, reason: `${ch.name} 亲情卡消费 · ${spReason}`, cardName: fc.name, time: `${monthDay()} ${msgHM()}` });
-        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `亲情卡消费提示：${ch.name} 使用亲情卡消费了 ¥${spAmt.toFixed(2)}（${spReason}）`, time: msgHM() });
+        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `亲情卡消费提示：${ch.name} 使用亲情卡消费了 ¥${spAmt.toFixed(2)}（${spReason}）`, ts: Date.now(), time: msgHM() });
         showPushNotification('亲情卡消费提示', `${ch.name} 消费了 ¥${spAmt.toFixed(2)} · ${spReason}`, { isCharMessage: false, chat });
       }
     }else if(locShareInvM){
@@ -16445,7 +16445,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'location',
         locName, locDetail, city: getActiveMapCity(), isLiveShare: true,
-        content: `[共享位置邀请] ${locName}`, time: msgHM()
+        content: `[共享位置邀请] ${locName}`, ts: Date.now(), time: msgHM()
       });
       if(ch){
         updateCharMapLocation(ch, locName, locDetail, { sharedByInvite: true });
@@ -16458,7 +16458,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       const isWf = /狼人/.test(kw);
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'game',
-        gameTitle: kw, content: `${ch.name} 发起了一局「${kw}」，点聊天右上角「+ → 小游戏」就能开局`, time: msgHM()
+        gameTitle: kw, content: `${ch.name} 发起了一局「${kw}」，点聊天右上角「+ → 小游戏」就能开局`, ts: Date.now(), time: msgHM()
       });
       if(!chat.isGroup && !isUnd && !isWf){
         chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 邀请你玩一局「${kw}」`, time: msgHM() });
@@ -16470,7 +16470,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         if(!Array.isArray(state.moments)) state.moments = [];
         state.moments.unshift({
           id: uid('mm'), author: ch.name, authorId: ch.id,
-          text: mTxt, image: '', loc: ps[1] || '', time: msgHM(),
+          text: mTxt, image: '', loc: ps[1] || '', ts: Date.now(), time: msgHM(),
           likes: 0, liked: false, comments: []
         });
         if(currentView === 'moments') renderMoments();
@@ -16483,7 +16483,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         const ins = ensureInsData();
         ins.posts.unshift({
           id: uid('insp'), authorId: ch.id, authorName: ch.name,
-          caption: cap, image: '', loc: ps[1] || '', time: msgHM(),
+          caption: cap, image: '', loc: ps[1] || '', ts: Date.now(), time: msgHM(),
           likes: 1, liked: false, comments: []
         });
         if(currentView === 'ins') renderIns();
@@ -16508,7 +16508,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       const locName = ps[0] || '街头';
       const promptTxt = ps[1] || `${ch.name} 来找你了。`;
       updateCharMapLocation(ch, locName, promptTxt, { sharedByInvite: true });
-      chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 正在「${locName}」等你见面`, time: msgHM() });
+      chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `${ch.name} 正在「${locName}」等你见面`, ts: Date.now(), time: msgHM() });
       setTimeout(() => {
         if(!state.offlineScene){
           askConfirm(`${ch.name} 在「${locName}」发起线下见面邀请，现在切换过去吗？`, () => {
@@ -16524,7 +16524,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
         id: uid('cp'), batchId: turnBatchId, charId: ch.id, app: 'memo',
         title: (ps[0] || '记下你的小习惯').slice(0, 22),
         body: ps.slice(1).join('：').trim() || ps[0] || '',
-        time: msgHM()
+        ts: Date.now(), time: msgHM()
       });
     }else if(locShareAccM){
       const ls = locShareAccM[1].split('|').map(x => x.trim());
@@ -16534,7 +16534,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'location',
         locName, locDetail, city: getActiveMapCity(), isLiveShare: true,
-        content: `[共享位置] ${locName}`, time: msgHM()
+        content: `[共享位置] ${locName}`, ts: Date.now(), time: msgHM()
       });
       if(ch){
         updateCharMapLocation(ch, locName, locDetail, { sharedByInvite: true });
@@ -16556,7 +16556,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'location',
         locName: ls[0] || '当前位置', locDetail: ls[1] || '', city: getActiveMapCity(),
-        content: `[位置] ${ls[0] || '当前位置'}`, time: msgHM()
+        content: `[位置] ${ls[0] || '当前位置'}`, ts: Date.now(), time: msgHM()
       });
       if(ch) updateCharMapLocation(ch, ls[0] || '当前位置', ls[1] || '');
     }else if(quoteM){
@@ -16571,7 +16571,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'text',
         ...(qObj ? { quote: qObj } : {}),
-        content: replyTxt, time: msgHM()
+        content: replyTxt, ts: Date.now(), time: msgHM()
       });
     }else if(stkM && state.stickers && state.stickers.length){
       const spPrefix = (stkM[1] || '').trim();
@@ -16597,7 +16597,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       chat.messages.push({
         id: uid('m'), role:'assistant', type:'sticker',
         stickerImage: found.image, stickerDesc: found.desc || targetName,
-        content: `[表情包：${found.desc || targetName}]`, time: msgHM(),
+        content: `[表情包：${found.desc || targetName}]`, ts: Date.now(), time: msgHM(),
         ...senderFields
       });
     }else if(/^\[GENIMG:([^\]]+)\]$/i.test(seg)){
@@ -16632,7 +16632,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
           }
         }
       }
-      chat.messages.push({ id: uid('m'), role:'assistant', senderCharId, senderNpcName, type:'text', content: msgBody, time: msgHM() });
+      chat.messages.push({ id: uid('m'), role:'assistant', senderCharId, senderNpcName, type:'text', content: msgBody, ts: Date.now(), time: msgHM() });
     }
   };
 
