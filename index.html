@@ -16722,20 +16722,33 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
           if(!Array.isArray(state.scheduledTasks)) state.scheduledTasks = [];
           const isCall = /打给你|打电话|语音电话/.test(plainReply);
           state.scheduledTasks.push({
-            id: uid('sched'),
-            batchId: turnBatchId,
-            chatId: chat.id,
-            charId: ch.id,
-            dueAt,
-            timeExpr: rawExpr,
-            title: '忙完回来找你',
-            presetBody: `我忙完啦，刚刚说到哪了？`,
-            kind: isCall ? 'call' : 'msg',
-            priority: 1,
-            status: 'pending',
-            createdAt: Date.now()
+            id: uid('sched'), batchId: turnBatchId, chatId: chat.id, charId: ch.id,
+            dueAt, timeExpr: rawExpr, title: '忙完回来找你', presetBody: `我忙完啦，刚刚说到哪了？`,
+            kind: isCall ? 'call' : 'msg', priority: 1, status: 'pending', createdAt: Date.now()
           });
         }
+      }else if(!chat.replying && state.api?.url && state.api?.key && /(?:先去|去忙|先忙|等会|待会|一会|晚点|过会|回头|马上|稍等|睡会|洗|吃|开会|上课|出门|找你|叫你|喊你|回你|联系)/.test(plainReply)){
+        // 第二层兜底：词汇未直接命中“回来找你”句式，但有暂离/去忙意向时，由后台轻量判断预计时长并自动定闹钟
+        callAIWithStatus(
+          '你是时间意图判断助手。判断角色这句话是否表示“自己要去忙/休息某件事，且之后会回来找对方”。如果是，估算合理分钟数(10~180)并只输出 JSON：{"schedule":true,"minutes":20,"title":"事情简述","isCall":false}；否则输出 {"schedule":false}',
+          [{ role: 'user', content: plainReply.slice(0, 180) }],
+          80,
+          { skipAutoTranslate: true, silentNoApiModal: true }
+        ).then(jRes => {
+          const jObj = jRes?.ok ? safeParseAIJson(jRes.text, false) : null;
+          if(jObj && jObj.schedule && Number(jObj.minutes) > 0){
+            const mins = Math.min(480, Math.max(5, Number(jObj.minutes)));
+            if(!Array.isArray(state.scheduledTasks)) state.scheduledTasks = [];
+            state.scheduledTasks.push({
+              id: uid('sched'), batchId: turnBatchId, chatId: chat.id, charId: ch.id,
+              dueAt: Date.now() + mins * 60 * 1000, timeExpr: `${mins}分钟后`,
+              title: String(jObj.title || '忙完回来找你').slice(0, 16),
+              presetBody: '我忙完啦，刚刚说到哪了？',
+              kind: jObj.isCall ? 'call' : 'msg', priority: 1, status: 'pending', createdAt: Date.now()
+            });
+            saveState();
+          }
+        }).catch(() => {});
       }
     }
   }
@@ -32179,11 +32192,19 @@ function parseCharScheduleDueAt(expr){
 }
 
 let _schedTickRunning = false;
-async function processDueScheduledTasks(){
+async function processDueScheduledTasks(opts = {}){
   if(_schedTickRunning || !Array.isArray(state.scheduledTasks) || !state.scheduledTasks.length) return false;
   const now = Date.now();
   const dueList = state.scheduledTasks
-    .filter(t => t && t.status === 'pending' && Number(t.dueAt) <= now)
+    .filter(t => {
+      if(!t || t.status !== 'pending' || Number(t.dueAt) > now) return false;
+      if(opts.onlyFullDay){
+        const c = (state.chats || []).find(x => x.id === t.chatId);
+        const cfg = c ? getChatSettingsFor(c) : null;
+        if(!cfg || !cfg.autoMessage || Number(cfg.autoMessageMinMinutes) !== -1) return false;
+      }
+      return true;
+    })
     .sort((a, b) => (a.priority || 1) - (b.priority || 1) || (a.dueAt - b.dueAt));
   if(!dueList.length) return false;
 
@@ -32584,6 +32605,11 @@ async function init(){
     document.addEventListener('click', askNotifOnce, { once: true });
   }
   setTimeout(() => { processDueScheduledTasks(); }, 3500);
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible'){
+      setTimeout(() => { processDueScheduledTasks({ onlyFullDay: true }); }, 300);
+    }
+  });
   // 全天模式长按定点回信：仅在存在待触发定点任务时扫描，且降低空转频率至每 3 秒一次
   setInterval(() => {
     if(!state.api?.url || !state.api?.key) return;
