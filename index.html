@@ -14087,7 +14087,7 @@ function renderChatGameBanner(chat, ch, user){
         <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(g.title || kindLabel)}</span>
       </div>
       <div style="display:flex;gap:4px;align-items:center;flex:none;">
-        <button type="button" class="mini-btn" id="cgEndBtn">${g.ended ? '收起' : '结束'}</button>
+        <button type="button" class="mini-btn" id="cgEndBtn">${g.ended ? '×' : '结束'}</button>
       </div>
     </div>
     <div class="cgb-body">${formatRichTextHtml(mainDesc)}</div>
@@ -14102,8 +14102,8 @@ function renderChatGameBanner(chat, ch, user){
   if($('#cgEndBtn')) $('#cgEndBtn').onclick = () => {
     if(!g.ended){
       g.ended = true;
-      chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `本局「${g.title || kindLabel}」已结束，底牌：${secretBody}`, time: nowHM() });
-      delete chat.activePartyGame;
+      g.wiped = true;
+      chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `本局「${g.title || kindLabel}」已结束`, time: nowHM() });
     }else{
       delete chat.activePartyGame;
     }
@@ -15486,14 +15486,41 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     const pg = chat.activePartyGame;
     if(pg.kind === 'turtle'){
       const oz = pg.openZone || { soup: pg.soup || '', confirmedClues: [] };
+      const az = pg.answerZone || { truth: pg.truth || '' };
+      const recentUserTxt = recentMsgs.slice(-4).filter(m => m.role === 'user').map(m => messageToTextForAI(m)).join(' ');
+      if(!pg.hostRole && /(?:你|角色|TA)来?(?:当|做)?(?:主持|出题|法官|裁判)|给你看(?:答案|汤底|卡片)/.test(recentUserTxt)){
+        pg.hostRole = 'char';
+        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `身份切换：${ch?.name || '对方'} 现在担任本局海龟汤主持人（已解锁汤底）`, time: nowHM() });
+      }else if(pg.hostRole !== 'user' && /(?:我|自己)来?(?:当|做)?(?:主持|出题|法官|裁判)/.test(recentUserTxt)){
+        pg.hostRole = 'user';
+        pg.wiped = true;
+        chat.messages.push({ id: uid('m'), role:'system', type:'system', content: '身份切换：你现在担任本局海龟汤主持人（卡片答案已对你显示）', time: nowHM() });
+      }
       const cluesStr = (oz.confirmedClues || []).length
         ? `\n目前已共同确认的开放线索：\n${oz.confirmedClues.map((c, i) => `${i + 1}. ${c}`).join('\n')}`
         : '';
-      extraParts.push(
-        `【当前处于「海龟汤」开放推理区：《${pg.title || '海龟汤'}》】\n` +
-        `公开汤面：${oz.soup || pg.soup || ''}${cluesStr}\n` +
-        `（系统架构已将「谜底答案区」完全隔离，你无法访问答案区。你和 ${user?.name || '用户'} 站在完全相同的起点上：请直接从公开汤面和已确认线索出发，用自己真实性格陪对方一起脑洞推理、提出猜测或顺着系统裁判刚播报的线索继续往下挖；不要自己装成知道答案的裁判。）`
-      );
+      if(pg.hostRole === 'char'){
+        extraParts.push(
+          `【当前处于「海龟汤」主持人视角：《${pg.title || '海龟汤'}》】\n` +
+          `公开汤面：${oz.soup || pg.soup || ''}${cluesStr}\n` +
+          `封闭汤底真相（仅你作为主持人可见）：${az.truth || pg.truth || ''}\n` +
+          `（规则：你现在担任本局海龟汤的主持人/出题者/法官。请根据汤底真相，用“是 / 不是 / 无关”来回答 ${user?.name || '用户'} 的提问，并在合适时给一点不剧透的小引导；严禁直接把汤底原文泄露出来。）`
+        );
+      }else if(pg.hostRole === 'user'){
+        extraParts.push(
+          `【当前处于「海龟汤」猜汤玩家视角：《${pg.title || '海龟汤'}》】\n` +
+          `公开汤面：${oz.soup || pg.soup || ''}${cluesStr}\n` +
+          `（规则：现在由 ${user?.name || '用户'} 担任主持人/法官（对方手里拿着答案），你是猜汤玩家。系统已对你隔离答案区，请你主动向 ${user?.name || '用户'} 提问或猜测推理，等待对方用“是/不是/无关”来回答你。）`
+        );
+      }else{
+        extraParts.push(
+          `【当前处于「海龟汤」开放推理区：《${pg.title || '海龟汤'}》】\n` +
+          `公开汤面：${oz.soup || pg.soup || ''}${cluesStr}\n` +
+          `（系统架构已将「谜底答案区」完全隔离，你无法访问答案区。你和 ${user?.name || '用户'} 是共同参与猜汤的玩家，站在完全相同的起点上：\n` +
+          `- 请自己也主动提出具体的猜测或向系统裁判提问（例如“我猜是不是……？”或“难道是因为……？”），和对方一起合作推理，不要只针对或点评对方的提问、更不要装成知道答案的裁判去引导对方；\n` +
+          `- 如果刚才的提问已经很接近或你有了新脑洞，可以直接接着往下猜，系统裁判也会对你的猜测做出判定。）`
+        );
+      }
     }else if(pg.kind === 'undercover'){
       const alivePlayers = (pg.players || []).filter(p => !p.out);
       const playerWordsHint = alivePlayers.filter(p => !p.isUser).map(p => `${p.name}拿到的词是「${p.word || (p.name === pg.undercover ? pg.undercoverWord : pg.civilianWord)}」`).join('；');
@@ -15570,6 +15597,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       `群聊要求：请让群里的成员像真人在微信群一样自然聊天、互怼、接梗、聊八卦或回应用户。每条发言务必用“名字：发言内容”格式开头，用“|||”或空行分隔每一条消息气泡，每次总气泡数在 1~10 条之间视群里热闹程度自然波动（冷场时 1~2 条、热聊刷屏时 5~10 条），不要每次固定 3 条、也严禁每个人平均排队念台词。如果用户消息里 @了某人，被 @ 到的人务必优先现身回应。如果有合适场景（如撤回消息、发群红包抢红包、修改群名、调侃禁言/欢迎新人、发起群语音），也可自然在独立一行附带系统播报 [GROUP_SYS:播报内容]，或者发群红包 [GROUP_RP:总金额|份数|留言]。${adminCanMuteHint}${ownerRuleHint}`
     );
   }
+  extraParts.push('【对话流畅度要求】请保持整段对话的上下文连贯与情绪自然衔接：在连续对话中顺着上一句话的语境和气氛自然过渡，不要生硬地突然转移话题或毫无铺垫地跳戏；但若距离上一条消息时间跨度较大，可根据具体聊天内容与当前时间段自然做出相应程度的话题偏移（如聊起当下在做的事或新近况）。');
   const archiveHits = retrieveRelevantSummaryArchives(chat, recentMsgs.slice(-6).map(m => messageToTextForAI(m)).join(' '));
   const sys = buildSystemPrompt(ch, user, { text: extraParts.join('\n'), chatSummary: chat.summary || '', recalledArchives: archiveHits, overrideTimeMs });
   const visibleSys = buildPublicSystemPrompt(ch, user, { chatSummary: chat.summary || '', chat });
@@ -15624,10 +15652,11 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       return await callAIWithStatus(sys, fallbackHistory, 4096, { modelOverride: chat.modelOverride || '', signal: replyAbortCtrl.signal });
     };
     const [mainRes, refRes] = await Promise.all([
-      callMainWithVoiceFallback(),
+      aiPromise.catch(err => ({ ok: false, error: err?.message || '请求异常' })),
       refereeSysPromise ? refereeSysPromise.catch(() => null) : Promise.resolve(null)
     ]);
     aiRes = mainRes;
+    chat._typingStatus = '';
     if(refRes && refRes.ok && refRes.text && chat.activePartyGame && !chat.activePartyGame.ended){
       try{
         const rm = refRes.text.match(/\{[\s\S]*\}/);
@@ -18249,7 +18278,7 @@ function openMiniGameModal(chat){
         truth: truthVal,
         ended: false, wiped: false
       };
-      chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `海龟汤《${obj.title || '悬疑汤'}》已开局：${soupVal}`, time: nowHM() });
+      chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `海龟汤《${obj.title || '悬疑汤'}》已开局`, time: nowHM() });
       if(openLine && !chat.isGroup){
         chat.messages.push({ id: uid('m'), role:'assistant', type:'text', content: openLine, time: nowHM() });
       }
