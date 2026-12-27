@@ -32531,8 +32531,19 @@ async function processDueScheduledTasks(opts = {}){
         try{
           const recentSnap = (chat.messages || []).filter(m => !m.recalled && !m.hiddenFromUser).slice(-6).map(m => messageToTextForAI(m)).join('\n');
           const lateHint = lateMs > 30 * 60 * 1000 ? `（注：原定时间已过了约 ${Math.round(lateMs / 60000)} 分钟，因为对方刚才没打开手机现在才收到，可顺带自然补一句解释。）` : '';
+          const hasUserFollowup = (() => {
+            const ms = chat.messages || [];
+            for(let i = ms.length - 1; i >= 0; i--){
+              const m = ms[i];
+              if(!m || m.recalled || m.hiddenFromUser || m.type === 'system') continue;
+              return m.role === 'user';
+            }
+            return false;
+          })();
           const incidentHint = task.rescheduledByIncident
-            ? `（突发失约说明：你原本按「${task.originalTitle || task.title}」的约定到点就该来找对方，但刚才突然临时接到新任务/突发状况耽搁了，导致失约迟到。现在终于忙完回来，请务必先说明刚才突发了什么新状况/为什么失约，顺带用 [SET_MOOD:刚忙完/有点抱歉] 补更新一下状态，再自然接续聊天。）`
+            ? (hasUserFollowup
+                ? `（小插曲：你刚才处理了一点小状况比原定时间晚了点，正好看到对方发来消息/追问。可以自然地顺口提一句刚才在忙什么耽搁了，并接续对方的话，顺带用 [SET_MOOD:刚忙完] 更新一下状态。）`
+                : `（小插曲：你刚才处理了一点小状况比原定时间稍微晚了点，不过对方还没发消息追问你。你心里可能会有极其轻微的一点小波动，但不用刻意解释或道歉，像平常一样自然地继续原本的话题即可，顺带用 [SET_MOOD:刚忙完] 更新一下状态。）`)
             : '';
           const sys = buildSystemPrompt(ch, getCurrentUser(), `【定时约定/忙完回来触发】你之前与对方约好或暂离去忙「${task.title}」（当时预想的内容：${task.presetBody}）。现在时间到了，结合最新聊天：\n${recentSnap || '（暂无新消息）'}\n${lateHint}${incidentHint}\n请直接发出你到点/忙完后要说的话（支持 ||| 拆多条气泡；如果刚才是在忙，可以顺手附带 [SET_MOOD:刚忙完] 更新心情，若原约定是打电话可附带 [CALLME:${task.title}]，若想发语音可附带 [VOICEMSG:内容]）。`);
           const res = await callAIWithStatus(sys, [{ role:'user', content: `（时间已到：${task.title}）` }], 260, { silentNoApiModal: true, modelOverride: chat.modelOverride || '' });
@@ -32558,13 +32569,18 @@ async function processDueScheduledTasks(opts = {}){
         }else if(cm){
           setTimeout(() => { openIncomingCallModal(chat, cm[1].trim()); }, 250);
           if(!firstPreview) firstPreview = `来电：${cm[1].trim()}`;
-        }else if(vm && getChatSettingsFor(chat).voiceChat){
-          chat.messages.push({ id: uid('m'), role:'assistant', type:'voicemsg', content: vm[1].trim(), time: nowHM() });
+        }else if(vm){
+          chat.messages.push({ id: uid('m'), role:'assistant', type:'voicemsg', content: vm[1].trim(), ts: Date.now(), time: nowHM() });
           if(!firstPreview) firstPreview = `[语音] ${vm[1].trim()}`;
         }else{
-          const cleanPart = part.replace(/^\[(?:VOICEMSG|CALLME|SET_MOOD):[^\]]*\]$/gi, '').replace(/^\[(?:VOICEMSG|CALLME):|\]$/gi, '').trim();
+          const smInline = part.match(/\[SET_MOOD:([^\]]+)\]/i);
+          if(smInline){
+            const newMood = smInline[1].trim().slice(0, 14);
+            if(newMood){ ch.moodState = newMood; ch.moodCleared = false; }
+          }
+          const cleanPart = part.replace(/\[(?:VOICEMSG|CALLME|SET_MOOD):[^\]]*\]/gi, '').replace(/^\[(?:VOICEMSG|CALLME):|\]$/gi, '').trim();
           if(cleanPart){
-            chat.messages.push({ id: uid('m'), role:'assistant', type:'text', content: cleanPart, time: nowHM() });
+            chat.messages.push({ id: uid('m'), role:'assistant', type:'text', content: cleanPart, ts: Date.now(), time: nowHM() });
             if(!firstPreview) firstPreview = cleanPart;
           }
         }
