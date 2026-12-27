@@ -7496,8 +7496,8 @@ function openCharBondModal(ch){
         <div class="bond-stat"><strong>${letterCount}</strong><span>往来信件</span></div>
       </div>
       <div class="bond-line-label">BOND / 已建立的联系</div>
-      <div class="bond-tags">
-        ${bonds.map(b => `<span class="bond-tag">${escapeHtml(b)}</span>`).join('')}
+      <div class="bond-tags" style="display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;">
+        ${bonds.map(b => `<span class="bond-tag" style="flex:none;white-space:nowrap;">${escapeHtml(b)}</span>`).join('')}
       </div>
       <div class="bond-quote">
         ${ch.privateEval ? `<div style="font-size:10.5px;color:var(--accent);margin-bottom:4px;">备忘录摘录 · ${escapeHtml(ch.privateEvalTime || '')}</div><div>「${escapeHtml(ch.privateEval)}」</div>` : (chat?.summary ? escapeHtml(chat.summary) : (ch.persona ? escapeHtml(ch.persona.slice(0, 90)) : '还没有整理存留摘要，去聊天里多聊聊吧'))}
