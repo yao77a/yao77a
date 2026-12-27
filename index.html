@@ -12637,12 +12637,12 @@ async function playLetterSendOpeningFx(toName = ''){
   requestAnimationFrame(() => { ov.style.opacity = '1'; });
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let W = window.innerWidth || 390;
-  let H = window.innerHeight || 844;
+  let W = ov.clientWidth || window.innerWidth || 390;
+  let H = ov.clientHeight || window.innerHeight || 844;
   canvas.width = Math.floor(W * dpr);
   canvas.height = Math.floor(H * dpr);
   const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const cx = W * 0.5;
   const cy = H * 0.45;
@@ -33318,4 +33318,4 @@ setTimeout(async () => {
 }, 3000);
 </script>
 </body>
-</html>
+</html
