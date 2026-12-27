@@ -3825,6 +3825,28 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
         </div>
       </div>
 
+      <div class="panel" id="mcpSettingsPanel">
+        <div class="panel-title panel-toggle-hd" id="mcpPanelToggle" onclick="const b=this.nextElementSibling;if(b)b.style.display=b.style.display==='block'?'none':'block';">
+          <h3>MCP 工具服务 <small id="mcpPanelSummary" class="muted" style="font-weight:400;margin-left:6px;">未配置</small></h3>
+          <span class="hint">MCP</span>
+        </div>
+        <div id="mcpPanelBody" class="panel-fold-body">
+          <div class="setting-row" style="padding-top:2px;">
+            <div>
+              <div class="sr-label">启用 MCP</div>
+              <div class="sr-sub">连接外部 MCP Server 扩展工具能力</div>
+            </div>
+            <button class="switch" id="mcpEnableSwitch" type="button"></button>
+          </div>
+          <div class="field"><label>MCP Server 地址</label><input type="text" id="mcpUrlInput" placeholder="https://your-mcp-server.example.com/mcp"></div>
+          <div class="field"><label>认证 Token / Key（选填）</label><input type="password" id="mcpKeyInput" placeholder="Bearer Token 或 API Key"></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn accent" id="mcpTestBtn" type="button">测试连接</button>
+            <button class="btn" id="mcpClearBtn" type="button">清空</button>
+          </div>
+        </div>
+      </div>
+
       <div class="panel" style="padding:11px 16px;">
         <div class="row-between" style="padding:2px 0;">
           <span style="font-size:13px;font-weight:700;color:var(--ink);">手机号隐藏设置</span>
@@ -27289,6 +27311,10 @@ function renderSettings(){
   $('#musicApiInput').value = state.musicApi || '';
   if($('#webSearchApiInput')) $('#webSearchApiInput').value = state.webSearchApi || '';
   if($('#novelApiInput')) $('#novelApiInput').value = state.novelApi || '';
+  if($('#mcpEnableSwitch')) $('#mcpEnableSwitch').classList.toggle('on', !!state.mcp?.enabled);
+  if($('#mcpUrlInput')) $('#mcpUrlInput').value = state.mcp?.url || '';
+  if($('#mcpKeyInput')) $('#mcpKeyInput').value = state.mcp?.key || '';
+  if($('#mcpPanelSummary')) $('#mcpPanelSummary').textContent = state.mcp?.enabled ? (state.mcp?.url ? '已启用' : '已开启 · 待填地址') : '未启用';
   if($('#mangaApiInput')) $('#mangaApiInput').value = state.mangaApi || '';
   $('#customCssInput').value = state.customCss || '';
   renderSavedCssSlotList('theme', $('#customCssSavedList'), $('#customCssSlotCount'), (it) => {
@@ -30602,6 +30628,49 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
   if($('#webSearchApiInput')) $('#webSearchApiInput').addEventListener('change', () => { state.webSearchApi = $('#webSearchApiInput').value.trim(); saveState(); });
   if($('#novelApiInput')) $('#novelApiInput').addEventListener('change', () => { state.novelApi = $('#novelApiInput').value.trim(); saveState(); });
   if($('#mangaApiInput')) $('#mangaApiInput').addEventListener('change', () => { state.mangaApi = $('#mangaApiInput').value.trim(); saveState(); });
+  if($('#mcpEnableSwitch')) $('#mcpEnableSwitch').onclick = () => {
+    if(!state.mcp || typeof state.mcp !== 'object') state.mcp = { enabled: false, url: '', key: '' };
+    state.mcp.enabled = !state.mcp.enabled;
+    saveState(); renderSettings();
+    toast(state.mcp.enabled ? 'MCP 已开启' : 'MCP 已关闭');
+  };
+  if($('#mcpUrlInput')) $('#mcpUrlInput').addEventListener('change', () => {
+    if(!state.mcp || typeof state.mcp !== 'object') state.mcp = { enabled: false, url: '', key: '' };
+    state.mcp.url = $('#mcpUrlInput').value.trim();
+    saveState(); renderSettings();
+  });
+  if($('#mcpKeyInput')) $('#mcpKeyInput').addEventListener('change', () => {
+    if(!state.mcp || typeof state.mcp !== 'object') state.mcp = { enabled: false, url: '', key: '' };
+    state.mcp.key = $('#mcpKeyInput').value.trim();
+    saveState();
+  });
+  if($('#mcpTestBtn')) $('#mcpTestBtn').onclick = async () => {
+    const url = ($('#mcpUrlInput')?.value || '').trim();
+    if(!url) return toast('请先填写 MCP Server 地址');
+    const btn = $('#mcpTestBtn');
+    btn.disabled = true; btn.textContent = '测试中…';
+    try{
+      const headers = { 'Content-Type': 'application/json' };
+      const key = ($('#mcpKeyInput')?.value || '').trim();
+      if(key) headers['Authorization'] = key.startsWith('Bearer ') ? key : `Bearer ${key}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'paw-phone', version: '1.0' } } })
+      });
+      if(res.ok) toast('MCP 连接成功');
+      else toast(`MCP 响应异常 (${res.status})`);
+    }catch(err){
+      toast('MCP 连接失败：' + (err?.message || '网络错误'));
+    }finally{
+      btn.disabled = false; btn.textContent = '测试连接';
+    }
+  };
+  if($('#mcpClearBtn')) $('#mcpClearBtn').onclick = () => {
+    state.mcp = { enabled: false, url: '', key: '' };
+    saveState(); renderSettings();
+    toast('已清空 MCP 配置');
+  };
   $$('#settingsApiKindTabs .tab').forEach(btn => {
     btn.onclick = () => {
       const k = btn.dataset.akind;
