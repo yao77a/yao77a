@@ -7205,6 +7205,9 @@ function tickUserShopsSales(chat = null, forceTry = false){
     const baseProb = Math.min(0.72, (0.24 + Math.min(items.length, 6) * 0.04) * boost.mult);
     if(!forceTry && Math.random() > baseProb) return;
     const picked = items[Math.floor(Math.random() * items.length)];
+    const unitPrice = Number(picked.price) || 0;
+    const pricePassRate = unitPrice >= 1000 ? 0.08 : (unitPrice >= 500 ? 0.22 : (unitPrice >= 100 ? 0.45 : 1));
+    if(!forceTry && Math.random() > pricePassRate) return;
     const qty = (boost.isHoliday && Math.random() < 0.35 && (picked.stock ?? 1) >= 2) ? 2 : 1;
     const income = Math.round((Number(picked.price) || 0) * qty * 100) / 100;
     if(picked.stock !== undefined && picked.stock !== null) picked.stock = Math.max(0, Number(picked.stock) - qty);
@@ -26008,6 +26011,10 @@ function renderUserDiary(){
         state.userDiaries = state.userDiaries.filter(x => x.id !== it.id);
       }else if(it.kind === 'bought' && it.raw){
         it.raw.consumed = true;
+        const app = (state.shopApps || []).find(a => a.id === it.appId);
+        if(app && Array.isArray(app.orders)){
+          app.orders = app.orders.filter(x => x.id !== it.id && x !== it.raw);
+        }
         if(state.shopOrders) state.shopOrders = state.shopOrders.filter(x => x !== it.raw);
       }
       saveState();
