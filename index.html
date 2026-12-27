@@ -3696,7 +3696,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
           </div>
           <div id="akindVoiceBox" style="display:none;">
             <div class="api-profile-bar" id="voiceProfileBar"></div>
-            <div class="field"><label>语音方案名称</label><div style="display:flex;gap:6px;align-items:center;"><input type="text" id="voiceProfName" placeholder="如：女声 / 男声" style="flex:1;"><button type="button" class="bare-del-btn" id="voiceProfDelBtn" title="删除方案" aria-label="删除方案" style="flex:none;"></button></div></div>
+            <div class="field"><label>语音方案名称</label><input type="text" id="voiceProfName" placeholder="如：女声 / 男声"></div>
             <div class="field"><label>语音接口 URL (TTS)</label><input type="text" id="voiceProfUrl" placeholder="https://.../v1/audio/speech"></div>
             <div class="field"><label>语音 API Key</label><input type="password" id="voiceProfKey" placeholder="sk-..."></div>
             <div class="field"><label>模型 / 音色 ID</label><input type="text" id="voiceProfModel" placeholder="tts-1 / alloy"></div>
@@ -3709,7 +3709,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
           </div>
           <div id="akindImgBox" style="display:none;">
             <div class="api-profile-bar" id="imgProfileBar"></div>
-            <div class="field"><label>生图方案名称</label><div style="display:flex;gap:6px;align-items:center;"><input type="text" id="imgProfName" placeholder="如：主力画图" style="flex:1;"><button type="button" class="bare-del-btn" id="imgProfDelBtn" title="删除方案" aria-label="删除方案" style="flex:none;"></button></div></div>
+            <div class="field"><label>生图方案名称</label><input type="text" id="imgProfName" placeholder="如：主力画图"></div>
             <div class="field"><label>生图接口 Endpoint</label><input type="text" id="imgProfUrl" placeholder="留空则默认使用主接口"></div>
             <div class="field"><label>生图 API Key</label><input type="password" id="imgProfKey" placeholder="sk-..."></div>
             <div class="field"><label>生图模型</label><input type="text" id="imgProfModel" placeholder="dall-e-3"></div>
@@ -27633,16 +27633,6 @@ function renderComputeStatsPanel(){
 function renderVoiceAndImgProfiles(){
   if(!Array.isArray(state.voiceProfiles)) state.voiceProfiles = [];
   if(!Array.isArray(state.imgProfiles)) state.imgProfiles = [];
-  if($('#voiceProfDelBtn')){
-    $('#voiceProfDelBtn').innerHTML = ICONS.trash;
-    const hasVoiceProf = !!(state.voiceProfiles && state.voiceProfiles.length && state.activeVoiceProfileId);
-    $('#voiceProfDelBtn').style.display = hasVoiceProf ? '' : 'none';
-  }
-  if($('#imgProfDelBtn')){
-    $('#imgProfDelBtn').innerHTML = ICONS.trash;
-    const hasImgProf = !!(state.imgProfiles && state.imgProfiles.length && state.activeImgProfileId);
-    $('#imgProfDelBtn').style.display = hasImgProf ? '' : 'none';
-  }
   const vBar = $('#voiceProfileBar');
   if(vBar){
     if(state.voiceProfiles.length){
@@ -27652,6 +27642,7 @@ function renderVoiceAndImgProfiles(){
           ${state.voiceProfiles.map((v, idx) => `<option value="${idx}" ${idx === activeVIdx ? 'selected' : ''}>${escapeHtml(v.name || v.model || '语音 ' + (idx+1))}${v.model ? ' (' + escapeHtml(v.model) + ')' : ''}</option>`).join('')}
         </select>
         <button type="button" class="mini-btn" id="vNewBtn">新建</button>
+        <button type="button" class="mini-btn danger" id="vDelBtn">删除</button>
       `;
       $('#voiceProfileSelect').onchange = e => {
         const f = state.voiceProfiles[+e.target.value]; if(!f) return;
@@ -27671,6 +27662,24 @@ function renderVoiceAndImgProfiles(){
       $('#voiceProfName').value = ''; $('#voiceProfUrl').value = ''; $('#voiceProfKey').value = ''; $('#voiceProfModel').value = '';
       renderVoiceAndImgProfiles();
     };
+    if($('#vDelBtn')) $('#vDelBtn').onclick = () => {
+      if(!state.voiceProfiles.length) return;
+      const activeIdx = Math.max(0, state.voiceProfiles.findIndex(v => v.id === state.activeVoiceProfileId));
+      const target = state.voiceProfiles[activeIdx];
+      if(!target) return;
+      askConfirm(`确定删除语音方案「${target.name || target.model || '未命名'}」吗？`, () => {
+        state.voiceProfiles.splice(activeIdx, 1);
+        const next = state.voiceProfiles[0] || null;
+        state.activeVoiceProfileId = next ? next.id : '';
+        $('#voiceProfName').value = next?.name || '';
+        $('#voiceProfUrl').value = next?.url || '';
+        $('#voiceProfKey').value = next?.key || '';
+        $('#voiceProfModel').value = next?.model || '';
+        saveState();
+        renderVoiceAndImgProfiles();
+        toast('已删除语音方案');
+      }, '删除');
+    };
   }
   const iBar = $('#imgProfileBar');
   if(iBar){
@@ -27681,6 +27690,7 @@ function renderVoiceAndImgProfiles(){
           ${state.imgProfiles.map((im, idx) => `<option value="${idx}" ${idx === activeIIdx ? 'selected' : ''}>${escapeHtml(im.name || im.model || '生图 ' + (idx+1))}${im.model ? ' (' + escapeHtml(im.model) + ')' : ''}</option>`).join('')}
         </select>
         <button type="button" class="mini-btn" id="iNewBtn">新建</button>
+        <button type="button" class="mini-btn danger" id="iDelBtn">删除</button>
       `;
       $('#imgProfileSelect').onchange = e => {
         const f = state.imgProfiles[+e.target.value]; if(!f) return;
@@ -27699,6 +27709,24 @@ function renderVoiceAndImgProfiles(){
       state.activeImgProfileId = '';
       $('#imgProfName').value = ''; $('#imgProfUrl').value = ''; $('#imgProfKey').value = ''; $('#imgProfModel').value = '';
       renderVoiceAndImgProfiles();
+    };
+    if($('#iDelBtn')) $('#iDelBtn').onclick = () => {
+      if(!state.imgProfiles.length) return;
+      const activeIdx = Math.max(0, state.imgProfiles.findIndex(im => im.id === state.activeImgProfileId));
+      const target = state.imgProfiles[activeIdx];
+      if(!target) return;
+      askConfirm(`确定删除生图方案「${target.name || target.model || '未命名'}」吗？`, () => {
+        state.imgProfiles.splice(activeIdx, 1);
+        const next = state.imgProfiles[0] || null;
+        state.activeImgProfileId = next ? next.id : '';
+        $('#imgProfName').value = next?.name || '';
+        $('#imgProfUrl').value = next?.url || '';
+        $('#imgProfKey').value = next?.key || '';
+        $('#imgProfModel').value = next?.model || '';
+        saveState();
+        renderVoiceAndImgProfiles();
+        toast('已删除生图方案');
+      }, '删除');
     };
   }
 }
