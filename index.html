@@ -846,7 +846,7 @@ html[data-is-dark="1"] .offline-banner .ob-deco{background:rgba(255,255,255,.06)
 .of-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 14px;font-size:13px;line-height:1.85;color:var(--ink-2);box-shadow:0 4px 14px var(--shadow);word-break:break-word;}
 .of-row.user .of-card{background:linear-gradient(180deg,var(--card),var(--card-2));border-color:var(--line-2);color:var(--ink);}
 .of-row.char .of-card{border-left:2px solid var(--accent);}
-.offline-inputbar{display:flex;align-items:center;gap:7px;padding:8px 9px 8px 15px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px var(--shadow);margin-top:4px;}
+.offline-inputbar{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;gap:7px;padding:8px 9px 8px 15px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px var(--shadow);margin-top:4px;}
 .offline-inputbar input{flex:1;min-width:0;border:none;background:transparent;outline:none;font:inherit;font-size:12px;color:var(--ink);}
 .offline-inputbar input::placeholder{color:var(--ink-3);}
 
@@ -19550,7 +19550,7 @@ async function regenerateOfflineReply(){
   if(!ch) return;
   const chat = (state.chats || []).find(c => !c.isGroup && c.charId === ch.id) || null;
   const locNote = sc.locationName ? `当前见面地点：${sc.locationName}。若剧情中你们转移到了新地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:新地点名称|简短环境]。` : '若剧情中你们去了具体地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:地点名称|简短环境]。';
-  const offlineStylePrompt = `【线下】${sc.prompt || ''}\n${locNote}\n像真实相处一样自然接戏，用直接、白描、有生活质感的动作、神态细节与口语对话推进剧情，180字内。\n【文风与推进要求】\n1) 戒断“否定式类比与虚设排比”：严禁频繁使用“不是……而是……”“与其说……不如说……”“没有……没有……只有/只是……”“仿佛……却又不像……”等套路句式来堆砌张力或气氛；\n2) 禁止导游式抛选项：不要每轮结尾都刻意留“你是打算A还是B？”的封闭式选择缺口，请按你自身性格的主见与惯性自然行动或接话（除非当前剧情确实需要对方表态）。`;
+  const offlineStylePrompt = `【线下】${sc.prompt || ''}\n${locNote}\n像真实相处一样自然接戏，用直接、白描、有生活质感的动作、神态细节与口语对话推进剧情，180字内。\n【视角与文风要求】\n1) 必须直面用户（用第一人称“我”自称、用第二人称“你”直接称呼对方），严禁使用第三人称旁白或“他/她”来指代自己或用户；\n2) 避开令人厌烦的AI套路起首句：严禁以“空气中弥漫着……”“月光/阳光洒在……”“时间仿佛静止”“微微一笑/嘴角勾起一抹弧度”“听到你的话，我不禁……”等陈词滥调开头，也严禁在开头直接用自己的名字起手（如“游叔……”“沈……看着你”），直接切入当下的动作、眼神或开口说话；\n3) 台词与动作穿插自然：不要把台词永远塞在整段话的最后一句！让台词自然穿插在动作之前、之中或独立成句，用口语化、有呼吸感与潜台词的表达提升人物档次；\n4) 戒断“否定式类比与虚设排比”：严禁频繁使用“不是……而是……”“与其说……不如说……”“没有……没有……只有/只是……”“仿佛……却又不像……”等套路句式；\n5) 禁止导游式抛选项：不要每轮结尾都刻意留“你是打算A还是B？”的封闭式选择缺口，请按你自身性格的主见与惯性自然行动或接话。`;
   const sys = buildSystemPrompt(ch, user, { loreScope: 'offline', text: offlineStylePrompt, chatSummary: chat?.summary || '', chat });
   const history = sc.messages.filter(m => m.role === 'char' || m.role === 'user').slice(-16)
     .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content }));
@@ -19582,7 +19582,7 @@ async function sendOfflineAction(text){
   if(ch){
     const chat = (state.chats || []).find(c => !c.isGroup && c.charId === ch.id) || null;
     const locNote = sc.locationName ? `当前见面地点：${sc.locationName}。若剧情中你们转移到了新地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:新地点名称|简短环境]。` : '若剧情中你们去了具体地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:地点名称|简短环境]。';
-    const offlineStylePrompt = `【线下】${sc.prompt || ''}\n${locNote}\n像真实相处一样自然接戏，用直接、白描、有生活质感的动作、神态细节与口语对话推进剧情，180字内。\n【文风与推进要求】\n1) 戒断“否定式类比与虚设排比”：严禁频繁使用“不是……而是……”“与其说……不如说……”“没有……没有……只有/只是……”“仿佛……却又不像……”等套路句式来堆砌张力或气氛；\n2) 禁止导游式抛选项：不要每轮结尾都刻意留“你是打算A还是B？”的封闭式选择缺口，请按你自身性格的主见与惯性自然行动或接话（除非当前剧情确实需要对方表态）。`;
+    const offlineStylePrompt = `【线下】${sc.prompt || ''}\n${locNote}\n像真实相处一样自然接戏，用直接、白描、有生活质感的动作、神态细节与口语对话推进剧情，180字内。\n【视角与文风要求】\n1) 必须直面用户（用第一人称“我”自称、用第二人称“你”直接称呼对方），严禁使用第三人称旁白或“他/她”来指代自己或用户；\n2) 避开令人厌烦的AI套路起首句：严禁以“空气中弥漫着……”“月光/阳光洒在……”“时间仿佛静止”“微微一笑/嘴角勾起一抹弧度”“听到你的话，我不禁……”等陈词滥调开头，也严禁在开头直接用自己的名字起手（如“游叔……”“沈……看着你”），直接切入当下的动作、眼神或开口说话；\n3) 台词与动作穿插自然：不要把台词永远塞在整段话的最后一句！让台词自然穿插在动作之前、之中或独立成句，用口语化、有呼吸感与潜台词的表达提升人物档次；\n4) 戒断“否定式类比与虚设排比”：严禁频繁使用“不是……而是……”“与其说……不如说……”“没有……没有……只有/只是……”“仿佛……却又不像……”等套路句式；\n5) 禁止导游式抛选项：不要每轮结尾都刻意留“你是打算A还是B？”的封闭式选择缺口，请按你自身性格的主见与惯性自然行动或接话。`;
     const sys = buildSystemPrompt(ch, user, {
       loreScope: 'offline',
       text: offlineStylePrompt,
