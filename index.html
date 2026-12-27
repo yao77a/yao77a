@@ -25992,7 +25992,7 @@ function renderUserDiary(){
       const canRefund = Number(it.price || it.raw?.price || 0) > 0 && it.raw?.refundStatus !== 'approved' && isBoughtToday && (it.kind === 'bought' || (it.kind === 'custom' && it.raw?.refundable));
       openModal(`
         <h3>${escapeHtml(it.title)}</h3>
-        <div class="muted" style="margin-bottom:10px;">${escapeHtml(it.tag)}${it.date ? ' · ' + escapeHtml(it.date) : ''}</div>
+        <div class="muted" style="margin-bottom:10px;">来源：${escapeHtml(it.tag)}${it.date ? ' · ' + escapeHtml(it.date) : ''}</div>
         <div class="simple-card"><div class="sc-body">${escapeHtml(it.body || '随身携带的小物件')}</div></div>
         ${canRefund ? `<div class="btn-row" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="btn" id="pkDetailRefundBtn">${it.raw?.refundStatus === 'rejected' ? '重申退款' : '申请退款'}</button></div>` : ''}
       `);
@@ -26011,10 +26011,16 @@ function renderUserDiary(){
         state.userDiaries = state.userDiaries.filter(x => x.id !== it.id);
       }else if(it.kind === 'bought' && it.raw){
         it.raw.consumed = true;
-        const app = (state.shopApps || []).find(a => a.id === it.appId);
-        if(app && Array.isArray(app.orders)){
-          app.orders = app.orders.filter(x => x.id !== it.id && x !== it.raw);
-        }
+        (state.userApps || []).forEach(app => {
+          if(app && Array.isArray(app.orders)){
+            app.orders = app.orders.filter(x => x.id !== it.id && x !== it.raw);
+          }
+        });
+        (state.shopApps || []).forEach(app => {
+          if(app && Array.isArray(app.orders)){
+            app.orders = app.orders.filter(x => x.id !== it.id && x !== it.raw);
+          }
+        });
         if(state.shopOrders) state.shopOrders = state.shopOrders.filter(x => x !== it.raw);
       }
       saveState();
