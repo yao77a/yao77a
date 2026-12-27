@@ -2700,41 +2700,8 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
             <span class="sr-label" style="font-size:12px;">群成员（<span id="msGroupMemCount">0</span>人）</span>
           </div>
           <div id="msGroupMemChips" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px;margin-bottom:12px;"></div>
-          <div class="setting-row" style="padding:8px 0;">
-            <div>
-              <div class="sr-label">消息免打扰</div>
-              <div class="sr-sub">开启后本群不弹顶部横幅提醒</div>
-            </div>
-            <button type="button" class="switch" id="msGroupMuteSwitch"></button>
-          </div>
-          <div class="setting-row" style="padding:8px 0;">
-            <div>
-              <div class="sr-label">置顶该群聊</div>
-              <div class="sr-sub">在消息列表中靠前展示</div>
-            </div>
-            <button type="button" class="switch" id="msGroupPinSwitch"></button>
-          </div>
           <div class="btn-row" style="margin-top:6px;">
             <button type="button" class="mini-btn accent" id="msGroupInfoSaveBtn">保存群设置</button>
-          </div>
-        </div>
-        <div class="panel" id="msGroupTitlePanel" style="display:none;">
-          <div class="panel-title"><h3>群头衔与等级标签</h3><span class="hint">BADGE & LEVEL</span></div>
-          <div class="setting-row" style="padding-top:2px;">
-            <div>
-              <div class="sr-label">显示成员等级头衔</div>
-              <div class="sr-sub">按发言活跃度显示四阶等级与专属特殊头衔</div>
-            </div>
-            <button type="button" class="switch" id="msGroupLvSwitch"></button>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
-            <div class="field" style="margin:0;"><label>一阶（1~3级）</label><input id="msGrpTier1Inp" placeholder="初来乍到"></div>
-            <div class="field" style="margin:0;"><label>二阶（4~15级）</label><input id="msGrpTier2Inp" placeholder="活跃群友"></div>
-            <div class="field" style="margin:0;"><label>三阶（16~63级）</label><input id="msGrpTier3Inp" placeholder="冒泡达人"></div>
-            <div class="field" style="margin:0;"><label>四阶（64级+）</label><input id="msGrpTier4Inp" placeholder="传说话痨"></div>
-          </div>
-          <div class="btn-row" style="margin-top:8px;">
-            <button type="button" class="mini-btn accent" id="msGrpTiersSaveBtn">保存四阶名称</button>
           </div>
         </div>
         <div class="panel" id="msSingleRemarkPanel">
@@ -2808,7 +2775,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
             </div>
             <select id="msChatModelSelect" style="max-width:145px;border:1px solid var(--line);background:var(--card-2);border-radius:8px;padding:5px 8px;font:inherit;font-size:11px;color:var(--ink);"></select>
           </div>
-          <div class="setting-row">
+          <div class="setting-row" id="msVoiceProfileRow">
             <div>
               <div class="sr-label">角色语音接口</div>
               <div class="sr-sub" id="msVoiceSummary">选用语音方案</div>
@@ -2950,6 +2917,41 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
       </div>
 
       <div class="ms-sec" data-mssec="actions">
+        <div class="panel" id="msGroupMorePinPanel" style="display:none;">
+          <div class="setting-row">
+            <div>
+              <div class="sr-label">置顶群聊</div>
+              <div class="sr-sub">开启后在消息列表中靠前置顶显示</div>
+            </div>
+            <button type="button" class="switch" id="msGroupPinSwitch"></button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="sr-label">消息免打扰</div>
+              <div class="sr-sub">开启后本群不弹顶部横幅提醒</div>
+            </div>
+            <button type="button" class="switch" id="msGroupMuteSwitch"></button>
+          </div>
+        </div>
+        <div class="panel" id="msGroupTitlePanel" style="display:none;">
+          <div class="panel-title"><h3>群头衔与等级标签</h3><span class="hint">BADGE & LEVEL</span></div>
+          <div class="setting-row" style="padding-top:2px;">
+            <div>
+              <div class="sr-label">显示成员等级头衔</div>
+              <div class="sr-sub">按发言活跃度显示四阶等级与专属特殊头衔</div>
+            </div>
+            <button type="button" class="switch" id="msGroupLvSwitch"></button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <div class="field" style="margin:0;"><label>一阶（1~3级）</label><input id="msGrpTier1Inp" placeholder="初来乍到"></div>
+            <div class="field" style="margin:0;"><label>二阶（4~15级）</label><input id="msGrpTier2Inp" placeholder="活跃群友"></div>
+            <div class="field" style="margin:0;"><label>三阶（16~63级）</label><input id="msGrpTier3Inp" placeholder="冒泡达人"></div>
+            <div class="field" style="margin:0;"><label>四阶（64级+）</label><input id="msGrpTier4Inp" placeholder="传说话痨"></div>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="mini-btn accent" id="msGrpTiersSaveBtn">保存四阶名称</button>
+          </div>
+        </div>
         <div class="panel" id="msSingleNotifyPanel">
           <div class="setting-row">
             <div>
@@ -14414,7 +14416,12 @@ function renderChat(){
     return divHtml + rowHtml;
   }).join('');
   const typingPlaceholder = chat.replying
-    ? `<div class="msg-row assistant" id="chatTypingRow"><div class="msg-avatar"><div class="msg-avatar-inner">${avatarHtml(ch, true)}</div>${frameOverlayHtml(ch, 'msg-avatar-frame')}</div><div class="msg-col"><div class="msg-meta"><span>${escapeHtml(ch.name)}</span></div><div class="msg-card">${escapeHtml(chat._typingStatus || '正在输入…')}</div></div></div>`
+    ? (chat.isGroup && !chat._typingSpeaker
+      ? ''
+      : (() => {
+          const tSpk = (chat.isGroup && chat._typingSpeaker) ? chat._typingSpeaker : ch;
+          return `<div class="msg-row assistant" id="chatTypingRow"><div class="msg-avatar"><div class="msg-avatar-inner">${avatarHtml(tSpk, true)}</div>${frameOverlayHtml(tSpk, 'msg-avatar-frame')}</div><div class="msg-col"><div class="msg-meta"><span>${escapeHtml(tSpk?.name || '对方')}</span></div><div class="msg-card">${escapeHtml(chat._typingStatus || '正在输入…')}</div></div></div>`;
+        })())
     : '';
   box.innerHTML = loadMoreBtnHtml + rowsHtml + typingPlaceholder;
   renderChatReplyBar(chat);
@@ -15067,6 +15074,7 @@ async function triggerChatReroll(){
       chat._replyAbortCtrl = null;
     }
     delete chat._typingStatus;
+  delete chat._typingSpeaker;
     chat.replying = false;
     chat.awaitingReply = false;
     saveState();
@@ -15310,15 +15318,15 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     }
   }
   chat.replying = true;
-  chat._typingStatus = '对方正在输入…';
+  chat._typingStatus = chat.isGroup ? '' : '对方正在输入…';
   if(currentView === 'chat' && state.activeChatId === chat.id && $('#navSub')){
-    $('#navSub').textContent = chat._typingStatus;
+    $('#navSub').textContent = chat._typingStatus || 'CHAT';
   }
   let typingEl = null;
   try{
   const box = $('#chatMessages');
-  if(currentView === 'chat' && state.activeChatId === chat.id){
-    const typingSpeaker = ch || { name: chat.groupName || '群聊', avatar: chat.groupAvatar || '' };
+  if(!chat.isGroup && currentView === 'chat' && state.activeChatId === chat.id){
+    const typingSpeaker = ch || { name: '对方', avatar: '' };
     typingEl = document.createElement('div');
     typingEl.className = 'msg-row assistant';
     typingEl.innerHTML = `
@@ -15841,6 +15849,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
   if(chat._abortRequested){
     chat._abortRequested = false;
     delete chat._typingStatus;
+  delete chat._typingSpeaker;
     chat.replying = false;
     chat.awaitingReply = false;
     saveState();
@@ -16656,12 +16665,28 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
   for(let si = 0; si < segments.length; si++){
     if(chat._abortRequested) break;
     const seg = segments[si];
-    if(si > 0 && isLiveInChat() && !/^\[(?:SCHEDULE_EVENT|PHONE_PASS|PHONE_ACT|PHONE_PEEK|PRIVATE_EVAL|NOTE_PREF|CHAR_|GROUP_MUTE|GROUP_UNMUTE|GROUP_TAG|GROUP_KICK|GROUP_LEAVE|COURSE_)/.test(seg)){
+    if((si > 0 || chat.isGroup) && isLiveInChat() && !/^\[(?:SCHEDULE_EVENT|PHONE_PASS|PHONE_ACT|PHONE_PEEK|PRIVATE_EVAL|NOTE_PREF|CHAR_|GROUP_MUTE|GROUP_UNMUTE|GROUP_TAG|GROUP_KICK|GROUP_LEAVE|COURSE_)/.test(seg)){
       const isVoiceSeg = /^\[VOICEMSG:/i.test(seg);
-      chat._typingStatus = isVoiceSeg ? '对方正在说话…' : '对方正在输入…';
+      if(chat.isGroup){
+        let tSpk = null;
+        const spM = seg.match(/^([^：:\n]{1,16})[：:]\s*([\s\S]+)$/);
+        if(spM){
+          const rName = spM[1].trim();
+          const cMems = (chat.memberIds || []).map(id => getChar(id)).filter(Boolean);
+          const nMems = chat.npcs || [];
+          tSpk = cMems.find(mc => mc.name === rName || rName.includes(mc.name))
+            || nMems.find(nc => nc.name === rName || rName.includes(nc.name))
+            || (rName !== (user?.name || '我') ? { name: rName, avatar: '' } : null);
+        }
+        chat._typingSpeaker = tSpk;
+      }
+      chat._typingStatus = isVoiceSeg ? '正在说话…' : '正在输入…';
       renderChat();
       const charCount = seg.replace(/\[[^\]]+\]/g, '').length;
-      const delayMs = isVoiceSeg ? 680 : Math.min(1050, Math.max(420, 320 + charCount * 16));
+      let delayMs = isVoiceSeg ? 1300 : Math.min(3200, Math.max(1000, 800 + charCount * 55));
+      if(si > 0 && Math.random() < 0.35){
+        delayMs += 1500 + Math.floor(Math.random() * 1800);
+      }
       await sleepSeg(delayMs);
     }
     const beforePushLen = chat.messages.length;
@@ -16778,6 +16803,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     chat.messages.push({ id: uid('m'), role:'system', type:'system', content: `输出因长度限制被截断 (${aiRes.finishReason || 'length'})，可回复「继续」或点重生成`, time: nowHM() });
   }
   delete chat._typingStatus;
+  delete chat._typingSpeaker;
   delete chat._abortRequested;
   if(!interjectionHandled) chat.awaitingReply = false;
   chat.replying = false;
@@ -16860,6 +16886,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
   }finally{
     if(typingEl && typingEl.parentNode) typingEl.remove();
     delete chat._typingStatus;
+  delete chat._typingSpeaker;
     chat.replying = false;
     if(currentView === 'chat' && state.activeChatId === chat.id && $('#navSub')){
       $('#navSub').textContent = 'CHAT';
@@ -17201,6 +17228,7 @@ function renderMsgSettings(){
   if($('#msDeleteFriendBtn')) $('#msDeleteFriendBtn').textContent = isGrp ? '退出群聊' : '删除';
   if($('#msCharFrameBtn')) $('#msCharFrameBtn').style.display = isGrp ? 'none' : '';
   if($('#msCharFrameClearBtn')) $('#msCharFrameClearBtn').style.display = isGrp ? 'none' : '';
+  if($('#msGroupMorePinPanel')) $('#msGroupMorePinPanel').style.display = isGrp ? 'block' : 'none';
   if($('#msRelationPill')){
     if(isGrp || !ch){
       $('#msRelationPill').style.display = 'none';
@@ -17231,6 +17259,7 @@ function renderMsgSettings(){
     }
     if($('#msGroupTitlePanel')) $('#msGroupTitlePanel').style.display = isExtGrp ? 'none' : '';
     if($('#msGroupMemCount')) $('#msGroupMemCount').textContent = String(charMembers.length + npcMembers.length + (chat.userKicked ? 0 : 1));
+    if($('#msGroupMorePinPanel')) $('#msGroupMorePinPanel').style.display = 'block';
     if($('#msGroupMuteSwitch')) $('#msGroupMuteSwitch').classList.toggle('on', !!chat.muted);
     if($('#msGroupPinSwitch')) $('#msGroupPinSwitch').classList.toggle('on', !!chat.pinned);
     const tiers = Array.isArray(chat.levelTierNames) && chat.levelTierNames.length === 4 ? chat.levelTierNames : ['初来乍到', '活跃群友', '冒泡达人', '传说话痨'];
@@ -17453,6 +17482,8 @@ function renderMsgSettings(){
         : `跟随全局（${state.api.model || 'gpt-4o-mini'}）`;
     }
   }
+  const vRow = $('#msVoiceProfileRow');
+  if(vRow) vRow.style.display = isGrp ? 'none' : '';
   const vSel = $('#msVoiceProfileSel');
   if(vSel && ch){
     const vList = state.voiceProfiles || [];
