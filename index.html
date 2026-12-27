@@ -21783,13 +21783,13 @@ function updateMusicUI(){
           </div>
         </div>
       </div>
-      <div style="background:linear-gradient(180deg,#1a1a1d 0%,#101012 100%);border-radius:99px;padding:11px 18px;display:flex;align-items:center;gap:14px;color:#ffffff;box-shadow:0 10px 24px rgba(0,0,0,.18);margin-bottom:12px;">
-        <button type="button" onclick="$('#musicPrev')?.click()" style="background:transparent;border:none;color:#ffffff;padding:0;display:grid;place-items:center;cursor:pointer;opacity:.9;">${ICONS.prev}</button>
+      <div style="background:linear-gradient(180deg,#1a1a1d 0%,#101012 100%);border-radius:99px;padding:11px 18px;display:flex;align-items:center;gap:12px;color:#ffffff;box-shadow:0 10px 24px rgba(0,0,0,.18);margin-bottom:12px;">
+        <span id="musicCur" style="font-size:11px;font-family:ui-monospace,monospace;opacity:.85;min-width:34px;text-align:center;">00:00</span>
         <input type="range" id="musicProgress" min="0" max="100" value="0" style="flex:1;accent-color:#ffffff;height:4px;cursor:pointer;">
-        <button type="button" onclick="$('#musicNext')?.click()" style="background:transparent;border:none;color:#ffffff;padding:0;display:grid;place-items:center;cursor:pointer;opacity:.9;">${ICONS.next}</button>
+        <span id="musicDur" style="font-size:11px;font-family:ui-monospace,monospace;opacity:.85;min-width:34px;text-align:center;">00:00</span>
       </div>
       <div class="music-mini-stat" style="display:flex;justify-content:space-between;align-items:center;">
-        <span><span id="musicCur">00:00</span> / <span id="musicDur">00:00</span> · 累计 ${Math.floor((state.musicStats?.totalSec||0)/60)} 分</span>
+        <span>累计听歌 ${Math.floor((state.musicStats?.totalSec||0)/60)} 分钟</span>
         <button class="listen-pill ${state.listenTogether ? 'on' : ''}" id="musicListenPill" style="margin:0;padding:3px 10px;font-size:10.5px;">一起听</button>
       </div>
     `;
