@@ -121,7 +121,7 @@ button,.btn,.mini-btn,.tab,.cap,.dock-btn,.quick-btn,.contact-card,.post-card,.a
 .post-card,.fanfic-card,.ins-post-card,.app-card,.moment-card,.contact-card,.lore-book-card,.diary-card-user,.msg-row{contain:layout style;}
 .view[data-view="chat"].active{display:flex;flex-direction:column;flex:1;min-height:0;}
 
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 12px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 12px;}
 .section-head h2{margin:0;font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:19px;font-weight:700;letter-spacing:.5px;color:var(--ink);}
 .section-head .sub{font-size:10px;color:var(--ink-3);font-family:ui-monospace,monospace;letter-spacing:1px;margin-top:2px;}
 .section-head-actions{display:flex;gap:6px;align-items:center;flex:none;}
@@ -2211,7 +2211,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
 .bond-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
 .bond-tag{font-size:10.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--ink-2);background:var(--card-2);}
 .bond-quote{font-size:12px;line-height:1.75;color:var(--ink-2);padding-left:10px;border-left:2px solid var(--line-2);max-height:10.5em;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;word-break:break-word;}
-.home-poster-kicker{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;letter-spacing:2.2px;color:var(--ink-3);font-family:ui-monospace,monospace;padding:0 0 10px;margin-top:-2px;}
+.home-poster-kicker{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;letter-spacing:2.2px;color:var(--ink-3);font-family:ui-monospace,monospace;padding:0 0 10px;margin-top:6px;}
 .home-poster-foot{text-align:center;font-size:9.5px;letter-spacing:2.4px;color:var(--ink-3);font-family:ui-monospace,monospace;padding:6px 0 18px;opacity:.72;}
 
 .mask-switch-overlay{
@@ -5695,7 +5695,7 @@ function syncViewTopWhisper(view){
   if(!el){
     el = document.createElement('div');
     el.id = 'viewTopWhisper';
-    el.style.cssText = 'text-align:center;padding:2px 12px 6px;font-size:9.5px;letter-spacing:1.4px;color:var(--ink-3);font-family:"Songti SC",Georgia,serif;font-style:italic;opacity:.62;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+    el.style.cssText = 'text-align:center;padding:0 12px 2px;margin-bottom:-4px;font-size:9.5px;letter-spacing:1.4px;color:var(--ink-3);font-family:"Songti SC",Georgia,serif;font-style:italic;opacity:.62;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
     content.prepend(el);
   }
   if(view === 'chat' || !VIEW_TOP_WHISPERS[view]){
@@ -5729,7 +5729,7 @@ function showView(view, opts = {}){
   }
   $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === view));
   const content = $('#content');
-  content.classList.toggle('chat-mode', view === 'chat');
+  if(!opts.keepScroll && content) content.scrollTop = 0;
   syncViewTopWhisper(view);
   $('#dockWrap').style.display = view === 'chat' ? 'none' : '';
   requestAnimationFrame(() => { applyCustomCss(); });
