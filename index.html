@@ -6356,7 +6356,8 @@ function openRelationEditorModal(ch, user){
 
 function buildSystemPrompt(ch, user, extra = ''){
   const parts = [];
-  if(state.systemPrompt && state.systemPrompt.trim()) parts.push(state.systemPrompt.trim());
+  const isOfflineMode = !!(extra && typeof extra === 'object' && extra.loreScope === 'offline');
+  if(state.systemPrompt && state.systemPrompt.trim() && !isOfflineMode) parts.push(state.systemPrompt.trim());
   if(state.cotEnabled && state.cotPrompt && state.cotPrompt.trim()) parts.push(`【思维链要求 (CoT)】\n${state.cotPrompt.trim()}`);
   const valOf = v => String(v || '').trim();
   if(ch){
@@ -19372,6 +19373,12 @@ function renderOffline(){
           ${safeSub ? `<div class="ob-sub">${escapeHtml(safeSub)}</div>` : ''}
         </div>
         <div class="ob-actions">
+          <select id="ofWordTierSel" style="border:1px solid var(--line);background:var(--card-2);border-radius:8px;padding:3px 5px;font:inherit;font-size:10.5px;color:var(--ink);">
+            <option value="500-800" ${(state.offlineWordTier || '500-800') === '500-800' ? 'selected' : ''}>档1（5B-8B）</option>
+            <option value="800-1200" ${state.offlineWordTier === '800-1200' ? 'selected' : ''}>档2（8Q-1Q）</option>
+            <option value="1500-2000" ${state.offlineWordTier === '1500-2000' ? 'selected' : ''}>档3（1Q-2Q）</option>
+            <option value="auto" ${state.offlineWordTier === 'auto' ? 'selected' : ''}>档4（自动）</option>
+          </select>
           <button class="mini-btn" id="ofMountLoreBtn">挂载${mountedCnt ? `(${mountedCnt})` : ''}</button>
           <button class="mini-btn danger" id="ofEndScene">结束</button>
         </div>
@@ -19380,7 +19387,7 @@ function renderOffline(){
       <div class="offline-stream" id="ofStream">${messagesHtml}</div>
       <div class="offline-inputbar">
         <input id="ofInput" placeholder="行动或话语…">
-        <button class="send-pink" id="ofSend" aria-label="发送">${ICONS.send}</button>
+        <button class="send-pink" id="ofSend" aria-label="${sc.replying ? '打断生成' : '发送'}">${sc.replying ? '<svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>' : ICONS.send}</button>
       </div>
     </div>
   `;
@@ -19441,7 +19448,21 @@ function renderOffline(){
       }
     }, '结束');
   };
+  if($('#ofWordTierSel')) $('#ofWordTierSel').onchange = e => {
+    state.offlineWordTier = e.target.value;
+    saveState();
+    const tierLabel = { '500-800': '档1（5B-8B）', '800-1200': '档2（8Q-1Q）', '1500-2000': '档3（1Q-2Q）', 'auto': '档4（自动）' }[state.offlineWordTier] || state.offlineWordTier;
+    toast(`线下字数档位已设为 ${tierLabel}`);
+  };
   $('#ofSend').onclick = () => {
+    if(sc.replying){
+      sc._abortRequested = true;
+      try{ sc._abortCtrl?.abort(); }catch(_){}
+      sc.replying = false;
+      renderOffline();
+      toast('已打断生成');
+      return;
+    }
     const inp = $('#ofInput');
     const v = inp.value.trim();
     if(!v) return;
@@ -19550,23 +19571,48 @@ async function regenerateOfflineReply(){
   if(!ch) return;
   const chat = (state.chats || []).find(c => !c.isGroup && c.charId === ch.id) || null;
   const locNote = sc.locationName ? `当前见面地点：${sc.locationName}。若剧情中你们转移到了新地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:新地点名称|简短环境]。` : '若剧情中你们去了具体地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:地点名称|简短环境]。';
-  const offlineStylePrompt = `【线下】${sc.prompt || ''}\n${locNote}\n像真实相处一样自然接戏，用直接、白描、有生活质感的动作、神态细节与口语对话推进剧情，180字内。\n【视角与文风要求】\n1) 必须直面用户（用第一人称“我”自称、用第二人称“你”直接称呼对方），严禁使用第三人称旁白或“他/她”来指代自己或用户；\n2) 避开令人厌烦的AI套路起首句：严禁以“空气中弥漫着……”“月光/阳光洒在……”“时间仿佛静止”“微微一笑/嘴角勾起一抹弧度”“听到你的话，我不禁……”等陈词滥调开头，也严禁在开头直接用自己的名字起手（如“游叔……”“沈……看着你”），直接切入当下的动作、眼神或开口说话；\n3) 台词与动作穿插自然：不要把台词永远塞在整段话的最后一句！让台词自然穿插在动作之前、之中或独立成句，用口语化、有呼吸感与潜台词的表达提升人物档次；\n4) 戒断“否定式类比与虚设排比”：严禁频繁使用“不是……而是……”“与其说……不如说……”“没有……没有……只有/只是……”“仿佛……却又不像……”等套路句式；\n5) 禁止导游式抛选项：不要每轮结尾都刻意留“你是打算A还是B？”的封闭式选择缺口，请按你自身性格的主见与惯性自然行动或接话。`;
+  const wordTier = state.offlineWordTier || '500-800';
+  const maxTokOffline = (wordTier === '1500-2000' || wordTier === 'auto') ? 4096 : (wordTier === '800-1200' ? 2800 : 2000);
+  const wordCountRule = wordTier === 'auto'
+    ? '字数由你根据当前剧情张力、互动节奏自行判断（在 500-800字、800-1200字、1500-2000字 三个档位中灵活选用最合适的一档）'
+    : `字数严格控制在 ${wordTier} 字区间`;
+  const hasCharRepliedBefore = (sc.messages || []).some(m => m && m.role === 'char');
+  const firstTurnBoost = !hasCharRepliedBefore
+    ? `\n【线下首轮强纠偏】这是线下面对面相处的开场第一轮！严禁只输出干巴巴的台词或微信聊天体！如果此前线上聊天没有铺垫具体的见面过程，请由你自行自然脑补、扩容并合理编排当下的见面契机、环境氛围与站位动作，直接用小说/剧本式的五感与动作描写铺开入戏！`
+    : '';
+  const offlineStylePrompt = `【线下模式（面对面相处，非线上聊天）】${sc.prompt || ''}\n${locNote}${firstTurnBoost}\n请以小说/剧本式的面对面互动来写，**不要写成干巴巴的一堆纯对话**：必须包含具体的肢体动作、眼神交流、声音质感、环境光影与五感细节（视觉、听觉、触觉、嗅觉等）描写，让画面真实可感，${wordCountRule}。严禁使用线上微信聊天的“|||”多气泡分隔符，也不要使用任何线上聊天方括号指令。\n【视角与文风要求】\n1) 人称规范：旁白描写必须使用第三人称来写角色（用角色名字${ch?.name ? `“${ch.name}”` : ''}），用第二人称“你”来指代用户；只有角色开口说话的台词里才可以用第一人称“我”自称；\n2) 避开令人厌烦的AI套路起首句：严禁以“空气中弥漫着……”“月光/阳光洒在……”“时间仿佛静止”“微微一笑/嘴角勾起一抹弧度”“听到你的话，我不禁……”等陈词滥调开头，也严禁在开头直接用自己的名字起手（如“${ch?.name || '角色'}……看着你”），直接切入当下的动作、眼神或开口说话；\n3) 台词与动作穿插自然：不要把台词永远塞在整段话的最后一句！让台词自然穿插在动作之前、之中或独立成句，用口语化、有呼吸感与潜台词的表达提升人物档次；\n4) 戒断“否定式类比与虚设排比”：严禁频繁使用“不是……而是……”“与其说……不如说……”“没有……没有……只有/只是……”“仿佛……却又不像……”等套路句式；\n5) 禁止导游式抛选项：不要每轮结尾都刻意留“你是打算A还是B？”的封闭式选择缺口，请按你自身性格的主见与惯性自然行动或接话。`;
   const sys = buildSystemPrompt(ch, user, { loreScope: 'offline', text: offlineStylePrompt, chatSummary: chat?.summary || '', chat });
   const history = sc.messages.filter(m => m.role === 'char' || m.role === 'user').slice(-16)
     .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content }));
-  const aiRes = await callAIWithStatus(sys, history, 1200, { modelOverride: chat?.modelOverride || '' });
-  let reply = aiRes.ok ? aiRes.text : `[回复异常] ${aiRes.error}`;
-  const offLocM = reply.match(/\[OFFLINE_LOC:([^\]]+)\]/i);
-  if(offLocM){
-    const ps = offLocM[1].split('|').map(x => x.trim());
-    if(ps[0]){
-      sc.locationName = ps[0];
-      sc.title = `线下 · ${ps[0]}`;
-      updateCharMapLocation(ch, ps[0], ps[1] || '线下同行中');
+  sc.replying = true;
+  sc._abortRequested = false;
+  sc._abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  renderOffline();
+  let reply = '';
+  try{
+    const aiRes = await callAIWithStatus(sys, history, maxTokOffline, { modelOverride: chat?.modelOverride || '', signal: sc._abortCtrl?.signal });
+    reply = aiRes.ok ? aiRes.text : (sc._abortRequested ? '' : `[回复异常] ${aiRes.error}`);
+    if(!reply && sc._abortRequested){
+      sc.replying = false;
+      renderOffline();
+      return;
     }
-    reply = reply.replace(/\[OFFLINE_LOC:[^\]]+\]/gi, '').trim();
+    const offLocM = reply.match(/\[OFFLINE_LOC:([^\]]+)\]/i);
+    if(offLocM){
+      const ps = offLocM[1].split('|').map(x => x.trim());
+      if(ps[0]){
+        sc.locationName = ps[0];
+        sc.title = `线下 · ${ps[0]}`;
+        updateCharMapLocation(ch, ps[0], ps[1] || '线下同行中');
+      }
+      reply = reply.replace(/\[OFFLINE_LOC:[^\]]+\]/gi, '').trim();
+    }
+    reply = reply.replace(/\s*\|\|\|+\s*/g, '\n').trim();
+    sc.messages.push({ role:'char', content: reply || '[回复异常] 未找到角色', time: nowHM() });
+  }finally{
+    sc.replying = false;
+    sc._abortCtrl = null;
   }
-  sc.messages.push({ role:'char', content: reply || '[回复异常] 未找到角色', time: nowHM() });
   saveState(); renderOffline();
 }
 
@@ -19582,7 +19628,16 @@ async function sendOfflineAction(text){
   if(ch){
     const chat = (state.chats || []).find(c => !c.isGroup && c.charId === ch.id) || null;
     const locNote = sc.locationName ? `当前见面地点：${sc.locationName}。若剧情中你们转移到了新地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:新地点名称|简短环境]。` : '若剧情中你们去了具体地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:地点名称|简短环境]。';
-    const offlineStylePrompt = `【线下】${sc.prompt || ''}\n${locNote}\n像真实相处一样自然接戏，用直接、白描、有生活质感的动作、神态细节与口语对话推进剧情，180字内。\n【视角与文风要求】\n1) 必须直面用户（用第一人称“我”自称、用第二人称“你”直接称呼对方），严禁使用第三人称旁白或“他/她”来指代自己或用户；\n2) 避开令人厌烦的AI套路起首句：严禁以“空气中弥漫着……”“月光/阳光洒在……”“时间仿佛静止”“微微一笑/嘴角勾起一抹弧度”“听到你的话，我不禁……”等陈词滥调开头，也严禁在开头直接用自己的名字起手（如“游叔……”“沈……看着你”），直接切入当下的动作、眼神或开口说话；\n3) 台词与动作穿插自然：不要把台词永远塞在整段话的最后一句！让台词自然穿插在动作之前、之中或独立成句，用口语化、有呼吸感与潜台词的表达提升人物档次；\n4) 戒断“否定式类比与虚设排比”：严禁频繁使用“不是……而是……”“与其说……不如说……”“没有……没有……只有/只是……”“仿佛……却又不像……”等套路句式；\n5) 禁止导游式抛选项：不要每轮结尾都刻意留“你是打算A还是B？”的封闭式选择缺口，请按你自身性格的主见与惯性自然行动或接话。`;
+    const wordTier = state.offlineWordTier || '500-800';
+  const maxTokOffline = (wordTier === '1500-2000' || wordTier === 'auto') ? 4096 : (wordTier === '800-1200' ? 2800 : 2000);
+  const wordCountRule = wordTier === 'auto'
+    ? '字数由你根据当前剧情张力、互动节奏自行判断（在 500-800字、800-1200字、1500-2000字 三个档位中灵活选用最合适的一档）'
+    : `字数严格控制在 ${wordTier} 字区间`;
+  const hasCharRepliedBefore = (sc.messages || []).some(m => m && m.role === 'char');
+  const firstTurnBoost = !hasCharRepliedBefore
+    ? `\n【线下首轮强纠偏】这是线下面对面相处的开场第一轮！严禁只输出干巴巴的台词或微信聊天体！如果此前线上聊天没有铺垫具体的见面过程，请由你自行自然脑补、扩容并合理编排当下的见面契机、环境氛围与站位动作，直接用小说/剧本式的五感与动作描写铺开入戏！`
+    : '';
+  const offlineStylePrompt = `【线下模式（面对面相处，非线上聊天）】${sc.prompt || ''}\n${locNote}${firstTurnBoost}\n请以小说/剧本式的面对面互动来写，**不要写成干巴巴的一堆纯对话**：必须包含具体的肢体动作、眼神交流、声音质感、环境光影与五感细节（视觉、听觉、触觉、嗅觉等）描写，让画面真实可感，${wordCountRule}。严禁使用线上微信聊天的“|||”多气泡分隔符，也不要使用任何线上聊天方括号指令。\n【视角与文风要求】\n1) 人称规范：旁白描写必须使用第三人称来写角色（用角色名字${ch?.name ? `“${ch.name}”` : ''}），用第二人称“你”来指代用户；只有角色开口说话的台词里才可以用第一人称“我”自称；\n2) 避开令人厌烦的AI套路起首句：严禁以“空气中弥漫着……”“月光/阳光洒在……”“时间仿佛静止”“微微一笑/嘴角勾起一抹弧度”“听到你的话，我不禁……”等陈词滥调开头，也严禁在开头直接用自己的名字起手（如“${ch?.name || '角色'}……看着你”），直接切入当下的动作、眼神或开口说话；\n3) 台词与动作穿插自然：不要把台词永远塞在整段话的最后一句！让台词自然穿插在动作之前、之中或独立成句，用口语化、有呼吸感与潜台词的表达提升人物档次；\n4) 戒断“否定式类比与虚设排比”：严禁频繁使用“不是……而是……”“与其说……不如说……”“没有……没有……只有/只是……”“仿佛……却又不像……”等套路句式；\n5) 禁止导游式抛选项：不要每轮结尾都刻意留“你是打算A还是B？”的封闭式选择缺口，请按你自身性格的主见与惯性自然行动或接话。`;
     const sys = buildSystemPrompt(ch, user, {
       loreScope: 'offline',
       text: offlineStylePrompt,
@@ -19591,17 +19646,32 @@ async function sendOfflineAction(text){
     });
     const history = sc.messages.filter(m => m.role === 'char' || m.role === 'user').slice(-16)
       .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content }));
-    const aiRes = await callAIWithStatus(sys, history, 1200, { modelOverride: chat?.modelOverride || '' });
-    reply = aiRes.ok ? aiRes.text : `[回复异常] ${aiRes.error}`;
-    const offLocM = reply.match(/\[OFFLINE_LOC:([^\]]+)\]/i);
-    if(offLocM){
-      const ps = offLocM[1].split('|').map(x => x.trim());
-      if(ps[0]){
-        sc.locationName = ps[0];
-        sc.title = `线下 · ${ps[0]}`;
-        updateCharMapLocation(ch, ps[0], ps[1] || '线下同行中');
+    sc.replying = true;
+    sc._abortRequested = false;
+    sc._abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    renderOffline();
+    try{
+      const aiRes = await callAIWithStatus(sys, history, maxTokOffline, { modelOverride: chat?.modelOverride || '', signal: sc._abortCtrl?.signal });
+      reply = aiRes.ok ? aiRes.text : (sc._abortRequested ? '' : `[回复异常] ${aiRes.error}`);
+      if(!reply && sc._abortRequested){
+        sc.replying = false;
+        renderOffline();
+        return;
       }
-      reply = reply.replace(/\[OFFLINE_LOC:[^\]]+\]/gi, '').trim();
+      const offLocM = reply.match(/\[OFFLINE_LOC:([^\]]+)\]/i);
+      if(offLocM){
+        const ps = offLocM[1].split('|').map(x => x.trim());
+        if(ps[0]){
+          sc.locationName = ps[0];
+          sc.title = `线下 · ${ps[0]}`;
+          updateCharMapLocation(ch, ps[0], ps[1] || '线下同行中');
+        }
+        reply = reply.replace(/\[OFFLINE_LOC:[^\]]+\]/gi, '').trim();
+      }
+      reply = reply.replace(/\s*\|\|\|+\s*/g, '\n').trim();
+    }finally{
+      sc.replying = false;
+      sc._abortCtrl = null;
     }
   }
   sc.messages.push({ role:'char', content: reply || '[回复异常] 未找到角色', time: nowHM() });
