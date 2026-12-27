@@ -15957,7 +15957,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     const linkM = seg.match(/^\[LINK:([^\]]+)\]$/i);
     const fileM = seg.match(/^\[FILE:([^\]]+)\]$/i);
     const stkM = seg.match(/^(?:([^：:\n]{1,18})[：:]\s*)?\[STICKER:([^\]]+)\]$/i);
-    const voiceM = seg.match(/^\[VOICEMSG:([^\]]+)\]$/i);
+    const voiceM = seg.match(/^\[VOICEMSG[:：]\s*([^\]]+)\]$/i);
     const rpM = seg.match(/^\[REDPACKET:([^\]]+)\]$/i);
     const grpRpM = seg.match(/^\[GROUP_RP:([^\]]+)\]$/i);
     const grpSysM = seg.match(/^\[GROUP_SYS:([^\]]+)\]$/i);
@@ -32238,7 +32238,7 @@ async function processDueScheduledTasks(){
       let firstPreview = '';
       parts.forEach(part => {
         const cm = part.match(/^\[CALLME:([^\]]+)\]$/i);
-        const vm = part.match(/^\[VOICEMSG:([^\]]+)\]$/i);
+        const vm = part.match(/^\[VOICEMSG[:：]\s*([^\]]+)\]$/i);
         const sm = part.match(/^\[SET_MOOD:([^\]]+)\]$/i);
         if(sm){
           const newMood = sm[1].trim().slice(0, 14);
