@@ -5729,7 +5729,8 @@ function showView(view, opts = {}){
   }
   $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === view));
   const content = $('#content');
-  if(!opts.keepScroll && content) content.scrollTop = 0;
+  content.classList.toggle('chat-mode', view === 'chat');
+  if(!opts.keepScroll && content && view !== 'chat') content.scrollTop = 0;
   syncViewTopWhisper(view);
   $('#dockWrap').style.display = view === 'chat' ? 'none' : '';
   requestAnimationFrame(() => { applyCustomCss(); });
