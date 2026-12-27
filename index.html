@@ -15175,11 +15175,12 @@ async function triggerCharReplyByLongPress(){
 
 async function generateImageWithAPI(promptText, chat = null){
   const cs = getChatSettingsFor(chat || getActiveChat());
-  const customUrl = (cs.imgApiUrl || '').trim();
-  const customKey = (cs.imgApiKey || '').trim();
+  const activeImgProf = (state.imgProfiles || []).find(im => im && im.id === state.activeImgProfileId) || (state.imgProfiles || [])[0] || null;
+  const customUrl = (cs.imgApiUrl || activeImgProf?.url || '').trim();
+  const customKey = (cs.imgApiKey || activeImgProf?.key || '').trim();
   const useUrl = customUrl || (state.api?.url || '').trim();
   const useKey = customKey || (state.api?.key || '').trim();
-  const imgModel = (cs.imgModel || 'dall-e-3').trim();
+  const imgModel = (cs.imgModel || activeImgProf?.model || 'dall-e-3').trim();
 
   if(!useUrl || !useKey){
     return { ok: false, reason: '当前未配置接口 Endpoint 或 API Key，无法调用生图接口。' };
