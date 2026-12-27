@@ -6893,13 +6893,14 @@ async function transcribeAudioDataUrlWithWhisper(dataUrl, apiCfg, signal){
 }
 
 async function callAIWithStatus(system, messages, maxTokens = 1000, opts = {}){
-  setGlobalGenerating(true);
-  try{
-    return await callAI(system, messages, maxTokens, { forceBg: true, ...opts });
-  }finally{
-    setGlobalGenerating(false);
+  opts = { forceBg: true, ...opts };
+  const apiCfg = resolveChatApiConfig(opts);
+  if(!apiCfg.url || !apiCfg.key){
+    const msg = '接口未配置：请先前往「设置 → 接口」填写 Endpoint 与 API Key';
+    addOpLog('WARN', '对话请求未发起', msg);
+    if(!opts.silentNoApiModal) notifyMissingApiModal(msg);
+    return { ok: false, text: '', error: msg };
   }
-}
   const targetUrl = resolveChatEndpoint(apiCfg.url);
   const cleanMsgs = Array.isArray(messages) ? messages.filter(m => m && m.role && m.content !== undefined).map(m => ({ role: m.role, content: m.content })) : [];
   if(!cleanMsgs.length || cleanMsgs[cleanMsgs.length - 1].role !== 'user'){
@@ -15183,11 +15184,17 @@ async function generateImageWithAPI(promptText, chat = null){
   if(!useUrl || !useKey){
     return { ok: false, reason: '当前未配置接口 Endpoint 或 API Key，无法调用生图接口。' };
   }
-  let endpoint = useUrl;
-  if(!customUrl){
-    let base = useUrl.replace(/\/+$/, '');
-    base = base.replace(/\/chat\/completions$/i, '').replace(/\/completions$/i, '').replace(/\/responses$/i, '');
-    endpoint = base.endsWith('/images/generations') ? base : `${base}/images/generations`;
+  const cleanUrl = useUrl.replace(/\/+$/, '');
+  let endpoint = cleanUrl;
+  if(/\/(images\/generations|generations)$/i.test(cleanUrl)){
+    endpoint = cleanUrl;
+  }else{
+    let base = cleanUrl.replace(/\/chat\/completions$/i, '').replace(/\/completions$/i, '').replace(/\/responses$/i, '');
+    if(/\/v\d+$/i.test(base)){
+      endpoint = `${base}/images/generations`;
+    }else{
+      endpoint = `${base}/v1/images/generations`;
+    }
   }
   try{
     const res = await fetch(endpoint, {
