@@ -30967,14 +30967,11 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
             cleanedItems++;
           }
         }
-        (c.messages || []).forEach(m => {
-          if(m && m.recalled){
-            if(m.image){ delete m.image; cleanedItems++; }
-            if(m.stickerImage){ delete m.stickerImage; cleanedItems++; }
-            if(m.audioData){ delete m.audioData; cleanedItems++; }
-            if(m.filePreview && m.filePreview.length > 100){ m.filePreview = ''; cleanedItems++; }
-          }
-        });
+        if(Array.isArray(c.messages)){
+          const beforeLen = c.messages.length;
+          c.messages = c.messages.filter(m => !(m && m.recalled));
+          cleanedItems += (beforeLen - c.messages.length);
+        }
       });
 
       // 3. 清理资源库搜索缓存与超长网页正文快照
