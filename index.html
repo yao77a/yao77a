@@ -11266,7 +11266,7 @@ function renderHomeCharCards(){
           <span style="font-size:10px;letter-spacing:2px;color:var(--ink-3);font-family:ui-monospace,monospace;">MIND THEATER</span>
           <button type="button" class="bare-icon-act" id="homeMindPlayBtn" title="生成幻想" aria-label="生成幻想"><svg viewBox="0 0 24 24"><path d="M10 3l1.4 4.1L15.5 8.5l-4.1 1.4L10 14l-1.4-4.1L4.5 8.5l4.1-1.4z"/><path d="M17.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></button>
         </div>
-        <div id="homeMindLinesBox" style="display:flex;flex-direction:column;gap:10px;max-height:125px;overflow-y:auto;padding-right:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;">
+        <div id="homeMindLinesBox" style="display:flex;flex-direction:column;gap:10px;max-height:165px;overflow-y:auto;padding-right:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;">
           ${lines.map((ln, idx) => ln.side === 'left' ? `
             <div class="mind-line-row">
               <div class="mind-bar-dotted"></div>
@@ -11306,7 +11306,19 @@ function renderHomeCharCards(){
       playBtn.disabled = true; playBtn.style.opacity = '.45';
       try{
         const uName = getCurrentUser()?.name || '你';
-        const sys = `你是角色「${ch.name}」。请生成一段你的脑内小剧场，可以是独白，也可以是你自己扮演自己和别人对话。整体内容一次至少 300～500 字，细腻有画面感。严格返回 JSON 数组：[{"side":"right","name":"${ch.name}","text":"..."},{"side":"left","name":"脑海里的${uName}","text":"..."}]`;
+        const recentCtx = (getOrCreateChat(ch.id)?.messages || []).slice(-6).map(m => `${m.role === 'user' ? uName : ch.name}：${String(m.content || '').slice(0, 60)}`).join('\n');
+        const mindTypes = [
+          '【脑内开庭】理智与冲动/偏心在脑海里当庭对质，争论该不该主动联系或怎么回应对方',
+          '【手偶小剧场】在心里或手里用两个小手偶分别扮演自己和对方，一本正经地排练对话',
+          '【多面人格会议】冷静派、嘴硬派、委屈派等几个念头凑在一起开小会，七嘴八舌复盘刚才的互动',
+          '【深夜电台独白】假装自己是深夜电台主播，把对对方的惦记和心事当成匿名听众来信慢慢读出来',
+          '【见面情景彩排】在脑海里提前预演下次见面或发消息时，对方会是什么表情、自己要怎么接话',
+          '【记忆倒带重放】在脑海里把刚才或之前某个相处瞬间一帧帧倒带回放，一边看一边悄悄点评当时的反应',
+          '【未发送草稿箱】假装正在写一封绝对不会寄出的信或长消息，写完又删、删了又改，全是没说出口的心里话',
+          '【生活小剧场旁白】给自己此刻正在做的日常小事配上温柔又有点好笑的纪录片旁白，顺便夹带对对方的想念'
+        ];
+        const pickedType = mindTypes[Math.floor(Math.random() * mindTypes.length)];
+        const sys = `你是角色「${ch.name}」（身份/人设：${ch.role || '日常'}；性格：${ch.persona || '自然真实'}；与${uName}的关系：${ch.relationToUser || '亲近之人'}）。\n请紧扣你的人设与你们最近的日常互动，生成一段你此时此刻的脑内小剧场。\n【本次剧场形式参考】${pickedType}。\n【范围要求】必须贴合你们的现实生活与性格，不要出现毫无关联的科幻/奇幻/玄幻或离谱脑洞；聚焦于想念、复盘刚才的对话、偷偷期待见面、日常小事或未说出口的心事。整体内容一次至少 300～500 字，细腻有画面感。\n${recentCtx ? `最近聊天参考：\n${recentCtx}\n` : ''}严格返回 JSON 数组：[{"side":"right","name":"${ch.name}","text":"..."},{"side":"left","name":"脑海里的${uName}","text":"..."}]`;
         const res = await callAIWithStatus(sys, [{ role: 'user', content: '开始你的脑内小剧场。' }], 850, { skipAutoTranslate: true });
         const rawText = (res && typeof res === 'object') ? (res.text || '') : String(res || '');
         if(res && typeof res === 'object' && !res.ok && !rawText){
