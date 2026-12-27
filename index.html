@@ -3893,6 +3893,27 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const html = document.documentElement;
 const LS_KEY = 'rp_phone_v10';
 
+function safeParseAIJson(raw, preferArray = false){
+  const s = String(raw || '').replace(/```(?:json)?\s*([\s\S]*?)```/gi, '$1').trim();
+  if(!s) return null;
+  const tryParse = (str) => {
+    try{ return JSON.parse(str); }catch(_){}
+    try{ return JSON.parse(str.replace(/,\s*([}\]])/g, '$1')); }catch(_){}
+    return null;
+  };
+  const direct = tryParse(s);
+  if(direct) return direct;
+  const patterns = preferArray ? [/\[[\s\S]*\]/, /\{[\s\S]*\}/] : [/\{[\s\S]*\}/, /\[[\s\S]*\]/];
+  for(const re of patterns){
+    const m = s.match(re);
+    if(m){
+      const parsed = tryParse(m[0]);
+      if(parsed) return parsed;
+    }
+  }
+  return null;
+}
+
 const clone = o => JSON.parse(JSON.stringify(o));
 const uid = p => p + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36);
 const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -11199,8 +11220,9 @@ async function generateCharMindTheater(ch){
     const u = getCurrentUser();
     const sys = `你是角色「${ch.name}」。请以第一人称内心独白/脑内小剧场的形式，写一段此时此刻你脑子里正在幻想或悄悄惦记的小画面（60~120字，细腻有画面感，不要用括号解释）。`;
     const prompt = `对方是「${u?.name || '我'}」。请结合你的性格（${ch.role || '日常'}）写一段此刻的脑内小剧场。`;
-    const txt = await callAIWithStatus(sys, [{ role: 'user', content: prompt }], 220, { skipAutoTranslate: true });
-    if(txt){
+    const res = await callAIWithStatus(sys, [{ role: 'user', content: prompt }], 220, { skipAutoTranslate: true });
+    const txt = (res && typeof res === 'object') ? (res.text || '') : String(res || '');
+    if(txt && txt.trim()){
       if(!Array.isArray(state.charLife.mindTheater)) state.charLife.mindTheater = [];
       state.charLife.mindTheater = state.charLife.mindTheater.filter(x => x.charId !== ch.id);
       state.charLife.mindTheater.unshift({ charId: ch.id, body: txt.trim(), time: `${monthDay()} ${nowHM()}` });
@@ -11327,12 +11349,19 @@ function renderHomeCharCards(){
           toast(res.error || '生成失败');
           return;
         }
-        const m = rawText.match(/\[[\s\S]*\]/);
-        if(m){
-          const parsed = JSON.parse(m[0]);
+        const parsed = safeParseAIJson(rawText, true);
+        if(Array.isArray(parsed) && parsed.length){
           if(!Array.isArray(state.charLife.mindTheater)) state.charLife.mindTheater = [];
           state.charLife.mindTheater = state.charLife.mindTheater.filter(x => x.charId !== ch.id);
           state.charLife.mindTheater.unshift({ charId: ch.id, lines: parsed, time: `${monthDay()} ${nowHM()}` });
+          saveState();
+          renderHomeCharCards();
+          toast('脑内小剧场已生成');
+        }else if(rawText.trim()){
+          const fallbackLines = [{ side: 'right', name: ch.name, text: rawText.replace(/```[\s\S]*?```/g, '').trim() }];
+          if(!Array.isArray(state.charLife.mindTheater)) state.charLife.mindTheater = [];
+          state.charLife.mindTheater = state.charLife.mindTheater.filter(x => x.charId !== ch.id);
+          state.charLife.mindTheater.unshift({ charId: ch.id, lines: fallbackLines, time: `${monthDay()} ${nowHM()}` });
           saveState();
           renderHomeCharCards();
           toast('脑内小剧场已生成');
@@ -11523,10 +11552,14 @@ function renderHomeCharCards(){
           toast(res.error || '生成失败');
           return;
         }
-        const m = rawText.match(/\{[\s\S]*\}/);
-        if(m){
-          const parsed = JSON.parse(m[0]);
+        const parsed = safeParseAIJson(rawText, false);
+        if(parsed && typeof parsed === 'object'){
           state.dailyPush = { date: todayKey, title: parsed.title || '今日拾光', body: parsed.body || '', imgPrompt: parsed.imgPrompt || '' };
+          saveState();
+          renderHomeCharCards();
+          toast('每日推送已生成');
+        }else if(rawText.trim()){
+          state.dailyPush = { date: todayKey, title: '今日拾光', body: rawText.replace(/```[\s\S]*?```/g, '').trim().slice(0, 80), imgPrompt: '' };
           saveState();
           renderHomeCharCards();
           toast('每日推送已生成');
@@ -18181,17 +18214,13 @@ function openMiniGameModal(chat){
       genPrompt = `请为群聊里的 ${playersList.join('、')} 随机分配一局「狼人杀」身份（至少有1~2名狼人，其余为预言家/女巫/村民，尽量凑出有趣局面）。严格返回纯 JSON：{"title":"群聊狼人杀","myRole":"分配给${userName}的身份(如：预言家/狼人/女巫/村民)","players":[{"name":"${playersList[0]}","role":"身份"},...],"openingNarration":"开局氛围开场白(30字内)"}`;
     }
 
-    const res = await callAIWithStatus('你是客观独立的桌游/推理出题引擎，严格按要求分出公开区与答案区并只输出纯 JSON。', [{ role:'user', content: `开一局${kw}` }], 850, { skipAutoTranslate: true });
+    const res = await callAIWithStatus('你是客观独立的桌游/推理出题引擎，严格按要求分出公开区与答案区并只输出纯 JSON。', [{ role:'user', content: genPrompt }], 1200, { skipAutoTranslate: true });
     btn.classList.remove('spin'); btn.disabled = false;
     if(!res.ok){
       stage.innerHTML = `<div class="muted" style="padding:14px 4px;text-align:center;">开局失败：${escapeHtml(res.error)}</div>`;
       return;
     }
-    let obj = null;
-    try{
-      const m = res.text.match(/\{[\s\S]*\}/);
-      if(m) obj = JSON.parse(m[0]);
-    }catch(_){}
+    const obj = safeParseAIJson(res.text, false);
     if(!obj){
       stage.innerHTML = `<div class="muted" style="padding:14px 4px;text-align:center;">出题解析失败，请再试一次</div>`;
       return;
