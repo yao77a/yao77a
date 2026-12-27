@@ -32843,10 +32843,13 @@ function ensureDaytimeAutoPlanForChat(chat, d = new Date()){
   }
   candidates.sort((a, b) => a - b);
   const hitSlots = [];
+  const initNow = d.getTime();
   candidates.forEach(t => {
+    // 初次生成今天计划时，已经过去的时间点直接标为 done，避免刚切到「全天」就把今天早些时候的槽位全补发一遍
+    const isPast = t < initNow - 60000;
     const prob = 0.25 + Math.random() * 0.5; // 每个候选点 25%~75% 动态随机概率
     if(Math.random() < prob){
-      hitSlots.push({ targetTime: t, prob: Number(prob.toFixed(2)), done: false });
+      hitSlots.push({ targetTime: t, prob: Number(prob.toFixed(2)), done: isPast });
     }
   });
   chat._daytimeAutoPlan = { date: win.dateKey, slots: hitSlots };
