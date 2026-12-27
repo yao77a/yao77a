@@ -14688,6 +14688,8 @@ function renderChat(){
       }
       if(txtEl) txtEl.style.display = txtEl.style.display === 'none' ? 'block' : 'none';
       if(msgObj && msgObj.role === 'user') return;
+      const cCfg = getChatSettingsFor(chat);
+      if(!cCfg.voiceChat) return;
       el.classList.add('playing');
       await speakCharVoice(ch, txtEl ? txtEl.textContent : '');
       setTimeout(() => el.classList.remove('playing'), 1600);
@@ -16246,7 +16248,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
       }
       return;
     }
-    if(voiceM && chatCfg.voiceChat){
+    if(voiceM){
       chat.messages.push({ id: uid('m'), role:'assistant', type:'voicemsg', content: voiceM[1].trim(), ts: Date.now(), time: msgHM() });
     }else if(grpSysM){
       chat.messages.push({ id: uid('m'), role:'system', type:'system', content: grpSysM[1].trim(), time: msgHM() });
