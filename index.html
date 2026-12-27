@@ -3042,6 +3042,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
       </div>
       <div id="charphoneBody"></div>
       <div id="charphoneCalHost" style="margin-top:14px;"></div>
+      <div style="text-align:center;padding:12px 0 6px;font-size:10px;letter-spacing:1.8px;color:var(--ink-3);font-family:'Songti SC',Georgia,serif;opacity:.65;">静かな夜に、小さな秘密を · Whisper in the moonlight</div>
     </section>
 
     <section class="view" data-view="charlife">
@@ -3078,6 +3079,7 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
       </div>
       <div class="caps" id="archiveCaps" style="display:flex;gap:7px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none;padding-bottom:2px;"></div>
       <div class="archive-box" id="archiveBox"></div>
+      <div style="text-align:center;padding:10px 0 4px;font-size:10px;letter-spacing:1.6px;color:var(--ink-3);font-family:'Songti SC',Georgia,serif;opacity:.6;">記憶の断片 · Fragments of Us</div>
     </section>
 
     <section class="view" data-view="lorebook">
@@ -3936,21 +3938,46 @@ function safeParseAIJson(raw, preferArray = false){
   return null;
 }
 
+function getCharDailyPhase(c){
+  if(!c) return 'free';
+  const hr = new Date().getHours();
+  const profileStr = `${c.persona || ''} ${c.role || ''} ${c.relationToUser || ''} ${c.likes || ''}`;
+  const isNightOwl = /夜猫|熬夜|失眠|通宵|深夜/.test(profileStr);
+  const isWorker = /上班|职员|医生|老师|律师|工程师|经理|老板|警察|社畜|打工人|公务员|在职/.test(profileStr);
+  const isStudent = /学生|高中|大学|研究生|备考|高三/.test(profileStr);
+  // 1. 生理睡眠时段（约 7~8 小时，夜猫子后移）
+  if(isNightOwl ? (hr >= 2 && hr < 10) : (hr >= 0 && hr < 7)) return 'sleep';
+  // 2. 通勤/碎片时段（早晚约 3.5% 交通权重）
+  if((isWorker || isStudent) && (hr === 8 || hr === 18)) return 'commute';
+  // 3. 工作/学习核心时段
+  if(isWorker && ((hr >= 9 && hr < 12) || (hr >= 14 && hr < 18))) return 'work';
+  if(isStudent && ((hr >= 8 && hr < 12) || (hr >= 14 && hr < 17))) return 'study';
+  // 4. 其余为自由支配 / 休闲社交时段
+  return 'free';
+}
+
 function isCharBusyAway(c, basePeekChance = 0){
   if(!c) return false;
-  if(Number(c.busyUntil || 0) > Date.now()){
+  const now = Date.now();
+  const hasExplicitBusy = Number(c.busyUntil || 0) > now;
+  const phase = getCharDailyPhase(c);
+  const inScheduleBusy = (phase === 'sleep' || phase === 'work' || phase === 'study');
+  if(!hasExplicitBusy && c.busyUntil) c.busyUntil = 0;
+
+  if(hasExplicitBusy || inScheduleBusy){
     if(basePeekChance > 0){
       const profileStr = `${c.persona || ''} ${c.role || ''} ${c.relationToUser || ''} ${c.likes || ''}`;
       let bonus = 0;
       if(/喜欢|暗恋|暧昧|恋人|情侣|对象|粘人|秒回|宠|偏爱|在意/.test(profileStr)) bonus += 0.22;
       if(/手机|网瘾|夜猫|刷|二次元|游戏|宅/.test(profileStr)) bonus += 0.18;
       if(/空闲|自由|清闲|摸鱼|无业|学生|寒假|暑假/.test(profileStr)) bonus += 0.15;
-      const finalChance = Math.min(0.85, basePeekChance + bonus);
+      // 睡眠时段大幅压低主动冒泡概率，工作/学习时段适度保留摸鱼看手机概率
+      const phaseFactor = phase === 'sleep' ? 0.25 : (hasExplicitBusy ? 1 : 0.65);
+      const finalChance = Math.min(0.85, (basePeekChance + bonus) * phaseFactor);
       if(Math.random() < finalChance) return false;
     }
     return true;
   }
-  if(c.busyUntil){ c.busyUntil = 0; }
   return false;
 }
 
@@ -5642,6 +5669,43 @@ function updateUnreadBadges(){
   if(sb) sb.classList.toggle('show', (state.unread.sms || 0) > 0);
 }
 
+const VIEW_TOP_WHISPERS = {
+  home: '今日という日が、やさしい記憶になりますように · Gentle Moments',
+  messages: '言葉のすき間に、小さな鼓動 · Unspoken Echoes',
+  offline: '同じ空気の中で、時間がほどける · Side by Side',
+  charphone: '静かな夜に、小さな秘密を · Whisper in the Moonlight',
+  storage: '世界のかたちを、そっと整える · Quiet Settings',
+  archive: '記憶の断片を、大切に · Fragments of Us',
+  lorebook: '物語の余白に、ルールを · Chronicles & Lore',
+  music: '耳元に溶ける、夜のメロディ · Midnight Resonance',
+  apps: '指先から広がる、小さな世界 · Pocket Universe',
+  moments: '切り取った光と、誰かの気配 · Glimpses of Today',
+  ins: '一瞬のきらめきを、ここに · Captured Frames',
+  album: 'ポケットの中の、宝物 · Little Keepsakes',
+  pet: 'そばにいる、小さなぬくもり · Tiny Companion',
+  fanfic: 'ページをめくるたび、夢の続き · Unfinished Stories',
+  mapapp: '歩いた跡が、地図になる · Footprints & Trails',
+  wallet: '日々の小さな記録と、安心 · Daily Ledger',
+  search: '探しているのは、どんな言葉？ · Wandering Thoughts'
+};
+function syncViewTopWhisper(view){
+  const content = $('#content');
+  if(!content) return;
+  let el = $('#viewTopWhisper');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'viewTopWhisper';
+    el.style.cssText = 'text-align:center;padding:2px 12px 6px;font-size:9.5px;letter-spacing:1.4px;color:var(--ink-3);font-family:"Songti SC",Georgia,serif;font-style:italic;opacity:.62;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+    content.prepend(el);
+  }
+  if(view === 'chat' || !VIEW_TOP_WHISPERS[view]){
+    el.style.display = 'none';
+  }else{
+    el.textContent = VIEW_TOP_WHISPERS[view];
+    el.style.display = '';
+  }
+}
+
 function showView(view, opts = {}){
   if(view === 'chat' && !getActiveChat()){
     if(!state.activeChatId && state.chats[0]) state.activeChatId = state.chats[0].id;
@@ -5666,6 +5730,7 @@ function showView(view, opts = {}){
   $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === view));
   const content = $('#content');
   content.classList.toggle('chat-mode', view === 'chat');
+  syncViewTopWhisper(view);
   $('#dockWrap').style.display = view === 'chat' ? 'none' : '';
   requestAnimationFrame(() => { applyCustomCss(); });
 
@@ -5713,6 +5778,7 @@ function showView(view, opts = {}){
   if(view === 'charlife') renderCharlife();
   if(view === 'charphone'){
     renderCharphoneView();
+    if(typeof renderNavAvatar === 'function') renderNavAvatar();
   }
   if(view === 'archive') renderArchive();
   if(view === 'lorebook') renderLore();
@@ -5757,7 +5823,7 @@ function updateNavAvatar(){
     entity = state.archiveTab === 'char'
       ? getChar(state.archiveSelectedCharId)
       : state.userMasks.find(u => u.id === state.archiveSelectedUserId);
-  }else if(currentView === 'charlife' || currentView === 'home' || currentView === 'offline' || currentView === 'lore' || currentView === 'lorebook'){
+  }else if(currentView === 'charphone' || currentView === 'charlife' || currentView === 'home' || currentView === 'offline' || currentView === 'lore' || currentView === 'lorebook'){
     if(currentView === 'offline' && state.offlineScene) entity = getChar(state.offlineScene.charId);
     else entity = getCurrentLifeChar() || getCurrentUser();
   }
