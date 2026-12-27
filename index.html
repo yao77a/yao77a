@@ -6893,13 +6893,13 @@ async function transcribeAudioDataUrlWithWhisper(dataUrl, apiCfg, signal){
 }
 
 async function callAIWithStatus(system, messages, maxTokens = 1000, opts = {}){
-  const apiCfg = resolveChatApiConfig(opts);
-  if(!apiCfg.url || !apiCfg.key){
-    const msg = '接口未配置：请先前往「设置 → 接口」填写 Endpoint 与 API Key';
-    addOpLog('WARN', '对话请求未发起', msg);
-    if(!opts.silentNoApiModal) notifyMissingApiModal(msg);
-    return { ok: false, text: '', error: msg };
+  setGlobalGenerating(true);
+  try{
+    return await callAI(system, messages, maxTokens, { forceBg: true, ...opts });
+  }finally{
+    setGlobalGenerating(false);
   }
+}
   const targetUrl = resolveChatEndpoint(apiCfg.url);
   const cleanMsgs = Array.isArray(messages) ? messages.filter(m => m && m.role && m.content !== undefined).map(m => ({ role: m.role, content: m.content })) : [];
   if(!cleanMsgs.length || cleanMsgs[cleanMsgs.length - 1].role !== 'user'){
@@ -29755,7 +29755,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         buildSystemPrompt(leadCh, curUser, { text: batchPrompt, loreScope: 'moment', skipChatNpcWorld: true }),
         [{ role: 'user', content: `刷新 ${targetCount} 条朋友圈动态` }],
         maxTok,
-        { skipAutoTranslate: false }
+        { skipAutoTranslate: false, forceBg: true }
       );
       const newItems = [];
       let myReactCount = 0;
@@ -29764,8 +29764,9 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         try{
           let arr = null;
           let reacts = [];
-          const objM = res.text.match(/\{[\s\S]*\}/);
-          const arrM = res.text.match(/\[[\s\S]*\]/);
+          const cleanJsonText = String(res.text || '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+          const objM = cleanJsonText.match(/\{[\s\S]*\}/);
+          const arrM = cleanJsonText.match(/\[[\s\S]*\]/);
           if(objM){
             try{
               const root = JSON.parse(objM[0]);
@@ -29860,7 +29861,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
           }
         }
         saveState();
-        renderMoments();
+        if(currentView === 'moments') renderMoments();
         if(firstReactNotice){
           showPushNotification('朋友圈新互动', `${firstReactNotice.author} 评论了你：${firstReactNotice.text.slice(0, 40)}`, { onClick: () => showView('moments') });
         }else if(newItems.length){
@@ -29874,7 +29875,12 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         toast(myReactCount > 0 ? `已刷新 ${newItems.length} 条动态，收到 ${myReactCount} 条新互动` : `已刷新 ${newItems.length} 条动态`);
       }else{
         saveState();
-        renderMoments();
+        if(currentView === 'moments') renderMoments();
+        if(!res || !res.ok){
+          toast(res?.error || '朋友圈刷新失败，请检查模型配置或网络');
+        }else{
+          toast('朋友圈未能解析出新动态，请重试');
+        }
       }
     }finally{
       btn.classList.remove('spin'); btn.disabled = false;
