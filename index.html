@@ -3936,6 +3936,24 @@ function safeParseAIJson(raw, preferArray = false){
   return null;
 }
 
+function isCharBusyAway(c, basePeekChance = 0){
+  if(!c) return false;
+  if(Number(c.busyUntil || 0) > Date.now()){
+    if(basePeekChance > 0){
+      const profileStr = `${c.persona || ''} ${c.role || ''} ${c.relationToUser || ''} ${c.likes || ''}`;
+      let bonus = 0;
+      if(/喜欢|暗恋|暧昧|恋人|情侣|对象|粘人|秒回|宠|偏爱|在意/.test(profileStr)) bonus += 0.22;
+      if(/手机|网瘾|夜猫|刷|二次元|游戏|宅/.test(profileStr)) bonus += 0.18;
+      if(/空闲|自由|清闲|摸鱼|无业|学生|寒假|暑假/.test(profileStr)) bonus += 0.15;
+      const finalChance = Math.min(0.85, basePeekChance + bonus);
+      if(Math.random() < finalChance) return false;
+    }
+    return true;
+  }
+  if(c.busyUntil){ c.busyUntil = 0; }
+  return false;
+}
+
 const clone = o => JSON.parse(JSON.stringify(o));
 const uid = p => p + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36);
 const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -7545,6 +7563,15 @@ function preserveMainScroll(renderFn){
   return res;
 }
 
+function randomPastMomentTime(){
+  const now = new Date();
+  const yStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0).getTime();
+  const ts = yStart + Math.floor(Math.random() * Math.max(60000, now.getTime() - yStart));
+  const d = new Date(ts);
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return d.getDate() === now.getDate() ? `今天 ${hm}` : `昨天 ${hm}`;
+}
+
 function renderMoments(){
   return preserveMainScroll(() => {
   const u = getCurrentUser();
@@ -7610,7 +7637,10 @@ function renderMoments(){
     el.querySelector('[data-act="like"]').onclick = () => {
       m.liked = !m.liked;
       m.likes = Math.max(0, (m.likes || 0) + (m.liked ? 1 : -1));
-      saveState(); renderMoments();
+      el.querySelector('[data-act="like"]').classList.toggle('liked', !!m.liked);
+      const likesRow = el.querySelector('.moment-likes-row');
+      if(likesRow) likesRow.textContent = m.likes ? `${m.likes} 人觉得很赞` : '';
+      saveState();
     };
     el.querySelector('[data-act="del"]').onclick = () => {
       askConfirm('确定删除这条朋友圈吗？', () => {
@@ -16594,6 +16624,28 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     const hasTurnSched = Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.batchId === turnBatchId);
     if(!hasTurnSched){
       const plainReply = String(aiRes?.text || '').replace(/\[[A-Z_]+:[^\]]*\]/g, '').trim();
+      const busyAwayRe = /(?:我|先)(?:先|去|要)?(?:睡会|睡一会|补个?觉|眯会|眯一会|打个?盹|小憩|先睡|去睡|睡觉了|去吃饭|先去吃|去忙了|先去忙|开会|上课|洗澡|冲个澡|开车|晚点回|等会回|一会回|过会找)|晚安/;
+      if(busyAwayRe.test(plainReply)){
+        let mins = 25;
+        const mMin = plainReply.match(/(\d+)\s*分钟/);
+        const mHr = plainReply.match(/(\d+)\s*小时/);
+        if(mHr) mins = Math.min(480, Math.max(30, Number(mHr[1]) * 60));
+        else if(mMin) mins = Math.min(180, Math.max(10, Number(mMin[1])));
+        else if(/先睡|去睡|睡觉了|晚安/.test(plainReply)) mins = 360;
+        else if(/补个?觉/.test(plainReply)) mins = 120;
+        else if(/睡会|睡一会|眯会|眯一会|打个?盹|小憩/.test(plainReply)) mins = 45;
+        else if(/开会|上课|去忙/.test(plainReply)) mins = 60;
+        else if(/吃饭|吃个饭|洗澡|冲个澡/.test(plainReply)) mins = 25;
+        ch.busyUntil = Date.now() + mins * 60 * 1000;
+        if(!Array.isArray(state.charLife.schedule)) state.charLife.schedule = [];
+        const endD = new Date(ch.busyUntil);
+        const hmStr = `${String(endD.getHours()).padStart(2, '0')}:${String(endD.getMinutes()).padStart(2, '0')}`;
+        state.charLife.schedule.unshift({
+          id: uid('sch'), charId: ch.id, date: dateISO(), time: hmStr,
+          title: /睡|觉|眯|盹|憩/.test(plainReply) ? '休息/小睡' : (/吃/.test(plainReply) ? '吃饭' : (/澡/.test(plainReply) ? '洗澡' : '忙碌中')),
+          note: `预计忙碌至 ${hmStr}`, done: false
+        });
+      }
       const promiseRe = /(等会|待会|一会儿|一会|过会|晚点|稍后|忙完|先去|去|等|洗|澡|吃|下班|下课|开完会|到家|回来|睡醒|明早|今晚|明天|\d+\s*(?:分钟|小时|秒)|半小时|半个钟头).{0,24}(?:来找你|出来找你|回去找你|找你|联系你|发消息|给你发|回你|叫你|喊你|打给你|打电话)/;
       if(promiseRe.test(plainReply)){
         const exprM = plainReply.match(/(\d+(?:\.\d+)?\s*(?:分钟|小时|秒)(?:后)?|半小时后?|半个钟头后?|(?:今晚|明早|明晚|明天|后天)?\s*\d{1,2}[:：]\d{2}|(?:今晚|明早|明晚|明天|后天)?\s*\d{1,2}\s*点(?:半|\d{1,2}分)?)/);
@@ -29569,6 +29621,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         return;
       }
 
+      if(isCharBusyAway(ch, 0.25)) return;
       const curUser = getCurrentUser();
       const myName = curUser?.name || '我';
       const myRecentMoments = (state.moments || [])
@@ -29684,7 +29737,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
                 loc: String(obj?.loc || '').trim().slice(0, 18),
                 visibleTo,
                 visibleToNames,
-                time: nowHM(),
+                time: randomPastMomentTime(),
                 likes: Number.isFinite(Number(obj?.likes)) ? Math.max(0, Math.min(99, parseInt(obj.likes, 10))) : Math.floor(Math.random() * 12),
                 liked: false,
                 comments: cmts.slice(0, cmtCap),
@@ -32345,7 +32398,8 @@ async function init(){
     const targetCh = chat.isGroup
       ? ((chat.memberIds || []).map(id => getChar(id)).find(Boolean) || getChar(chat.charId) || (chat.npcs || [])[0])
       : getChar(chat.charId);
-    if(!targetCh) return;
+    if(targetCh && isCharBusyAway(targetCh, 0.35)) return;
+  if(!targetCh) return;
     const now = Date.now();
     const rawMin = chatCfg.autoMessageMinMinutes;
     if(Number(rawMin) === -1) return; // 「全天」模式由 processDaytimeAutoBacklog 按随机时间点接管触发
@@ -32476,7 +32530,7 @@ async function init(){
       const cCh = getChar(chat.charId);
       const isBrokenRel = !cCh || cCh.blockedChat || cCh.contactDeleted || cCh.blockedByCharChat || cCh.charDeletedUser || cCh.blockedPhone || cCh.blockedSms || cCh.blockedIns || /决裂|拉黑|绝交|断联/.test(String(cCh.relationToUser || ''));
       if(isBrokenRel) return;
-      const isBusy = /忙|开会|上课|开车|洗澡|工作|加班|睡觉|休息中/.test(String(cCh.moodState || '')) || (Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.charId === cCh.id && t.status === 'pending' && Number(t.dueAt) > now));
+      const isBusy = isCharBusyAway(cCh, 0.30) || /忙|开会|上课|开车|洗澡|工作|加班|睡觉|休息中/.test(String(cCh.moodState || '')) || (Array.isArray(state.scheduledTasks) && state.scheduledTasks.some(t => t && t.charId === cCh.id && t.status === 'pending' && Number(t.dueAt) > now));
       if(isBusy){
         chat._fullDayFollowup.done = true;
         return;
