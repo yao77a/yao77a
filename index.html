@@ -7015,7 +7015,7 @@ async function callAIWithStatus(system, messages, maxTokens = 1000, opts = {}){
   const reqBody = {
     model: usedModel,
     temperature: tempVal,
-    max_tokens: effort === 'high' ? Math.max(maxTokens, 8192) : (effort === 'medium' ? Math.max(maxTokens, 4096) : Math.max(maxTokens, 2048)),
+    max_tokens: effort === 'high' ? Math.max(maxTokens, 16384) : Math.max(maxTokens, 8192),
     stream: useStream,
     messages: [{ role:'system', content: system || 'You are a helpful assistant.' }, ...cleanMsgs]
   };
@@ -21376,7 +21376,7 @@ async function callAIStream(system, messages, maxTokens = 800, onDelta = null, o
   const reqBody = {
     model: apiCfg.model || 'gpt-4o-mini',
     temperature: tempVal,
-    max_tokens: effort === 'high' ? Math.max(maxTokens, 4096) : Math.max(maxTokens, 2048),
+    max_tokens: effort === 'high' ? Math.max(maxTokens, 16384) : Math.max(maxTokens, 8192),
     stream: true,
     messages: [{ role:'system', content: system || 'You are a helpful assistant.' }, ...cleanMsgs]
   };
