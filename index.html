@@ -5571,6 +5571,23 @@ function buildCrossPlatformMemoryCtx(chat, ch, user){
   return `【跨平台真实记忆与信息边界】\n（原则：①你本人亲历的群聊、发过的动态/评论/回帖你清楚记得完整上下文；②公开的朋友圈、INS 帖子和论坛内容你有一定概率刷到，顺路时可自然提起，不用每轮都硬提；③短信、INS私信和“仅一人可见”的朋友圈绝对私密，绝不会流传到其他人那里。）\n` + blocks.join('\n');
 }
 
+function bindLongPress(el, onTrigger, delay = 450){
+  if(!el || typeof onTrigger !== 'function') return;
+  let pt = null;
+  const start = ev => {
+    if(pt) clearTimeout(pt);
+    pt = setTimeout(() => {
+      pt = null;
+      onTrigger(ev);
+    }, delay);
+  };
+  const cancel = () => { if(pt){ clearTimeout(pt); pt = null; } };
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup', cancel);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('pointercancel', cancel);
+}
+
 function createUserMsg(fields){
   const u = getCurrentUser();
   return {
@@ -6358,6 +6375,9 @@ function buildSystemPrompt(ch, user, extra = ''){
   const parts = [];
   const isOfflineMode = !!(extra && typeof extra === 'object' && extra.loreScope === 'offline');
   if(state.systemPrompt && state.systemPrompt.trim() && !isOfflineMode) parts.push(state.systemPrompt.trim());
+  if(ch){
+    parts.push(`【全局防 OOC 铁律】你必须始终严格贴合角色「${ch.name}」的性格、身份、说话习惯、情绪边界与人际关系行事。严禁为了迎合用户、凑热闹或推进系统功能而强行改变性格、说出不符合人设的话，或在不符合人物习惯的场合强行出场。`);
+  }
   if(state.cotEnabled && state.cotPrompt && state.cotPrompt.trim()) parts.push(`【思维链要求 (CoT)】\n${state.cotPrompt.trim()}`);
   const valOf = v => String(v || '').trim();
   if(ch){
@@ -8988,21 +9008,7 @@ function openInsPostDetailModal(postId){
       }, '删除');
     };
   };
-  const bindInsCmtLongPress = (el, idx, ridx = -1) => {
-    let pt = null;
-    const start = () => {
-      if(pt) clearTimeout(pt);
-      pt = setTimeout(() => {
-        pt = null;
-        openInsCmtActionMenu(idx, ridx);
-      }, 450);
-    };
-    const cancel = () => { if(pt){ clearTimeout(pt); pt = null; } };
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', cancel);
-    el.addEventListener('pointerleave', cancel);
-    el.addEventListener('pointercancel', cancel);
-  };
+  const bindInsCmtLongPress = (el, idx, ridx = -1) => bindLongPress(el, () => openInsCmtActionMenu(idx, ridx), 450);
   $$('#modal .ins-cmt-row').forEach(row => {
     const idx = +row.dataset.cmtidx;
     bindInsCmtLongPress(row, idx, -1);
@@ -9240,7 +9246,7 @@ async function generateRandomInsContent(targetChar = null){
             if(obj?.caption){
               ins.posts.unshift({
                 id: uid('insp'), authorId: targetChar.id, authorName: targetChar.name,
-                caption: obj.caption, image: '', loc: obj.loc || '', time: nowHM(),
+                caption: obj.caption, image: '', loc: obj.loc || '', time: randomPastInsTime(),
                 likes: Number.isFinite(Number(obj.likes)) ? Math.max(0, Math.round(Number(obj.likes))) : (8 + Math.floor(Math.random()*65)), liked: false,
                 comments: normalizeInsComments(obj.comments, obj.comment, '路过网友')
               });
@@ -11519,18 +11525,32 @@ function renderHomeCharCards(){
         </div>
       </div>
     `;
-    const targets = mindHost.querySelectorAll('.mind-type-target');
-    targets.forEach((el, idx) => {
-      const full = el.dataset.full || '';
-      let pos = 0;
-      setTimeout(() => {
-        const timer = setInterval(() => {
-          pos++;
-          el.textContent = full.slice(0, pos);
-          if(pos >= full.length) clearInterval(timer);
-        }, 28);
-      }, idx * 380);
+    const targets = Array.from(mindHost.querySelectorAll('.mind-type-target'));
+    const rows = Array.from(mindHost.querySelectorAll('.mind-line-row'));
+    rows.forEach((r, i) => {
+      if(r.classList.contains('right')) r.style.textAlign = 'right';
+      if(i > 0) r.style.display = 'none';
     });
+    const runTypewriter = (idx) => {
+      if(idx >= targets.length) return;
+      const row = rows[idx];
+      if(row) row.style.display = '';
+      const el = targets[idx];
+      const full = el.dataset.full || '';
+      if(!full){ runTypewriter(idx + 1); return; }
+      let pos = 0;
+      const box = $('#homeMindLinesBox');
+      const timer = setInterval(() => {
+        pos++;
+        el.textContent = full.slice(0, pos);
+        if(box) box.scrollTop = box.scrollHeight;
+        if(pos >= full.length){
+          clearInterval(timer);
+          setTimeout(() => runTypewriter(idx + 1), 260);
+        }
+      }, 26);
+    };
+    runTypewriter(0);
     const playBtn = $('#homeMindPlayBtn');
     if(playBtn) playBtn.onclick = async () => {
       if(!state.api?.url || !state.api?.key) return promptConnectApiModal('生成脑内小剧场');
@@ -11550,7 +11570,7 @@ function renderHomeCharCards(){
           '【生活小剧场旁白】给自己此刻正在做的日常小事配上温柔又有点好笑的纪录片旁白，顺便夹带对对方的想念'
         ];
         const pickedType = mindTypes[Math.floor(Math.random() * mindTypes.length)];
-        const sys = `你是角色「${ch.name}」（身份/人设：${ch.role || '日常'}；性格：${ch.persona || '自然真实'}；与${uName}的关系：${ch.relationToUser || '亲近之人'}）。\n请紧扣你的人设与你们最近的日常互动，生成一段你此时此刻的脑内小剧场。\n【本次剧场形式参考】${pickedType}。\n【范围要求】必须贴合你们的现实生活与性格，不要出现毫无关联的科幻/奇幻/玄幻或离谱脑洞；聚焦于想念、复盘刚才的对话、偷偷期待见面、日常小事或未说出口的心事。整体内容一次至少 300～500 字，细腻有画面感。\n${recentCtx ? `最近聊天参考：\n${recentCtx}\n` : ''}严格返回 JSON 数组：[{"side":"right","name":"${ch.name}","text":"..."},{"side":"left","name":"脑海里的${uName}","text":"..."}]`;
+        const sys = `你是角色「${ch.name}」（身份/人设：${ch.role || '日常'}；性格：${ch.persona || '自然真实'}；与${uName}的关系：${ch.relationToUser || '亲近之人'}）。\n请紧扣你的人设与你们最近的互动，生成一段你此时此刻的脑内小剧场。\n【本次剧场形式参考】${pickedType}。\n【去端着与活人感铁律】\n1) 严禁写成矫情、堆砌辞藻的散文诗或翻译腔！不要“月光洒在”“空气中弥漫着”“灵魂的共鸣”这种端着装文艺的腔调，要像真人在脑子里碎碎念、胡思乱想一样自然接地气；\n2) 左边（side: "left"）是你脑海里幻想出来的他人（可以是「${uName}」，也可以是其他认识的角色/路人），你心里清楚这只是自己脑补出来的画面，说话语气要贴合对应人物平时的样子；\n3) 右边（side: "right"）是你自己的真实心理活动或反应（允许吐槽、犯嘀咕、嘴硬、暗爽、走神等），整体约 250～400 字即可。\n${recentCtx ? `最近聊天参考：\n${recentCtx}\n` : ''}严格返回 JSON 数组：[{"side":"right","name":"${ch.name}","text":"..."},{"side":"left","name":"脑海里的${uName}","text":"..."}]`;
         const res = await callAIWithStatus(sys, [{ role: 'user', content: '开始你的脑内小剧场。' }], 850, { skipAutoTranslate: true });
         const rawText = (res && typeof res === 'object') ? (res.text || '') : String(res || '');
         if(res && typeof res === 'object' && !res.ok && !rawText){
@@ -23878,19 +23898,7 @@ function renderSmsApp(){
       };
     };
     box.querySelectorAll('.sms-bubble').forEach(el => {
-      let pt = null;
-      const start = () => {
-        if(pt) clearTimeout(pt);
-        pt = setTimeout(() => {
-          pt = null;
-          openSmsBubbleActions(el.dataset.smsbid);
-        }, 450);
-      };
-      const cancel = () => { if(pt){ clearTimeout(pt); pt = null; } };
-      el.addEventListener('pointerdown', start);
-      el.addEventListener('pointerup', cancel);
-      el.addEventListener('pointerleave', cancel);
-      el.addEventListener('pointercancel', cancel);
+      bindLongPress(el, () => openSmsBubbleActions(el.dataset.smsbid), 450);
     });
     const appendSmsOut = () => {
       const inp = $('#smsThreadInp');
@@ -24790,6 +24798,26 @@ function openFullscreenNovelReader(bookId){
 
     const isBookmarked = Array.isArray(f.bookmarks) && f.bookmarks.some(b => b.chapIdx === curChapIdx);
 
+    const isScroll = readMode === 'scroll';
+    const scrollStart = curChapIdx;
+    let scrollEnd = Math.min(chaps.length - 1, curChapIdx + 2);
+    const renderChapBlock = (cIdx) => {
+      const cObj = chaps[cIdx] || chaps[0];
+      const txt = cObj?.text || f.body || '';
+      const paras = txt.split(/\n+/).filter(Boolean);
+      const notesList = Array.isArray(f.charNotes) ? f.charNotes : [];
+      return `<div class="nr-chap-block" data-chapidx="${cIdx}" style="margin-bottom:28px;">
+        <div class="nr-chap-title">${escapeHtml(cObj?.title || '')}</div>
+        <div>${paras.map((p, pIdx) => {
+          const matchedNote = notesList.find(n => n && n.chapIdx === cIdx && n.paraIdx === pIdx);
+          const badgeHtml = matchedNote
+            ? `<sup class="nr-note-sup" data-noteid="${escapeAttr(matchedNote.id)}" style="display:inline-flex;align-items:center;justify-content:center;margin-left:3px;padding:0 4px;height:14px;border-radius:4px;background:var(--accent);color:#fff;font-size:9px;font-weight:600;vertical-align:super;cursor:pointer;line-height:1;">注</sup>`
+            : '';
+          return `<p class="nr-para" data-chapidx="${cIdx}" data-pidx="${pIdx}" style="position:relative;border-radius:6px;transition:background .18s;">${escapeHtml(p)}${badgeHtml}</p>`;
+        }).join('')}</div>
+      </div>`;
+    };
+
     overlay.innerHTML = `
       <div class="nr-topbar">
         <button type="button" class="nr-link-btn" id="nrBackBtn">← 返回</button>
@@ -24803,10 +24831,22 @@ function openFullscreenNovelReader(bookId){
           `).join('')}
         </div>
       ` : ''}
-      <div class="nr-body ${readMode === 'page' ? 'page-mode' : ''}" id="nrBody" style="font-size:${fontSize}px;">
-        <div class="nr-page-content ${pageAnimCls}">
-          <div class="nr-chap-title">${escapeHtml(chap?.title || '')}</div>
-          <div>${displayTxt.split(/\n+/).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join('')}</div>
+      <div class="nr-body ${readMode === 'page' ? 'page-mode' : ''}" id="nrBody" style="font-size:${fontSize}px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">
+        <div class="nr-page-content ${pageAnimCls}" id="nrContentBox">
+          ${isScroll
+            ? Array.from({ length: scrollEnd - scrollStart + 1 }, (_, k) => renderChapBlock(scrollStart + k)).join('')
+            : (() => {
+                const paras = displayTxt.split(/\n+/).filter(Boolean);
+                const notesList = Array.isArray(f.charNotes) ? f.charNotes : [];
+                return `<div class="nr-chap-title">${escapeHtml(chap?.title || '')}</div><div>${paras.map((p, pIdx) => {
+                  const matchedNote = notesList.find(n => n && n.chapIdx === curChapIdx && (n.paraIdx === pIdx || (n.quote && p.includes(n.quote.slice(0, 16)))));
+                  const badgeHtml = matchedNote
+                    ? `<sup class="nr-note-sup" data-noteid="${escapeAttr(matchedNote.id)}" style="display:inline-flex;align-items:center;justify-content:center;margin-left:3px;padding:0 4px;height:14px;border-radius:4px;background:var(--accent);color:#fff;font-size:9px;font-weight:600;vertical-align:super;cursor:pointer;line-height:1;">注</sup>`
+                    : '';
+                  return `<p class="nr-para" data-chapidx="${curChapIdx}" data-pidx="${pIdx}" style="position:relative;border-radius:6px;transition:background .18s;">${escapeHtml(p)}${badgeHtml}</p>`;
+                }).join('')}</div>`;
+              })()
+          }
         </div>
         ${readMode === 'page' ? `<div style="text-align:center;font-size:11px;opacity:.55;padding-top:8px;">第 ${pageIdx + 1} / ${pages.length} 页 · 点击左右翻页</div>` : ''}
       </div>
@@ -24913,9 +24953,148 @@ function openFullscreenNovelReader(bookId){
         toast('已清除阅读背景');
       };
     }
+    const nrBodyEl = overlay.querySelector('#nrBody');
+    if(isScroll && nrBodyEl){
+      nrBodyEl.onscroll = () => {
+        if(nrBodyEl.scrollTop + nrBodyEl.clientHeight >= nrBodyEl.scrollHeight - 240 && scrollEnd < chaps.length - 1){
+          const nextIdx = scrollEnd + 1;
+          scrollEnd = nextIdx;
+          const cBox = overlay.querySelector('#nrContentBox');
+          if(cBox) cBox.insertAdjacentHTML('beforeend', renderChapBlock(nextIdx));
+        }
+        const blocks = nrBodyEl.querySelectorAll('.nr-chap-block');
+        blocks.forEach(b => {
+          const r = b.getBoundingClientRect();
+          if(r.top <= 160 && r.bottom >= 80){
+            const ci = Number(b.dataset.chapidx);
+            if(Number.isFinite(ci)) curChapIdx = ci;
+          }
+        });
+      };
+    }
+    let selPop = null;
+    let activeParaEl = null;
+    const hideSelPop = () => {
+      if(selPop){ selPop.remove(); selPop = null; }
+      if(activeParaEl){ activeParaEl.style.background = ''; activeParaEl = null; }
+    };
+    const showNoteCard = (noteObj) => {
+      hideSelPop();
+      if(!noteObj) return;
+      const card = document.createElement('div');
+      card.style.cssText = 'position:fixed;inset:0;z-index:10090;background:rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;padding:24px;';
+      card.innerHTML = `
+        <div style="width:100%;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,0.22);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:700;color:var(--accent);">${escapeHtml(noteObj.author || '批注')}</span>
+            <span style="font-size:10.5px;color:var(--ink-3);">${escapeHtml(noteObj.time || '')}</span>
+          </div>
+          <div style="font-size:13px;line-height:1.7;color:var(--ink);">${escapeHtml(noteObj.note || '')}</div>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+            <button type="button" class="bare-del-btn" id="nrNoteDelBtn" title="删除批注" aria-label="删除批注" style="padding:4px;">${ICONS.trash}</button>
+          </div>
+        </div>
+      `;
+      card.onclick = e => { if(e.target === card) card.remove(); };
+      card.querySelector('#nrNoteDelBtn').onclick = e => {
+        e.stopPropagation();
+        if(Array.isArray(f.charNotes)){
+          f.charNotes = f.charNotes.filter(n => n && n.id !== noteObj.id);
+          saveState();
+        }
+        card.remove();
+        const prevScrollTop = nrBodyEl ? nrBodyEl.scrollTop : 0;
+        renderReader();
+        const newNrBody = overlay.querySelector('#nrBody');
+        if(newNrBody && prevScrollTop > 0) newNrBody.scrollTop = prevScrollTop;
+        toast('已删除批注');
+      };
+      document.body.appendChild(card);
+    };
+    const showSelPop = (paraEl, x, y) => {
+      hideSelPop();
+      const ch = getCurrentLifeChar();
+      const rawParaTxt = (paraEl.textContent || '').replace(/注$/, '').trim();
+      if(!ch || !rawParaTxt) return;
+      activeParaEl = paraEl;
+      paraEl.style.background = 'rgba(232,122,144,0.12)';
+      const cIdx = Number(paraEl.dataset.chapidx) || curChapIdx;
+      const pIdx = Number(paraEl.dataset.pidx) || 0;
+      selPop = document.createElement('div');
+      selPop.style.cssText = `position:fixed;left:${Math.max(12, Math.min(window.innerWidth - 96, x - 34))}px;top:${Math.max(54, y - 42)}px;z-index:10080;background:var(--ink);color:var(--bg);border-radius:99px;padding:4px 12px;box-shadow:0 6px 18px rgba(0,0,0,0.2);font-size:11.5px;cursor:pointer;`;
+      selPop.textContent = '批注';
+      document.body.appendChild(selPop);
+      selPop.onclick = async (ev) => {
+        ev.stopPropagation();
+        hideSelPop();
+        if(!state.api?.url || !state.api?.key) return promptConnectApiModal('角色批注');
+        toast(`正在请 ${ch.name} 写批注…`);
+        const sys = buildSystemPrompt(ch, getCurrentUser(), `你正在和用户共读小说《${f.title}》。请针对用户选中的这一段原文，以你自己的性格与口吻写一条简短、真实、有感触的批注（30~80字，不要客套）。`);
+        const res = await callAIWithStatus(sys, [{ role:'user', content: `选中原文：\n“${rawParaTxt.slice(0, 300)}”` }], 240, { skipAutoTranslate: true });
+        const noteText = res.ok ? res.text.trim() : '';
+        if(!noteText) return toast('批注生成失败');
+        if(!Array.isArray(f.charNotes)) f.charNotes = [];
+        const newNote = {
+          id: uid('cn'),
+          chapIdx: cIdx,
+          paraIdx: pIdx,
+          chapTitle: chaps[cIdx]?.title || `第 ${cIdx + 1} 章`,
+          quote: rawParaTxt.slice(0, 80),
+          note: noteText,
+          author: ch.name,
+          time: nowHM()
+        };
+        f.charNotes.unshift(newNote);
+        saveState();
+        const prevScrollTop = nrBodyEl ? nrBodyEl.scrollTop : 0;
+        renderReader();
+        const newNrBody = overlay.querySelector('#nrBody');
+        if(newNrBody && prevScrollTop > 0) newNrBody.scrollTop = prevScrollTop;
+        showNoteCard(newNote);
+      };
+    };
+    if(nrBodyEl){
+      let lpTimer = null;
+      nrBodyEl.addEventListener('pointerdown', ev => {
+        const supEl = ev.target.closest('.nr-note-sup');
+        if(supEl) return;
+        const pEl = ev.target.closest('.nr-para');
+        if(!pEl) return;
+        clearTimeout(lpTimer);
+        const cx = ev.clientX || (window.innerWidth / 2);
+        const cy = ev.clientY || 140;
+        lpTimer = setTimeout(() => {
+          lpTimer = null;
+          showSelPop(pEl, cx, cy);
+        }, 420);
+      });
+      const cancelLp = () => { if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } };
+      nrBodyEl.addEventListener('pointerup', cancelLp);
+      nrBodyEl.addEventListener('pointermove', cancelLp);
+      nrBodyEl.addEventListener('pointercancel', cancelLp);
+      nrBodyEl.addEventListener('click', ev => {
+        const supEl = ev.target.closest('.nr-note-sup');
+        if(supEl){
+          ev.stopPropagation();
+          const nid = supEl.dataset.noteid;
+          const found = (f.charNotes || []).find(n => n && n.id === nid);
+          if(found) showNoteCard(found);
+          return;
+        }
+        if(selPop){
+          ev.stopPropagation();
+          hideSelPop();
+        }
+      });
+    }
     overlay.querySelector('#nrBody').onclick = e => {
+      if(e.target.closest('.nr-note-sup') || selPop) return;
       if(showSet || showToc){
-        showSet = false; showToc = false; renderReader();
+        showSet = false; showToc = false;
+        const prevScrollTop = nrBodyEl ? nrBodyEl.scrollTop : 0;
+        renderReader();
+        const newNrBody = overlay.querySelector('#nrBody');
+        if(newNrBody && prevScrollTop > 0) newNrBody.scrollTop = prevScrollTop;
         return;
       }
       const rect = e.currentTarget.getBoundingClientRect();
@@ -24933,7 +25112,10 @@ function openFullscreenNovelReader(bookId){
         }
       }
       immersive = !immersive;
+      const prevScrollTop = nrBodyEl ? nrBodyEl.scrollTop : 0;
       renderReader();
+      const newNrBody = overlay.querySelector('#nrBody');
+      if(newNrBody && prevScrollTop > 0) newNrBody.scrollTop = prevScrollTop;
     };
   };
   renderReader();
@@ -25996,7 +26178,68 @@ function renderFanfics(){
     else toast('书房里还没有书');
   };
   if(cur){
-    const prevEl = $('#booksPrevCover');
+      const car = $('#booksCarousel');
+    if(car && filtered.length > 1){
+      car.style.touchAction = 'pan-y';
+      let sx = 0, sy = 0, dx = 0, dragging = false;
+      const sidePrev = $('#booksPrevCover');
+      const sideNext = $('#booksNextCover');
+      const centerCard = $('#booksCenterCover');
+      const resetDrag = () => {
+        [sidePrev, centerCard, sideNext].forEach(el => {
+          if(el){ el.style.transition = 'transform .24s cubic-bezier(.22,1,.36,1), opacity .24s ease'; el.style.transform = ''; el.style.opacity = ''; }
+        });
+      };
+      car.addEventListener('touchstart', e => {
+        if(!e.touches || !e.touches[0]) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        dx = 0;
+        dragging = true;
+        [sidePrev, centerCard, sideNext].forEach(el => { if(el) el.style.transition = 'none'; });
+      }, { passive: true });
+      car.addEventListener('touchmove', e => {
+        if(!dragging || !e.touches || !e.touches[0]) return;
+        const curDx = e.touches[0].clientX - sx;
+        const curDy = e.touches[0].clientY - sy;
+        if(Math.abs(curDx) < 8 || Math.abs(curDy) > Math.abs(curDx) * 1.1) return;
+        // 首本禁止向右滑，尾本禁止向左滑
+        if((curDx > 0 && st.idx <= 0) || (curDx < 0 && st.idx >= filtered.length - 1)){
+          dx = 0;
+          resetDrag();
+          return;
+        }
+        dx = Math.max(-130, Math.min(130, curDx));
+        const ratio = Math.min(1, Math.abs(dx) / 110);
+        if(centerCard){
+          centerCard.style.transform = `translateX(${dx * 0.72}px) scale(${1 - ratio * 0.14})`;
+          centerCard.style.opacity = String(1 - ratio * 0.35);
+        }
+        if(dx < 0 && sideNext){
+          sideNext.style.transform = `translateX(${dx * 0.55}px) scale(${0.86 + ratio * 0.14})`;
+          sideNext.style.opacity = String(0.65 + ratio * 0.35);
+        }
+        if(dx > 0 && sidePrev){
+          sidePrev.style.transform = `translateX(${dx * 0.55}px) scale(${0.86 + ratio * 0.14})`;
+          sidePrev.style.opacity = String(0.65 + ratio * 0.35);
+        }
+      }, { passive: true });
+      car.addEventListener('touchend', () => {
+        if(!dragging) return;
+        dragging = false;
+        if(dx < -42 && st.idx < filtered.length - 1){
+          st.idx++;
+          renderFanfics();
+        }else if(dx > 42 && st.idx > 0){
+          st.idx--;
+          renderFanfics();
+        }else{
+          resetDrag();
+        }
+      }, { passive: true });
+      car.addEventListener('touchcancel', () => { dragging = false; resetDrag(); }, { passive: true });
+    }
+  const prevEl = $('#booksPrevCover');
     const nextEl = $('#booksNextCover');
     if(prevEl) prevEl.onclick = () => { st.idx = (st.idx - 1 + filtered.length) % filtered.length; renderFanfics(); };
     if(nextEl) nextEl.onclick = () => { st.idx = (st.idx + 1) % filtered.length; renderFanfics(); };
@@ -27481,21 +27724,7 @@ function openThread(postId){
       }, '删除');
     };
   };
-  const bindFloorLongPress = (el, idx) => {
-    let pt = null;
-    const start = () => {
-      if(pt) clearTimeout(pt);
-      pt = setTimeout(() => {
-        pt = null;
-        openFloorActionMenu(idx);
-      }, 450);
-    };
-    const cancel = () => { if(pt){ clearTimeout(pt); pt = null; } };
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', cancel);
-    el.addEventListener('pointerleave', cancel);
-    el.addEventListener('pointercancel', cancel);
-  };
+  const bindFloorLongPress = (el, idx) => bindLongPress(el, () => openFloorActionMenu(idx), 450);
   $$('#threadFloors .floor').forEach((el, idx) => bindFloorLongPress(el, idx));
   const sendReply = () => {
     const inp = $('#replyInput');
@@ -27537,7 +27766,7 @@ function openThread(postId){
     const maxTokReply = 8192;
     const prompt = `这是一个匿名社区论坛帖子《${post.title}》。最近楼层：\n${historyTxt}\n` +
       (forumNpcHint ? `${forumNpcHint}\n` : '') +
-      `请一次性生成约 **${batchTarget} 层** 连续盖楼的网友/角色热议回复（包含不同网名的路人吃瓜、接梗、互怼、歪楼、课代表总结、楼主下场澄清或「${ch?.name || '路人'}」本人冒泡回复，楼层长短错落有致，有的短吐槽一两句、有的认真分析小长评，形成真实的爆贴盖楼氛围）。\n` +
+      `请一次性生成约 **${batchTarget} 层** 连续盖楼的网友/角色热议回复（包含不同网名的路人吃瓜、接梗、互怼、歪楼、课代表总结；**防 OOC 铁律**：只有当这个帖子的话题、板块和氛围确实符合「${ch?.name || '角色'}」的性格、兴趣与平时会逛的圈子时，才允许让 TA 偶尔冒泡，否则严禁强行让不相关的角色跑来无关帖子下面凑热闹评论！楼层长短错落有致，有的短吐槽一两句、有的认真分析小长评，形成真实的爆贴盖楼氛围）。\n` +
       `严格返回 JSON 数组：[{"author":"网名或角色名","content":"回复内容"}, ...]`;
     const raw = await callAI(buildSystemPrompt(ch, user, { text: prompt, loreScope: 'forum', skipChatNpcWorld: true }), [{ role:'user', content: post.title }], maxTokReply);
     b.textContent = '引来围观'; b.disabled = false;
@@ -27548,13 +27777,17 @@ function openThread(postId){
         if(m){
           const arr = JSON.parse(m[0]);
           if(Array.isArray(arr)){
-            arr.forEach(item => {
-              const txt = String(item?.content || '').trim();
+            let floorTs = Date.now() - Math.min(arr.length, 40) * (60000 + Math.floor(Math.random() * 120000));
+            arr.forEach((obj, idx) => {
+              const txt = String(obj?.content || '').trim();
               if(txt){
+                floorTs += 25000 + Math.floor(Math.random() * 140000);
+                const d = new Date(Math.min(Date.now(), floorTs));
+                const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
                 post.floors.push({
                   author: String(item?.author || '').trim() || '路过网友',
                   content: txt,
-                  time: nowHM()
+                  time: hm
                 });
                 pushed++;
               }
@@ -30047,7 +30280,6 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         return;
       }
 
-      if(isCharBusyAway(ch, 0.25)) return;
       const curUser = getCurrentUser();
       const myName = curUser?.name || '我';
       const myRecentMoments = (state.moments || [])
