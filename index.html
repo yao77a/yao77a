@@ -28939,7 +28939,7 @@ async function compressChatContextWithSummary(chat){
   const ch = getChar(chat.charId);
   const user = getCurrentUser();
   const rawPool = (chat.messages || []).filter(m => !m.recalled && (m.role === 'user' || m.role === 'assistant'));
-  const activeMsgs = rawPool.filter(m => !m.hiddenFromUser);
+  const activeMsgs = rawPool.filter(m => !m.hiddenFromUser && !m.archivedToSummary);
   if(activeMsgs.length <= 20){
     toast('当前对话还很短，暂无需压缩');
     return false;
@@ -28963,11 +28963,8 @@ async function compressChatContextWithSummary(chat){
   }
   chat.summary = newSummary;
   await distillChatSummaryIfOverflow(chat);
-  chat.messages = (chat.messages || []).filter(m => !olderIds.has(m.id));
-  chat.messages.unshift({
-    id: uid('m'), role: 'system', type: 'system',
-    content: `已归档并压缩早期 ${olderMsgs.length} 条记忆到存留摘要`,
-    time: nowHM()
+  (chat.messages || []).forEach(m => {
+    if(olderIds.has(m.id)) m.archivedToSummary = true;
   });
   chat.lastCompressPromptAtCount = activeMsgs.length;
   saveState();
