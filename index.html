@@ -12797,7 +12797,7 @@ function renderHome(){
   $('#homeLetterWrap').innerHTML = recent.map(l => {
     const targetChar = getChar(l.type === 'received' ? l.fromId : l.toId) || getChar(state.letterToId);
     const fromLabel = l.type === 'received'
-      ? `来自 ${applyMacros(l.from || '{{char}}', targetChar, u)}`
+      ? `${applyMacros(l.from || '{{char}}', targetChar, u)}`
       : '';
     return `
       <div class="letter-card" data-id="${l.id}">
