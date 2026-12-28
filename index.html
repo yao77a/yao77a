@@ -12803,8 +12803,15 @@ function renderHome(){
       <div class="letter-card" data-id="${l.id}">
         <div class="card-tools"><button type="button" class="bare-del-btn" data-act="del" title="删除" aria-label="删除">${ICONS.trash}</button></div>
         <div class="letter-date"><span>${escapeHtml(l.date || monthDay())}</span></div>
-        <div class="letter-body">${formatRichTextHtml(applyMacros(l.content || '', targetChar, u))}</div>
-        ${fromLabel ? `<div class="letter-from-br">${escapeHtml(fromLabel)}</div>` : ''}
+        <div class="letter-body">${(() => {
+          let html = formatRichTextHtml(applyMacros(l.content || '', targetChar, u));
+          const charName = applyMacros(l.from || targetChar?.name || '{{char}}', targetChar, u).trim();
+          if(charName){
+            const escName = charName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            html = html.replace(new RegExp(`(?:<br\\s*/?>|\\n)+\\s*(${escName})\\s*$`), '<div style="text-align:right;margin-top:8px;">$1</div>');
+          }
+          return html;
+        })()}</div>
       </div>
     `;
   }).join('') || `<div class="empty">暂无</div>`;
