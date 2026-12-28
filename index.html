@@ -14566,6 +14566,7 @@ function renderChat(){
       for(let j = i - 1; j >= 0; j--){
         const prev = sliceMsgs[j];
         if(prev && !prev.hiddenFromUser && !prev.recalled && prev.role === 'assistant' && prev.type !== 'system_inner'){
+          innerMidByMsgId.clear();
           innerMidByMsgId.set(prev.id, m.id);
           break;
         }
@@ -17433,6 +17434,7 @@ function openChatInnerMindTheater(chat, customData = null){
     const nextTxt = String(data?.next || '').trim();
     const rawFinalMsg = String(data?.surface || lastReplyTxt || '').trim();
     const finalMsg = rawFinalMsg
+      .replace(/^\s*(?:\[\s*)?(?:\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?\s+)?\d{1,2}:\d{2}(?::\d{2})?(?:\s*\])?\s*/g, '')
       .replace(/\[STICKER:([^\]]+)\]/g, '（发了一个「$1」表情包）')
       .replace(/\[语音[：:]\s*([^\]]+)\]/g, '（发了一段语音：「$1」）');
     const draftLines = rawInner
