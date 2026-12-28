@@ -16155,9 +16155,17 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
   let pendingInnerPayload = null;
   if(!chat.isGroup && />>>/.test(reply)){
     const gtIdx = reply.indexOf('>>>');
-    const rawInner = reply.slice(gtIdx + 3).trim();
+    let rawInner = reply.slice(gtIdx + 3).trim();
     reply = reply.slice(0, gtIdx).trim();
     if(rawInner){
+      const leakedTags = [];
+      rawInner = rawInner.replace(/\[(?:PHONE_PASS|PHONE_ACT|PHONE_PEEK|PRIVATE_EVAL|SCHEDULE_EVENT|LOC_MOVE|POST_MOMENT|POST_INS|WRITE_DIARY|SET_MOOD|NOTE_PREF|NEXT_AUTO|SKIP_AUTO)(?::[^\]]*)?\]/gi, m => {
+        leakedTags.push(m);
+        return '';
+      }).trim();
+      if(leakedTags.length){
+        reply = reply ? `${reply}\n\n${leakedTags.join('\n\n')}` : leakedTags.join('\n\n');
+      }
       const parts = rawInner.split('@@').map(s => s.trim());
       pendingInnerPayload = {
         inner: parts[0] || rawInner,
