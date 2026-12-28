@@ -15640,6 +15640,12 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     const patHint = replyMeta.patDisplay || `我拍了拍 ${ch.name}`;
     extraParts.push(`对方刚刚在微信里「${patHint}」，请根据这句拍一拍的趣味内容和当前氛围自然反应。`);
   }
+  const recentUserMsgsForMood = (chat.messages || []).filter(m => m && m.role === 'user' && !m.recalled && !m.hiddenFromUser).slice(-3);
+  const recentUserTxtForMood = recentUserMsgsForMood.map(m => messageToTextForAI(m)).join('\n');
+  if(/(委屈|伤心|难过|想哭|哭了|好累|崩溃|心碎|受不了|好烦|绝望|眼泪)/.test(recentUserTxtForMood)){
+    const chMoodNow = getCharAutoMoodLabel(ch) || ch?.moodState || '平静';
+    extraParts.push(`（感知参考：对方近期消息里似乎带有一点低落或委屈情绪，仅供参考；请优先遵循你当前手头的事、是否忙碌以及你自己的情绪（${chMoodNow}），自然决定是否顺带安抚或按原节奏回应。）`);
+  }
   if(reason === 'payment') extraParts.push('对方替你支付了订单或送了礼物，请回应。');
   if(ch && !chat.isGroup && !ch.phonePasscode){
     if(ch.phoneFirstUnlocked){
