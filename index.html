@@ -14334,7 +14334,7 @@ function renderMsgHtml(m, chat, ch, user, innerMidForMsg = ''){
   }
   if(m.quote && m.quote.text && !m.recalled){
     const qHtml = `<div class="msg-quote-ref"><strong>${escapeHtml(m.quote.sender || '对方')}:</strong>${escapeHtml(String(m.quote.text).slice(0, 72))}</div>`;
-    bodyHtml = qHtml + bodyHtml;
+    bodyHtml = `<div style="display:flex;flex-direction:column;align-items:${isUser ? 'flex-end' : 'flex-start'};max-width:100%;">${qHtml}${bodyHtml}</div>`;
   }
   if(m.translation && !m.recalled && bodyHtml){
     const transBlock = `<div class="msg-trans-inner" style="margin-top:6px;padding-top:5px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.45;color:var(--ink-3);">${formatRichTextHtml(m.translation)}</div>`;
