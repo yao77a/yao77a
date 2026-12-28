@@ -14088,8 +14088,8 @@ function renderMsgHtml(m, chat, ch, user){
   const avatar = `<div class="msg-avatar-inner">${avatarHtml(speaker, true)}</div>${frameOverlayHtml(speaker, 'msg-avatar-frame')}`;
   let type = m.type || 'text';
   let rawContent = m.content || '';
-  if(type === 'text' && /^\[VOICEMSG[:：]\s*([^\]]+)\]$/i.test(rawContent.trim())){
-    const vmOld = rawContent.trim().match(/^\[VOICEMSG[:：]\s*([^\]]+)\]$/i);
+  if(type === 'text' && /^\[(?:VOICEMSG|语音消息|语音)[:：]\s*([^\]]+)\]$/i.test(rawContent.trim())){
+    const vmOld = rawContent.trim().match(/^\[(?:VOICEMSG|语音消息|语音)[:：]\s*([^\]]+)\]$/i);
     if(vmOld){
       type = 'voicemsg';
       rawContent = vmOld[1].trim();
@@ -16132,7 +16132,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     .replace(/\[([A-Za-z_]+)\s*：\s*/g, '[$1:')
     .replace(/[|｜Iｌl]{3}/g, (m) => (/^[|｜]{3}$/.test(m) || (/[|｜]/.test(m) && /[Iｌl]/.test(m))) ? '|||' : m);
   const tokenized = normProtectedReply
-    .replace(/(\[(?:POLL|LINK|FILE|STICKER|VOICEMSG|REDPACKET|TRANSFER|CALLME|LISTEN_INVITE|GENIMG|PICK_COURSE|PAY_FOR_ME|PHONE_PASS|PHONE_ACT|PHONE_PEEK|PRIVATE_EVAL|SCHEDULE_EVENT|RECALL_MSG|LOC|LOC_MOVE|LOC_SHARE_ACCEPT|LOC_SHARE_INVITE|START_GAME|POST_MOMENT|POST_INS|WRITE_DIARY|SET_MOOD|ENTER_OFFLINE|NOTE_PREF|QUOTE|FAMILY_CARD|FAMILY_DEPOSIT|FAMILY_SPEND|GROUP_SYS|GROUP_RP|GROUP_MUTE|GROUP_UNMUTE|GROUP_TAG|GROUP_KICK_USER|GROUP_KICK_MEMBER|GROUP_LEAVE|CHAR_BLOCK_CHAT|CHAR_DELETE_USER|CHAR_UNBLOCK_CHAT|CHAR_RESTORE_USER):[^\]]+\]|\[(?:PAT(?::[^\]]+)?|COURSE_APPROVE|COURSE_REJECT|RECALL_LAST|CHAR_UNBLOCK_CHAT|CHAR_RESTORE_USER|GROUP_KICK_USER)\])/gi, '\n\n$1\n\n');
+    .replace(/(\[(?:POLL|LINK|FILE|STICKER|VOICEMSG|语音消息|语音|REDPACKET|TRANSFER|CALLME|LISTEN_INVITE|GENIMG|PICK_COURSE|PAY_FOR_ME|PHONE_PASS|PHONE_ACT|PHONE_PEEK|PRIVATE_EVAL|SCHEDULE_EVENT|RECALL_MSG|LOC|LOC_MOVE|LOC_SHARE_ACCEPT|LOC_SHARE_INVITE|START_GAME|POST_MOMENT|POST_INS|WRITE_DIARY|SET_MOOD|ENTER_OFFLINE|NOTE_PREF|QUOTE|FAMILY_CARD|FAMILY_DEPOSIT|FAMILY_SPEND|GROUP_SYS|GROUP_RP|GROUP_MUTE|GROUP_UNMUTE|GROUP_TAG|GROUP_KICK_USER|GROUP_KICK_MEMBER|GROUP_LEAVE|CHAR_BLOCK_CHAT|CHAR_DELETE_USER|CHAR_UNBLOCK_CHAT|CHAR_RESTORE_USER):[^\]]+\]|\[(?:PAT(?::[^\]]+)?|COURSE_APPROVE|COURSE_REJECT|RECALL_LAST|CHAR_UNBLOCK_CHAT|CHAR_RESTORE_USER|GROUP_KICK_USER)\])/gi, '\n\n$1\n\n');
   let rawSegs = tokenized.split(/\|\|\|+|\r?\n\s*\r?\n/).map(s => s.trim()).filter(Boolean);
   rawSegs = rawSegs.flatMap(seg => {
     if(!seg.includes('\n')) return [seg];
@@ -16156,7 +16156,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     const linkM = seg.match(/^\[LINK:([^\]]+)\]$/i);
     const fileM = seg.match(/^\[FILE:([^\]]+)\]$/i);
     const stkM = seg.match(/^(?:([^：:\n]{1,18})[：:]\s*)?\[STICKER:([^\]]+)\]$/i);
-    const voiceM = seg.match(/^\[VOICEMSG[:：]\s*([^\]]+)\]$/i);
+    const voiceM = seg.match(/^\[(?:VOICEMSG|语音消息|语音)[:：]\s*([^\]]+)\]$/i);
     const rpM = seg.match(/^\[REDPACKET:([^\]]+)\]$/i);
     const grpRpM = seg.match(/^\[GROUP_RP:([^\]]+)\]$/i);
     const grpSysM = seg.match(/^\[GROUP_SYS:([^\]]+)\]$/i);
@@ -16842,7 +16842,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     if(chat._abortRequested) break;
     const seg = segments[si];
     if((si > 0 || chat.isGroup) && isLiveInChat() && !/^\[(?:SCHEDULE_EVENT|PHONE_PASS|PHONE_ACT|PHONE_PEEK|PRIVATE_EVAL|NOTE_PREF|CHAR_|GROUP_MUTE|GROUP_UNMUTE|GROUP_TAG|GROUP_KICK|GROUP_LEAVE|COURSE_)/.test(seg)){
-      const isVoiceSeg = /^\[VOICEMSG:/i.test(seg);
+      const isVoiceSeg = /^\[(?:VOICEMSG|语音消息|语音)[:：]/i.test(seg);
       if(chat.isGroup){
         let tSpk = null;
         const spM = seg.match(/^([^：:\n]{1,16})[：:]\s*([\s\S]+)$/);
