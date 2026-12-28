@@ -4038,6 +4038,11 @@ function formatRichTextHtml(raw){
 
 const WEEKDAYS = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
 
+function randomPastInsTime(){
+  const minsAgo = 5 + Math.floor(Math.random() * 480);
+  const d = new Date(Date.now() - minsAgo * 60000);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
 function nowHM(){
   const d = new Date();
   return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
@@ -6624,6 +6629,38 @@ function renderOpLogs(){
   box.textContent = logs.length ? logs.join('\n') : '暂无日志';
 }
 
+function parseAIJsonSafely(rawText, preferArray = false){
+  const clean = String(rawText || '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+  if(!clean) return null;
+  const tryParse = s => { try{ return JSON.parse(s); }catch(_){ return null; } };
+  const direct = tryParse(clean);
+  if(direct !== null) return direct;
+  const objM = clean.match(/\{[\s\S]*\}/);
+  const arrM = clean.match(/\[[\s\S]*\]/);
+  const res = preferArray
+    ? ((arrM && tryParse(arrM[0])) || (objM && tryParse(objM[0])) || null)
+    : ((objM && tryParse(objM[0])) || (arrM && tryParse(arrM[0])) || null);
+  if(res === null && typeof addOpLog === 'function'){
+    addOpLog('WARN', 'JSON 解析失败', `模型已返回 ${clean.length} 字，但格式非合法 JSON：${clean.slice(0, 120)}`);
+  }
+  return res;
+}
+
+function resolveTtsEndpoint(rawUrl){
+  const u = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if(!u) return '';
+  if(/\/(audio\/speech|speech|tts)$/i.test(u)) return u;
+  if(/\/v\d+$/i.test(u)) return `${u}/audio/speech`;
+  return `${u}/v1/audio/speech`;
+}
+function resolveImgEndpoint(rawUrl){
+  const u = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if(!u) return '';
+  if(/\/(images\/generations|generations)$/i.test(u)) return u;
+  const base = u.replace(/\/chat\/completions$/i, '').replace(/\/completions$/i, '').replace(/\/responses$/i, '');
+  if(/\/v\d+$/i.test(base)) return `${base}/images/generations`;
+  return `${base}/v1/images/generations`;
+}
 function resolveChatEndpoint(rawUrl){
   let u = String(rawUrl || '').trim().replace(/\/+$/, '');
   if(!u) return '';
@@ -7352,7 +7389,15 @@ function tickUserShopsSales(chat = null, forceTry = false){
     const items = Array.isArray(shop.items) ? shop.items.filter(x => (Number(x.stock ?? 1) > 0) && (Number(x.price) || 0) > 0) : [];
     if(!items.length) return;
     const gap = now - (shop.lastSaleCheckAt || 0);
-    if(!forceTry && gap < 45000) return;
+    if(!forceTry && gap < 300000) return;
+    if(!forceTry){
+      shop._msgCountSinceSale = (Number(shop._msgCountSinceSale) || 0) + 1;
+      const needMsgs = Number(shop._nextSaleMsgThreshold) || (5 + Math.floor(Math.random() * 11));
+      shop._nextSaleMsgThreshold = needMsgs;
+      if(shop._msgCountSinceSale < needMsgs) return;
+      shop._msgCountSinceSale = 0;
+      shop._nextSaleMsgThreshold = 5 + Math.floor(Math.random() * 11);
+    }
     shop.lastSaleCheckAt = now;
     const baseProb = Math.min(0.72, (0.24 + Math.min(items.length, 6) * 0.04) * boost.mult);
     if(!forceTry && Math.random() > baseProb) return;
@@ -9227,13 +9272,12 @@ async function generateRandomInsContent(targetChar = null){
     const prompt = targetChar
       ? `请更新 ${targetInsInfo?.name || targetChar.name}（${targetInsInfo?.handle || ''}）的 Instagram 个人主页近况并生成 1 条最新动态（包括 TA 可能修改的简介 bio、@handle、最新配文和 0~4 条评论，大多数人其实不太评论，评论条数随机，有的评论下面可以带 1~2 条作者或其他网友的楼中楼回复 replies，评论点赞数 likes 可以为 0 或 1~30 不等）。${targetPostStyle ? `【INS 账号人设 / 发帖风格设定】${targetPostStyle}` : ''}严格返回 JSON 对象：{"handle":"@英文ID(可选)","bio":"最新一句话个人简介(可选)","caption":"动态配文(40-90字,可带#标签)","loc":"地点(选填)","likes":26,"comments":[{"author":"评论者","text":"评论内容","likes":5,"replies":[{"author":"回复者","replyTo":"被回复者","text":"楼中楼回复","likes":0}]}]}`
       : `请模拟真实多元的 Instagram 探索广场，本次刷新生成 ${batchCount} 条不同赛道与风格的真实动态（内容丰富多样：日常自拍/ootd穿搭、探店美食/甜品咖啡、街头摄影/旅行风景、萌宠搞笑、健身/美妆护肤、深夜碎片或才艺分享等，也可偶尔穿插已知账号 ${targetInsInfo?.name || ch?.name || ''}）。${oldInsHint}\n【重要真实感要求】\n1) 大多数 INS 用户只点赞不评论，因此每条帖子附带的评论数必须**明显偏少且参差不齐**（约 60% 帖子只有 0~1 条评论，约 30% 有 2~3 条，仅约 10% 热门帖有 4~5 条）；\n2) 热门一点的评论下面可自然带 1~2 条楼中楼 replies（如博主亲自回评、网友互接话）；\n3) 每条评论的点赞数 likes 也要有落差：有的 0 赞（不显示赞数），有的 1~28 赞。\n严格返回 JSON 对象：{"posts":[{"name":"博主网名","handle":"@英文ID","bio":"一句话个人简介","persona":"性格/领域风格","gender":"男/女","age":"如22岁","role":"身份/领域","caption":"动态配文(35-85字,可带#标签)","loc":"地点(选填)","likes":35,"comments":[{"author":"评论者","text":"评论内容","likes":0,"replies":[{"author":"回复者","replyTo":"评论者","text":"楼中楼回复","likes":2}]}]}],"old_updates":[{"postId":"旧帖id","likeAdd":1,"comments":[{"author":"评论者","text":"新评论","likes":0}]}]}`;
-    const res = await callAIWithStatus(buildInsIsolatedSystemPrompt(targetInsInfo, prompt), [{ role:'user', content:'生成 INS 动态' }], 1200);
+    const res = await callAIWithStatus(buildInsIsolatedSystemPrompt(targetInsInfo, prompt), [{ role:'user', content:'生成 INS 动态' }], 2400);
     if(res.ok){
       try{
         if(targetChar){
-          const m = res.text.match(/\{[\s\S]*\}/);
-          if(m){
-            const obj = JSON.parse(m[0]);
+          const obj = parseAIJsonSafely(res.text, false);
+          if(obj && typeof obj === 'object'){
             if(obj?.bio || obj?.handle){
               const prev = ins.profiles[targetChar.id] || {};
               ins.profiles[targetChar.id] = {
@@ -9259,18 +9303,9 @@ async function generateRandomInsContent(targetChar = null){
             }
           }
         }else{
-          let arr = null;
-          const objM = res.text.match(/\{[\s\S]*\}/);
-          const arrM = res.text.match(/\[[\s\S]*\]/);
-          if(objM){
-            try{
-              const parsedObj = JSON.parse(objM[0]);
-              if(Array.isArray(parsedObj?.posts)) arr = parsedObj.posts;
-            }catch(_){}
-          }
-          if(!arr && arrM){
-            try{ arr = JSON.parse(arrM[0]); }catch(_){}
-          }
+          const parsedRoot = parseAIJsonSafely(res.text, false);
+          const obj = (parsedRoot && !Array.isArray(parsedRoot)) ? parsedRoot : null;
+          let arr = Array.isArray(parsedRoot) ? parsedRoot : (Array.isArray(obj?.posts) ? obj.posts : null);
           if(Array.isArray(arr) && arr.length){
             arr.forEach(item => {
               if(!item?.name || !item?.caption) return;
@@ -9292,7 +9327,7 @@ async function generateRandomInsContent(targetChar = null){
               const normCmts = normalizeInsComments(item.comments, item.comment, item.commentAuthor).slice(0, insCap);
               ins.posts.unshift({
                 id: uid('insp'), authorId: sid, authorName: item.name,
-                caption: item.caption, image: '', loc: item.loc || '', time: nowHM(),
+                caption: item.caption, image: '', loc: item.loc || '', time: randomPastInsTime(),
                 likes: Number.isFinite(Number(item.likes)) ? Math.max(0, Math.round(Number(item.likes))) : (5 + Math.floor(Math.random()*140)), liked: false,
                 comments: normCmts,
                 commentCap: insCap,
@@ -9322,7 +9357,9 @@ async function generateRandomInsContent(targetChar = null){
             });
           }
         }
-      }catch(_){}
+      }catch(err){
+        if(typeof addOpLog === 'function') addOpLog('ERR', 'INS 处理异常', String(err?.message || err));
+      }
     }
   }
   if(!created && !targetChar){
@@ -9363,7 +9400,7 @@ function renderInsProfileView(accId){
           <div class="ins-story-name">${escapeHtml(c.name)}</div>
         </div>
       `).join('')}
-      ${Object.keys(ins.profiles).filter(k => k.startsWith('str_')).map(sid => {
+      ${Object.keys(ins.profiles).filter(k => k.startsWith('str_') && (ins.following || []).includes(k)).map(sid => {
         const sp = ins.profiles[sid];
         return `<div class="ins-story-item" data-insjump="${sid}">
           <div class="ins-story-ring ${info.id === sid ? 'active' : ''}"><div class="ins-story-av">${escapeHtml((sp.name||'U').charAt(0))}</div></div>
@@ -9445,12 +9482,13 @@ function renderIns(){
   }
 
   if(insTab === 'chars'){
-    const targetId = (insViewingAccountId && insViewingAccountId !== 'me' && getInsAccountInfo(insViewingAccountId))
-      ? insViewingAccountId
-      : (state.chars[0]?.id || Object.keys(ins.profiles).find(k => k.startsWith('str_')));
+    const charList = state.chars || [];
+    const followedStr = Object.keys(ins.profiles).find(k => k.startsWith('str_') && (ins.following || []).includes(k));
+    const isViewingValid = insViewingAccountId && insViewingAccountId !== 'me' && getInsAccountInfo(insViewingAccountId) && (charList.some(c => c.id === insViewingAccountId) || (ins.following || []).includes(insViewingAccountId));
+    const targetId = isViewingValid ? insViewingAccountId : (charList[0]?.id || followedStr || null);
     insViewingAccountId = targetId || null;
     if(!insViewingAccountId){
-      box.innerHTML = `<div class="empty">暂无其他角色账号，先去档案添加角色或点右上角「随机刷人」</div>`;
+      box.innerHTML = `<div class="empty">暂无其他角色账号，先去档案添加角色或在「浏览」关注他人</div>`;
       return;
     }
     box.innerHTML = renderInsProfileView(insViewingAccountId);
@@ -9837,7 +9875,7 @@ async function generateStrangerProfileContent(strId){
         if(!p?.caption) return;
         ins.posts.unshift({
           id: uid('insp'), authorId: strId, authorName: info.name,
-          caption: p.caption, image: '', loc: p.loc || '', time: nowHM(),
+          caption: p.caption, image: '', loc: p.loc || '', time: randomPastInsTime(),
           likes: Number.isFinite(Number(p.likes)) ? Math.max(0, Math.round(Number(p.likes))) : (8 + Math.floor(Math.random()*50)), liked: false,
           comments: normalizeInsComments(p.comments, p.comment, '路人网友')
         });
@@ -15299,18 +15337,7 @@ async function generateImageWithAPI(promptText, chat = null){
   if(!useUrl || !useKey){
     return { ok: false, reason: '当前未配置接口 Endpoint 或 API Key，无法调用生图接口。' };
   }
-  const cleanUrl = useUrl.replace(/\/+$/, '');
-  let endpoint = cleanUrl;
-  if(/\/(images\/generations|generations)$/i.test(cleanUrl)){
-    endpoint = cleanUrl;
-  }else{
-    let base = cleanUrl.replace(/\/chat\/completions$/i, '').replace(/\/completions$/i, '').replace(/\/responses$/i, '');
-    if(/\/v\d+$/i.test(base)){
-      endpoint = `${base}/images/generations`;
-    }else{
-      endpoint = `${base}/v1/images/generations`;
-    }
-  }
+  const endpoint = resolveImgEndpoint(useUrl);
   try{
     const res = await fetch(endpoint, {
       method:'POST',
@@ -18317,7 +18344,7 @@ async function speakCharVoice(ch, text){
   const ttsKey = (ch?.voiceApiKey || activeProf?.key || '').trim();
   const ttsModel = (ch?.voiceModelId || activeProf?.model || 'tts-1').trim();
   if(rawTtsUrl){
-    const ttsUrl = (/\/(audio\/speech|speech|tts)$/i.test(rawTtsUrl) ? rawTtsUrl : (/\/v\d+$/i.test(rawTtsUrl) ? `${rawTtsUrl.replace(/\/+$/, '')}/audio/speech` : `${rawTtsUrl.replace(/\/+$/, '')}/v1/audio/speech`));
+    const ttsUrl = resolveTtsEndpoint(rawTtsUrl);
     try{
       const headers = { 'Content-Type':'application/json' };
       if(ttsKey) headers['Authorization'] = 'Bearer ' + ttsKey;
@@ -19583,14 +19610,10 @@ function openOfflineMsgActions(mIdx){
   };
 }
 
-async function regenerateOfflineReply(){
-  const sc = state.offlineScene;
-  if(!sc) return;
-  const ch = getChar(sc.charId);
-  const user = getCurrentUser();
-  if(!ch) return;
-  const chat = (state.chats || []).find(c => !c.isGroup && c.charId === ch.id) || null;
-  const locNote = sc.locationName ? `当前见面地点：${sc.locationName}。若剧情中你们转移到了新地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:新地点名称|简短环境]。` : '若剧情中你们去了具体地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:地点名称|简短环境]。';
+function buildOfflinePromptContext(sc, ch, user, chat){
+  const locNote = sc.locationName
+    ? `当前见面地点：${sc.locationName}。若剧情中你们转移到了新地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:新地点名称|简短环境]。`
+    : '若剧情中你们去了具体地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:地点名称|简短环境]。';
   const wordTier = state.offlineWordTier || '500-800';
   const maxTokOffline = (wordTier === '1500-2000' || wordTier === 'auto') ? 4096 : (wordTier === '800-1200' ? 2800 : 2000);
   const wordCountRule = wordTier === 'auto'
@@ -19604,6 +19627,32 @@ async function regenerateOfflineReply(){
   const sys = buildSystemPrompt(ch, user, { loreScope: 'offline', text: offlineStylePrompt, chatSummary: chat?.summary || '', chat });
   const history = sc.messages.filter(m => m.role === 'char' || m.role === 'user').slice(-16)
     .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content }));
+  return { sys, history, maxTokOffline };
+}
+
+function cleanOfflineReplyText(rawReply, sc, ch){
+  let reply = String(rawReply || '');
+  const offLocM = reply.match(/\[OFFLINE_LOC:([^\]]+)\]/i);
+  if(offLocM){
+    const ps = offLocM[1].split('|').map(x => x.trim());
+    if(ps[0]){
+      sc.locationName = ps[0];
+      sc.title = `线下 · ${ps[0]}`;
+      updateCharMapLocation(ch, ps[0], ps[1] || '线下同行中');
+    }
+    reply = reply.replace(/\[OFFLINE_LOC:[^\]]+\]/gi, '').trim();
+  }
+  return reply.replace(/\s*\|\|\|+\s*/g, '\n').trim();
+}
+
+async function regenerateOfflineReply(){
+  const sc = state.offlineScene;
+  if(!sc) return;
+  const ch = getChar(sc.charId);
+  const user = getCurrentUser();
+  if(!ch) return;
+  const chat = (state.chats || []).find(c => !c.isGroup && c.charId === ch.id) || null;
+  const { sys, history, maxTokOffline } = buildOfflinePromptContext(sc, ch, user, chat);
   sc.replying = true;
   sc._abortRequested = false;
   sc._abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -19617,17 +19666,7 @@ async function regenerateOfflineReply(){
       renderOffline();
       return;
     }
-    const offLocM = reply.match(/\[OFFLINE_LOC:([^\]]+)\]/i);
-    if(offLocM){
-      const ps = offLocM[1].split('|').map(x => x.trim());
-      if(ps[0]){
-        sc.locationName = ps[0];
-        sc.title = `线下 · ${ps[0]}`;
-        updateCharMapLocation(ch, ps[0], ps[1] || '线下同行中');
-      }
-      reply = reply.replace(/\[OFFLINE_LOC:[^\]]+\]/gi, '').trim();
-    }
-    reply = reply.replace(/\s*\|\|\|+\s*/g, '\n').trim();
+    reply = cleanOfflineReplyText(reply, sc, ch);
     sc.messages.push({ role:'char', content: reply || '[回复异常] 未找到角色', time: nowHM() });
   }finally{
     sc.replying = false;
@@ -19647,25 +19686,7 @@ async function sendOfflineAction(text){
   let reply = '';
   if(ch){
     const chat = (state.chats || []).find(c => !c.isGroup && c.charId === ch.id) || null;
-    const locNote = sc.locationName ? `当前见面地点：${sc.locationName}。若剧情中你们转移到了新地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:新地点名称|简短环境]。` : '若剧情中你们去了具体地点，可在回复末尾附带隐藏标签 [OFFLINE_LOC:地点名称|简短环境]。';
-    const wordTier = state.offlineWordTier || '500-800';
-  const maxTokOffline = (wordTier === '1500-2000' || wordTier === 'auto') ? 4096 : (wordTier === '800-1200' ? 2800 : 2000);
-  const wordCountRule = wordTier === 'auto'
-    ? '字数由你根据当前剧情张力、互动节奏自行判断（在 500-800字、800-1200字、1500-2000字 三个档位中灵活选用最合适的一档）'
-    : `字数严格控制在 ${wordTier} 字区间`;
-  const hasCharRepliedBefore = (sc.messages || []).some(m => m && m.role === 'char');
-  const firstTurnBoost = !hasCharRepliedBefore
-    ? `\n【线下首轮强纠偏】这是线下面对面相处的开场第一轮！严禁只输出干巴巴的台词或微信聊天体！如果此前线上聊天没有铺垫具体的见面过程，请由你自行自然脑补、扩容并合理编排当下的见面契机、环境氛围与站位动作，直接用小说/剧本式的五感与动作描写铺开入戏！`
-    : '';
-  const offlineStylePrompt = `【线下模式（面对面相处，非线上聊天）】${sc.prompt || ''}\n${locNote}${firstTurnBoost}\n请以小说/剧本式的面对面互动来写，**不要写成干巴巴的一堆纯对话**：必须包含具体的肢体动作、眼神交流、声音质感、环境光影与五感细节（视觉、听觉、触觉、嗅觉等）描写，让画面真实可感，${wordCountRule}。严禁使用线上微信聊天的“|||”多气泡分隔符，也不要使用任何线上聊天方括号指令。\n【视角与文风要求】\n1) 人称规范：旁白描写必须使用第三人称来写角色（用角色名字${ch?.name ? `“${ch.name}”` : ''}），用第二人称“你”来指代用户；只有角色开口说话的台词里才可以用第一人称“我”自称；\n2) 避开令人厌烦的AI套路起首句：严禁以“空气中弥漫着……”“月光/阳光洒在……”“时间仿佛静止”“微微一笑/嘴角勾起一抹弧度”“听到你的话，我不禁……”等陈词滥调开头，也严禁在开头直接用自己的名字起手（如“${ch?.name || '角色'}……看着你”），直接切入当下的动作、眼神或开口说话；\n3) 台词与动作穿插自然：不要把台词永远塞在整段话的最后一句！让台词自然穿插在动作之前、之中或独立成句，用口语化、有呼吸感与潜台词的表达提升人物档次；\n4) 戒断“否定式类比与虚设排比”：严禁频繁使用“不是……而是……”“与其说……不如说……”“没有……没有……只有/只是……”“仿佛……却又不像……”等套路句式；\n5) 禁止导游式抛选项：不要每轮结尾都刻意留“你是打算A还是B？”的封闭式选择缺口，请按你自身性格的主见与惯性自然行动或接话。`;
-    const sys = buildSystemPrompt(ch, user, {
-      loreScope: 'offline',
-      text: offlineStylePrompt,
-      chatSummary: chat?.summary || '',
-      chat
-    });
-    const history = sc.messages.filter(m => m.role === 'char' || m.role === 'user').slice(-16)
-      .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content }));
+    const { sys, history, maxTokOffline } = buildOfflinePromptContext(sc, ch, user, chat);
     sc.replying = true;
     sc._abortRequested = false;
     sc._abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -19678,17 +19699,7 @@ async function sendOfflineAction(text){
         renderOffline();
         return;
       }
-      const offLocM = reply.match(/\[OFFLINE_LOC:([^\]]+)\]/i);
-      if(offLocM){
-        const ps = offLocM[1].split('|').map(x => x.trim());
-        if(ps[0]){
-          sc.locationName = ps[0];
-          sc.title = `线下 · ${ps[0]}`;
-          updateCharMapLocation(ch, ps[0], ps[1] || '线下同行中');
-        }
-        reply = reply.replace(/\[OFFLINE_LOC:[^\]]+\]/gi, '').trim();
-      }
-      reply = reply.replace(/\s*\|\|\|+\s*/g, '\n').trim();
+      reply = cleanOfflineReplyText(reply, sc, ch);
     }finally{
       sc.replying = false;
       sc._abortCtrl = null;
@@ -27777,11 +27788,11 @@ function openThread(postId){
         if(m){
           const arr = JSON.parse(m[0]);
           if(Array.isArray(arr)){
-            let floorTs = Date.now() - Math.min(arr.length, 40) * (60000 + Math.floor(Math.random() * 120000));
-            arr.forEach((obj, idx) => {
-              const txt = String(obj?.content || '').trim();
+            let floorTs = Date.now() - Math.min(arr.length, 40) * (180000 + Math.floor(Math.random() * 420000));
+            arr.forEach((item, idx) => {
+              const txt = String(item?.content || '').trim();
               if(txt){
-                floorTs += 25000 + Math.floor(Math.random() * 140000);
+                floorTs += 60000 + Math.floor(Math.random() * 480000);
                 const d = new Date(Math.min(Date.now(), floorTs));
                 const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
                 post.floors.push({
@@ -27877,14 +27888,21 @@ async function refreshForumWithAI(){
       if(Array.isArray(arr)){
         arr.forEach((p, idx) => {
             if(p && p.title && p.content){
-              const floors = [{ author: p.author || '匿名居民', content: p.content, time: nowHM() }];
+              const replyCount = Array.isArray(p.replies) ? p.replies.length : (p.replyContent ? 1 : 0);
+              let postFloorTs = Date.now() - (replyCount + 1) * (240000 + Math.floor(Math.random() * 480000));
+              const nextFloorHM = () => {
+                postFloorTs += 90000 + Math.floor(Math.random() * 540000);
+                const fd = new Date(Math.min(Date.now(), postFloorTs));
+                return `${String(fd.getHours()).padStart(2, '0')}:${String(fd.getMinutes()).padStart(2, '0')}`;
+              };
+              const floors = [{ author: p.author || '匿名居民', content: p.content, time: nextFloorHM() }];
               if(Array.isArray(p.replies) && p.replies.length){
                 p.replies.forEach(rp => {
                   const rTxt = String(rp?.content || '').trim();
-                  if(rTxt) floors.push({ author: String(rp?.author || '').trim() || '热心网友', content: rTxt, time: nowHM() });
+                  if(rTxt) floors.push({ author: String(rp?.author || '').trim() || '热心网友', content: rTxt, time: nextFloorHM() });
                 });
               }else if(p.replyContent){
-                floors.push({ author: p.replyAuthor || (ch?.name || '热心网友'), content: p.replyContent, time: nowHM() });
+                floors.push({ author: p.replyAuthor || (ch?.name || '热心网友'), content: p.replyContent, time: nextFloorHM() });
               }
               const validSec = secs.some(s => s.id === p.sectionId) ? p.sectionId : (targetSec?.id || secs[0]?.id || 'plaza');
               let groupInvite = null;
@@ -30328,7 +30346,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         `【可出场好友与性格（严禁 OOC）】：\n${rosterLines}\n` +
         `【本批建议出场顺序（可微调）】：${pickedNamesHint}${outreachRule}${myMomentsHint}\n` +
         `【高性价比输出要求】：\n` +
-        `1) 每条动态自带真实细节（短的十来字随手一发，长的三五十字分享小事），可选带地点 loc（不带留空）、合理点赞数 likes、以及 **0~4 条真实好友互评 comments**（好友间互相调侃、接梗、抢沙发或作者自评，让朋友圈真正“活”起来！）；\n` +
+        `1) 每条动态自带真实细节（短的十来字随手一发，长的三五十字分享小事），可选带地点 loc（不带留空）、合理点赞数 likes；**评论必须克制且真实**：不是每条朋友圈都有人评论！大多数普通日常/随手发的朋友圈保持 0 条评论（comments 为 []），只有少数有槽点、有共鸣、有悬念或特别值得聊的「优质动态」才安排 1~3 条简短自然的好友评论（严禁每条都硬凑评论，也严禁所有人都在评论区聊赚钱/工作/夸夸）；\n` +
         `2) 部分动态可按心情/拉黑隔阂设定 visible_to（公开发填 []；仅指定谁看则填名字数组，可选对象：${myName}${otherContacts.length ? '、' + otherContacts.map(x => x.name).slice(0, 8).join('、') : ''}）；\n` +
         `3) ${interactTargets.length ? '如果上方列出了场上已有未删除的朋友圈（包括用户或好友之前发的），请顺手在 my_reacts 里挑 1~3 条安排好友新增点赞或写一句自然续接的评论（没有合适互动就留空数组 []）；\n4) ' : ''}性别中立：若设定未明确指定性别，不得擅自用“他/她”限定性别。\n` +
         `严格返回纯 JSON 对象（不要 markdown 说明）：\n` +
@@ -30348,19 +30366,12 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         try{
           let arr = null;
           let reacts = [];
-          const cleanJsonText = String(res.text || '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
-          const objM = cleanJsonText.match(/\{[\s\S]*\}/);
-          const arrM = cleanJsonText.match(/\[[\s\S]*\]/);
-          if(objM){
-            try{
-              const root = JSON.parse(objM[0]);
-              if(Array.isArray(root?.posts)) arr = root.posts;
-              if(Array.isArray(root?.my_reacts)) reacts = root.my_reacts;
-            }catch(_){}
-          }
-          if(!arr && arrM){
-            const parsedArr = JSON.parse(arrM[0]);
-            if(Array.isArray(parsedArr)) arr = parsedArr;
+          const parsedRoot = parseAIJsonSafely(res.text, false);
+          if(Array.isArray(parsedRoot)){
+            arr = parsedRoot;
+          }else if(parsedRoot && typeof parsedRoot === 'object'){
+            if(Array.isArray(parsedRoot.posts)) arr = parsedRoot.posts;
+            if(Array.isArray(parsedRoot.my_reacts)) reacts = parsedRoot.my_reacts;
           }
           if(Array.isArray(arr)){
             arr.forEach((obj, idx) => {
@@ -30409,9 +30420,12 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
           if(Array.isArray(reacts) && reacts.length && interactTargets.length){
             reacts.slice(0, 4).forEach(rc => {
               if(!rc) return;
-              const targetM = interactTargets.find(x => x.id === rc.momentId) || interactTargets[0];
+              const targetM = interactTargets.find(x => x.id === rc.momentId);
               if(!targetM) return;
               const rAuthor = String(rc.author || '').trim() || (picked[0]?.name || '好友');
+              const isAuthorSelf = (rAuthor === targetM.author);
+              const hasOtherComments = Array.isArray(targetM.comments) && targetM.comments.some(c => c && c.author !== targetM.author);
+              if(isAuthorSelf && !hasOtherComments) return;
               if(rc.like){
                 targetM.likes = (Number(targetM.likes) || 0) + 1;
                 myReactCount++;
@@ -30423,7 +30437,8 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
                 if(targetM.comments.length < cap && !targetM.comments.some(x => x.author === rAuthor && x.text === rCmt)){
                   targetM.comments.push({ author: rAuthor, text: rCmt });
                   myReactCount++;
-                  if(!firstReactNotice) firstReactNotice = { author: rAuthor, text: rCmt };
+                  const isMyMoment = (targetM.author === myName || targetM.author === '我' || targetM.authorId === curUser?.id);
+                  if(isMyMoment && !firstReactNotice) firstReactNotice = { author: rAuthor, text: rCmt };
                 }
               }
             });
@@ -31438,20 +31453,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
     saveState(); renderVoiceAndImgProfiles();
     toast(`已删除语音方案：${removed.name || '语音方案'}`);
   };
-  const resolveTtsEndpoint = (rawUrl) => {
-    const u = String(rawUrl || '').trim().replace(/\/+$/, '');
-    if(!u) return '';
-    if(/\/(audio\/speech|speech|tts)$/i.test(u)) return u;
-    if(/\/v\d+$/i.test(u)) return `${u}/audio/speech`;
-    return `${u}/v1/audio/speech`;
-  };
-  const resolveImgEndpoint = (rawUrl) => {
-    const u = String(rawUrl || '').trim().replace(/\/+$/, '');
-    if(!u) return '';
-    if(/\/(images\/generations|generations)$/i.test(u)) return u;
-    if(/\/v\d+$/i.test(u)) return `${u}/images/generations`;
-    return `${u}/v1/images/generations`;
-  };
+  // 语音/生图端点解析已统一复用全局 resolveTtsEndpoint / resolveImgEndpoint
   if($('#voiceProfTestBtn')) $('#voiceProfTestBtn').onclick = async () => {
     const rawUrl = ($('#voiceProfUrl')?.value || '').trim();
     const url = resolveTtsEndpoint(rawUrl);
