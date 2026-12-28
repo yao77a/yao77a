@@ -614,7 +614,7 @@ html[data-is-dark="1"] .send-pink{background:rgba(255,255,255,.14);color:#fff;bo
 strong,b{font-weight:700 !important;}
 .msg-card em,.of-card em,.floor em,.moment-card em,.ins-post-body em,.sc-body em,.dbc-body em,.letter-body em{font-style:italic;}
 .msg-card strong,.of-card strong,.floor strong,.moment-card strong,.ins-post-body strong,.sc-body strong,.dbc-body strong,.letter-body strong{font-weight:700 !important;}
-#apiSettingsPanel input,#apiSettingsPanel textarea,#musicApiPanel input{font-size:11.5px !important;}
+#apiSettingsPanel input,#apiSettingsPanel textarea{font-size:11.5px !important;}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
 input[type="range"]{-webkit-appearance:none;appearance:none;width:118px;height:2.5px;background:var(--line-2);border-radius:99px;outline:none;cursor:pointer;}
@@ -3507,22 +3507,6 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
         <div><h2 style="letter-spacing:1.5px;">BOOKS</h2><div class="sub">枕边小书</div></div>
         <input type="file" id="novelTxtFileInput" accept=".txt,text/plain" hidden>
       </div>
-      <div id="novelTabs" style="display:none;"></div>
-      <div id="novelSearchArea" style="display:none;">
-        <div style="display:flex;align-items:center;margin-bottom:6px;">
-          <button type="button" class="bare-icon-act" id="novelSearchBackBtn" title="返回书房" aria-label="返回书房" onclick="novelTab='shelf';renderFanfics();"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-        </div>
-        <div class="books-seg-tabs" id="novelSearchTypeTabs" style="margin-bottom:10px;">
-          <button type="button" class="books-seg-tab active" data-nst="search">小说库</button>
-          <button type="button" class="books-seg-tab" data-nst="manga">漫画库</button>
-        </div>
-        <div class="fanfic-search-row">
-          <input id="fanficSearchInput" placeholder="输入书名或漫画名称搜索…">
-          <button class="btn accent" id="fanficSearchBtn">检索</button>
-        </div>
-        <div id="novelSearchResults"></div>
-      </div>
-      <div id="theaterArea" style="display:none;"></div>
       <div id="foodList"></div>
     </section>
 
@@ -3785,19 +3769,6 @@ html[data-theme="white"] .dock-btn.offline.active .offline-ic svg{stroke:#ffffff
             </div>
             <div id="customCssSavedList" class="css-saved-list"></div>
           </div>
-        </div>
-      </div>
-
-      <div class="panel" id="musicApiPanel">
-        <div class="panel-title panel-toggle-hd" id="musicApiToggle">
-          <h3>资源库 <small class="muted" style="font-weight:400;margin-left:6px;">音乐 · 小说 · 漫画</small></h3>
-          <span class="hint">LIBRARY</span>
-        </div>
-        <div class="panel-fold-body">
-          <div class="field"><label>联网搜索接口</label><input type="text" id="webSearchApiInput" placeholder="https://...（支持 {q} 占位符，留空使用默认中文百科与热榜接口）"></div>
-          <div class="field"><label>音乐接口</label><input type="text" id="musicApiInput" placeholder="https://..."></div>
-          <div class="field"><label>小说接口</label><input type="text" id="novelApiInput" placeholder="https://..."></div>
-          <div class="field"><label>漫画接口</label><input type="text" id="mangaApiInput" placeholder="https://..."></div>
         </div>
       </div>
 
@@ -4223,8 +4194,6 @@ const DEFAULT_STATE = {
   pet: { name: '糯米团', species: '垂耳小兔', coCharId: '', hunger: 78, mood: 84, clean: 80, level: 1, exp: 20, coins: 120, snacks: 2, toys: 1, customCss: '', lastTickAt: 0, lastFeedAt: 0, lastPlayAt: 0, lastCleanAt: 0, starvedDays: 0, isDead: false, isDepressed: false, logs: [] },
   musicApi: 'https://music-api.gdstudio.xyz/api.php?types=search&source=netease&name={q}&count=15',
   webSearchApi: 'https://60s.viki.moe/v2/baike?word={q}',
-  novelApi: 'https://itunes.apple.com/search?term={q}&media=ebook&limit=10&country=US',
-  mangaApi: 'https://graphql.anilist.co',
   musicPlayMode: 'one',
   activePlaylistId: '',
   musicStats: { totalSec: 0, togetherSec: 0 },
@@ -4295,7 +4264,6 @@ const DEFAULT_STATE = {
     ] }
   ],
   fanfics: [],
-  theaters: [],
   moments: [],
   forumSections: [
     { id: 'plaza', name: '日常茶水间', desc: '街区闲聊、树洞与生活分享' },
@@ -4421,18 +4389,7 @@ function normalizeState(p){
   if(!Array.isArray(merged.imgProfiles)) merged.imgProfiles = [];
   if(!Array.isArray(merged.phoneLogs)) merged.phoneLogs = [];
   if(!Array.isArray(merged.smsMessages)) merged.smsMessages = [];
-  if(merged.novelApi === undefined || String(merged.novelApi).includes('gutendex.com') || String(merged.novelApi).includes('openlibrary.org') || String(merged.novelApi).includes('zh.wikisource.org')) merged.novelApi = DEFAULT_STATE.novelApi;
   if(merged.webSearchApi === undefined || String(merged.webSearchApi).includes('zh.wikipedia.org') || String(merged.webSearchApi).includes('baike.baidu.com') || String(merged.webSearchApi).includes('duckduckgo.com') || String(merged.webSearchApi).includes('itunes.apple.com')) merged.webSearchApi = DEFAULT_STATE.webSearchApi;
-  if(merged.mangaApi === undefined) merged.mangaApi = DEFAULT_STATE.mangaApi;
-  // 后台保留内置默认资源库链接，即使界面上录入新链接也不会丢失默认兜底
-  merged._builtinResourceApis = {
-    musicApi: DEFAULT_STATE.musicApi,
-    webSearchApi: DEFAULT_STATE.webSearchApi,
-    novelApi: DEFAULT_STATE.novelApi,
-    mangaApi: DEFAULT_STATE.mangaApi
-  };
-  delete merged.animeApi;
-  delete merged.mediaResults_anime;
   if(!merged.musicPlayMode) merged.musicPlayMode = 'one';
   if(merged.activePlaylistId === undefined) merged.activePlaylistId = '';
   if(!merged.musicStats) merged.musicStats = { totalSec: 0, togetherSec: 0 };
@@ -4458,7 +4415,6 @@ function normalizeState(p){
     merged.userApps.splice(1, 0, clone(DEFAULT_STATE.userApps[1]));
   }
   if(!Array.isArray(merged.fanfics)) merged.fanfics = [];
-  if(!Array.isArray(merged.theaters)) merged.theaters = [];
   if(!Array.isArray(merged.moments)) merged.moments = [];
   if(!Array.isArray(merged.forumSections) || !merged.forumSections.length) merged.forumSections = clone(DEFAULT_STATE.forumSections);
   if(!Array.isArray(merged.album)) merged.album = [];
@@ -4826,7 +4782,6 @@ function isMeaningfulStateObj(p){
     (p.api && p.api.key) ||
     (p.moments?.length || 0) > 0 ||
     (p.fanfics?.length || 0) > 0 ||
-    (p.theaters?.length || 0) > 0 ||
     (p.userDiaries?.length || 0) > 0
   );
 }
@@ -20286,10 +20241,8 @@ function renderCharphoneView(){
           calSwitchBox.id = 'calSwitchBox';
           calSwitchBox.style.cssText = 'margin-top:12px;';
         }
-        const dlsiteMount = calHost.querySelector('#charphoneDlsiteMount');
         setTimeout(() => {
           if(calEl){ calHost.prepend(calEl); calEl.after(calSwitchBox); }
-          if(dlsiteMount) calSwitchBox.after(dlsiteMount);
         }, 0);
         let calSwTab = 'note';
         let selectedCalNoteIdx = -1;
@@ -20434,23 +20387,6 @@ function renderCharphoneView(){
           });
         };
         bindCalHostEvents();
-      }
-      if(typeof renderTheaterView === 'function'){
-        let dlsiteMount = calHost.querySelector('#charphoneDlsiteMount');
-        if(!dlsiteMount){
-          dlsiteMount = document.createElement('div');
-          dlsiteMount.id = 'charphoneDlsiteMount';
-          dlsiteMount.style.marginTop = '16px';
-          calHost.appendChild(dlsiteMount);
-        }
-        let realArea = $('#theaterArea');
-        if(!realArea){
-          realArea = document.createElement('div');
-          realArea.id = 'theaterArea';
-        }
-        dlsiteMount.appendChild(realArea);
-        realArea.style.display = 'block';
-        renderTheaterView();
       }
     }
     lifeTab = prevTab2;
@@ -25121,7 +25057,7 @@ function openAppDetailModal(appId){
   drawDetail();
 }
 
-let novelTab = 'shelf';
+
 
 function splitNovelIntoChapters(rawText){
   const text = String(rawText || '').replace(/\r\n/g, '\n').trim();
@@ -25820,710 +25756,22 @@ function openNovelDetailModal(bookId, opts = {}){
 }
 
 
-function renderOpenMediaResults(){
-  const resBox = $('#novelSearchResults');
-  if(!resBox) return;
-  const items = state['mediaResults_' + novelTab] || [];
-  if(!items.length){
-    const tip = novelTab === 'manga'
-      ? '输入漫画名称搜索'
-      : '输入书名或关键词搜索小说';
-    resBox.innerHTML = `<div class="empty">${tip}</div>`;
-    return;
-  }
-  resBox.innerHTML = items.map((it, idx) => `
-    <article class="fanfic-card" data-midx="${idx}">
-      <div style="display:flex;gap:10px;align-items:flex-start;">
-        ${it.cover ? `<img src="${escapeAttr(it.cover)}" style="width:54px;height:74px;object-fit:cover;border-radius:8px;flex:none;" alt="">` : ''}
-        <div style="flex:1;min-width:0;">
-          <div class="ff-kicker">${escapeHtml(it.kindLabel || '开源资源')} · ${escapeHtml(it.author || '')}</div>
-          <div class="ff-title" style="font-size:15px;">${escapeHtml(it.title || '')}</div>
-          <div class="ff-excerpt" style="margin-top:4px;">${escapeHtml(it.desc || '')}</div>
-        </div>
-      </div>
-    </article>
-  `).join('');
-  resBox.querySelectorAll('[data-midx]').forEach(el => {
-    el.onclick = () => openMediaInPageViewer(items[+el.dataset.midx]);
-  });
-}
 
-async function openMediaInPageViewer(item){
-  if(!item) return;
-  if(item.kind === 'manga' || item.kind === 'manga_md'){
-    openModal(`<h3>${escapeHtml(item.title)}</h3><div class="muted">正在加载漫画章节列表…</div>`);
-    try{
-      const feedRes = await fetchWithTimeout(`https://api.mangadex.org/manga/${encodeURIComponent(item.id)}/feed?translatedLanguage[]=zh&translatedLanguage[]=zh-hk&translatedLanguage[]=en&limit=15&order[chapter]=asc`, {}, 6000);
-      const feedData = await feedRes.json();
-      const chaps = feedData?.data || [];
-      if(!chaps.length){
-        openModal(`<h3>${escapeHtml(item.title)}</h3><div class="simple-card"><div class="sc-body">${escapeHtml(item.desc || '暂无公开在线章节')}</div></div>`);
-        return;
-      }
-      openModal(`
-        <h3>${escapeHtml(item.title)}</h3>
-        <div class="muted" style="margin-bottom:8px;">点击章节阅读</div>
-        <div style="max-height:220px;overflow-y:auto;">
-          ${chaps.map((c, i) => `<div class="picker-item" data-chid="${c.id}"><div class="picker-main"><div class="picker-name">第 ${escapeHtml(c.attributes?.chapter || String(i+1))} 话 ${escapeHtml(c.attributes?.title || '')}</div><div class="picker-role">${escapeHtml(c.attributes?.translatedLanguage || '')}</div></div></div>`).join('')}
-        </div>
-      `);
-      $$('#modal [data-chid]').forEach(chEl => {
-        chEl.onclick = async () => {
-          const cid = chEl.dataset.chid;
-          openModal(`<h3>加载中…</h3>`);
-          const atRes = await fetchWithTimeout(`https://api.mangadex.org/at-home/server/${encodeURIComponent(cid)}`, {}, 6000);
-          const atData = await atRes.json();
-          const base = atData?.baseUrl;
-          const hash = atData?.chapter?.hash;
-          const files = atData?.chapter?.dataSaver || atData?.chapter?.data || [];
-          const folder = atData?.chapter?.dataSaver ? 'data-saver' : 'data';
-          if(!base || !hash || !files.length) return toast('该章节暂无可用画页');
-          openModal(`
-            <h3>${escapeHtml(item.title)}</h3>
-            <div style="max-height:68dvh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
-              ${files.slice(0, 25).map(fn => `<img src="${escapeAttr(`${base}/${folder}/${hash}/${fn}`)}" style="width:100%;border-radius:4px;" loading="lazy" alt="">`).join('')}
-            </div>
-          `);
-        };
-      });
-    }catch(_){ toast('漫画源加载受限或网络异常'); }
-    return;
-  }
-  openModal(`
-    <h3>${escapeHtml(item.title)}</h3>
-    <div class="muted" style="margin-bottom:8px;">${escapeHtml(item.author || '开源书库')}</div>
-    <div class="simple-card" style="max-height:46dvh;overflow-y:auto;"><div class="sc-body" id="openBookBody">${escapeHtml(item.body || item.desc || '正在读取正文…')}</div></div>
-    <div class="btn-row">
-      <button type="button" class="btn accent" id="openBookCollectBtn">+ 收藏到书架（可供 Char 阅读）</button>
-    </div>
-  `);
-  if(!item.body && item.wsTitle){
-    try{
-      const r = await fetchWithTimeout(`https://zh.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=12000&titles=${encodeURIComponent(item.wsTitle)}&format=json&origin=*`, {}, 4500);
-      if(r.ok){
-        const d = await r.json();
-        const pages = d?.query?.pages || {};
-        const firstPage = Object.values(pages)[0];
-        const t = (firstPage?.extract || '').trim();
-        if(t){
-          item.body = t;
-          if($('#openBookBody')) $('#openBookBody').textContent = t;
-        }
-      }
-    }catch(_){}
-  }else if(!item.body && item.textUrl){
-    try{
-      const r = await fetchWithTimeout(item.textUrl, {}, 4500);
-      if(r.ok){
-        const t = (await r.text()).slice(0, 30000);
-        item.body = t;
-        if($('#openBookBody')) $('#openBookBody').textContent = t;
-      }
-    }catch(_){}
-  }
-  $('#openBookCollectBtn').onclick = () => {
-    const content = item.body || item.desc || '';
-    const isManga = String(item.kind || '').startsWith('manga');
-    state.fanfics.unshift({
-      id: uid('nv'), source: 'txt', title: item.title, subtitle: item.kindLabel || (isManga ? '漫画' : '小说'),
-      fandom: isManga ? '漫画库' : '书库', author: item.author || '佚名', tags: [isManga ? '漫画' : '小说'],
-      body: content, chapters: splitNovelIntoChapters(content),
-      restricted: false, allowedUpTo: 1, lockedAll: false, charNotes: [],
-      words: content.length + ' 字', likes: 0, liked: false, time: nowHM()
-    });
-    saveState(); closeModal(); novelTab = 'shelf'; renderFanfics();
-    toast('已加入书架');
-  };
-}
 
-const THEATER_THEMES_POOL = [
-  // 高能 / 搞事 / 爽感
-  '联手搞大事·高能现场', '大型打脸/护短爽局', '突发危机并肩扛住', '演出/比赛/重要关头前后台三分钟',
-  '深夜飙车/街头夜游', '无限流副本休息室', '赛博霓虹·黑客与搭档', '强强对抗·极限推拉',
-  // 爆笑 / 发疯 / 抽象 / 社死
-  '半夜发疯干离谱事', '炸厨房与黑暗料理事故', '被迫营业/大型社死现场', '真话大冒险全员崩人设',
-  '熬夜赶工精神状态失常', '互相拆台翻车现场', '微醺醉后胡说八道', '动物化/兽耳突发奇想',
-  // 平行世界 / 跨时空（通用任何关系）
-  '古风江湖·灯市夜雨', '民国旧街·风雪同伞', '西幻异能·契约与试探', '末日安全屋·篝火夜谈',
-  '校园天台·逃课与晚风', '娱乐圈·热搜与后台', '职场暗流·加班茶水间', '平行IF·换个身份初遇',
-  '时间循环·卡在同一天的两人', '灵魂/性格互换一天', '十年后的重逢或旧地重游', '都市怪谈·深夜末班车',
-  // 情绪张力 / 暗流 / 日常切片
-  '嘴硬心软当场抓包', '秘密半揭未揭的试探', '冷战破冰·谁先递台阶', '醋意/占有欲/胜负欲暗涌',
-  '暴雨停电夜·烛光与秘密', '深夜路边摊/大排档烟火气', '生病被强行按住照顾', '翻箱倒柜挖出陈年黑历史',
-  '假装失忆/故意装傻试探', '事后余温与没说出口的话', '双人临时出逃计划', '异地同频·同一时刻的另一边',
-  // 微醺亲密 / 情欲张力
-  '深夜微醺·擦枪走火的瞬间', '衣衫半解·失控边缘的试探', '耳鬓厮磨·呼吸交错的盲区', '事后清晨·凌乱床单与余温'
-];
-const THEATER_FORMATS_POOL = [
-  '电影感动作场景（开篇直接切入动作或冲突，拒绝慢吞吞抒情开头）',
-  '高密度对话交锋体（台词你来我往节奏飞快，像话剧或美剧切片）',
-  '吃瓜热搜/论坛匿名楼体（网友视角围观离谱现场，神评刷屏）',
-  '监控/行车记录仪/后台花絮视角（第三只眼抓拍到的微妙瞬间）',
-  '当事人手机草稿箱/备忘录截胡体（写完又删掉的真心话或发疯记录）',
-  '路人/共同好友/家里宠物吐槽视角（旁观者被两人整无语的实录）',
-  '双线交叉剪辑（同一时间两人各自在不同地方的同步反差）',
-  '杂志专访/百问快问快答（当场互相拆台或突然走心）',
-  '伪新闻快讯/失物招领/离谱体检报告或说明书风格',
-  '直接流畅的小说片段（重画面感与呼吸节奏，不套固定起承转合）'
-];
+// 已清理小剧场与 DLsite 核心函数代码块
 
-let _bgTheaterRunning = false;
-async function spawnIsolatedBgTheater(chat, ch, user, opts = {}){
-  if(_bgTheaterRunning) return null;
-  if(!state.api?.url || !state.api?.key){
-    if(opts.manual) promptConnectApiModal('生成小剧场');
-    return null;
-  }
-  const activeChat = chat || getActiveChat() || (state.chats || [])[0] || null;
-  const activeCh = ch || (activeChat ? (activeChat.isGroup ? ((activeChat.memberIds || []).map(id => getChar(id)).find(Boolean) || getChar(activeChat.charId)) : getChar(activeChat.charId)) : null) || (state.chars || [])[0] || null;
-  const activeUser = user || getCurrentUser();
-  if(!activeCh && !activeChat){
-    if(opts.manual) toast('请先添加一个角色');
-    return null;
-  }
-  _bgTheaterRunning = true;
-  const topBtn = $('#theaterGenTopBtn');
-  if(topBtn){ topBtn.disabled = true; topBtn.classList.add('spin'); }
-  try{
-    const targetName = activeChat?.isGroup ? (activeChat.groupName || activeCh?.name || '群聊') : (activeCh?.name || '角色');
-    const recentSnap = (activeChat?.messages || [])
-      .filter(m => !m.recalled && !m.hiddenFromUser && (m.role === 'user' || m.role === 'assistant'))
-      .slice(-8)
-      .map(m => `${m.role === 'user' ? (activeUser?.name || '对方') : (m.senderNpcName || activeCh?.name || '角色')}：${messageToTextForAI(m).slice(0, 120)}`)
-      .join('\n');
-    const recentGenres = (state.theaters || []).slice(0, 6).map(t => t.genre).filter(Boolean);
-    const availThemes = THEATER_THEMES_POOL.filter(g => !recentGenres.some(rg => g.includes(rg) || rg.includes(g)));
-    const pickedTheme = (availThemes.length ? availThemes : THEATER_THEMES_POOL)[Math.floor(Math.random() * (availThemes.length || THEATER_THEMES_POOL.length))];
-    const pickedFormat = THEATER_FORMATS_POOL[Math.floor(Math.random() * THEATER_FORMATS_POOL.length)];
-    const lastSnap = (state.theaters || []).find(t => (!activeCh && !activeChat?.isGroup) || (activeChat?.isGroup ? t.chatId === activeChat.id : t.charId === activeCh?.id));
-    const followHint = (lastSnap && Math.random() < 0.22)
-      ? `\n（可选彩蛋：若有灵感，也可直接续写上一篇小剧场《${lastSnap.title}》的下一幕后续，类别标明「番外后续」；否则完全换新题材。）`
-      : '';
-    const sys = [
-      '你是 DLsite 综合同人作品库的内容编辑。请模拟一个冰凉、客观、路人视角的第三方同人贩售平台（DLsite），里面有各种独立社团、声优、画师上传的同人音声、ASMR、漫画、同人志作品。',
-      '【铁律】',
-      '1. 只返回严格合法的 JSON 对象，不要 markdown 代码块，不要任何多余解释。',
-      '2. 彻底与用户和聊天角色隔离：绝对不要使用、提及或暗示任何现实聊天角色或用户的名字、人设或关系！所有社团名、声优/作者名、作品角色名必须是完全虚构的原创路人名字。',
-      '3. 严禁输出任何聊天指令标签或 ||| 分隔符，严禁使用 XML/尖括号标签。'
-    ].join('\n');
 
-    const targetCat = (window._dlsiteCat && !['全部', '已购入', '收藏'].includes(window._dlsiteCat))
-      ? window._dlsiteCat
-      : ['同人音声', 'ASMR', '漫画', '同人志'][Math.floor(Math.random() * 4)];
-    const blockedRaw = String(state.dlsiteBlockedTags || '').trim();
-    const blockedList = blockedRaw ? blockedRaw.split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean) : [];
-    const oriPool = ['BG向', 'GL向', 'BL向', 'GB向', '人外/非人', '单人独白/第一人称', '年上/年下', '宿敌/强强', '温柔治愈'].filter(o => !blockedList.some(b => o.toLowerCase().includes(b.toLowerCase())));
-    const pickedOri = (oriPool.length ? oriPool : ['全性向'])[Math.floor(Math.random() * (oriPool.length || 1))];
-    const blockedLine = blockedRaw ? `【绝对禁止生成的内容/Tag（严禁出现以下任何元素）】：${blockedRaw}\n` : '';
-    const customPromptLine = opts.customWant ? `【用户指定想看的内容/XP/梗（务必围绕此核心展开，写足细节与张力）】：${opts.customWant}\n` : '';
-    const userPrompt =
-      `请生成 1 部原汁原味的 DLsite 综合同人作品条目，【必须属于「${targetCat}」分类】，性向/题材方向参考「${pickedOri}」（全性向广谱覆盖：包含BG、GL、BL、GB、人外、单人等多元题材，正文内容至少 1200 字以上，建议 1200~2000 字，内容务必充实详尽，不要敷衍缩写）。\n` +
-      blockedLine +
-      customPromptLine +
-      `【DLsite 风格核心要求（拒绝平淡正经的说教或普通文学腔，要写出真实同人志/同人音声特有的撩人张力、沉浸感与刺激感）】：\n` +
-      `- 必须包含：RJ 番号、虚拟社团名、声优(CV)/画师名、收录规格（如音声写明「KU100 假人头双耳录音 / WAV+MP3 / 总时长XX分」，漫画/同人志写明「全彩/黑白页数 / PDF+JPG / 含差分」）、5~8个典型的 DLsite 风格标签（如 #双耳录音 #主视角 #耳畔喘息 #强制/宠溺 #反差 #高糖拉扯 #分镜张力 等）。\n` +
-      `- 若是「同人音声 / ASMR」：必须列出 4~6 条带时长的【音轨列表（Track 01 ~ Track 05）】，并在后面附上一段极具临场感、包含大量环境音/贴耳呼吸声/喘息/左右声道移动提示与直球撩人台词的【完整试听台本】。\n` +
-      `- 若是「漫画 / 同人志」：必须列出【收录内容/看点介绍】，并在后面附上一段极具画面感、包含分镜动作、脸红/喘息/肢体接触细节与直白对白的【完整试看剧情】。\n` +
-      `严格输出纯 JSON 对象：\n` +
-      `{"title":"作品标题（18字内）","subtitle":"一句话卖点 + #标签1 #标签2 #标签3","genre":"${targetCat}","charName":"虚拟社团名","userName":"作者或声优CV名","body":"不少于1200字的完整 DLsite 商品详情、音轨/页数规格与试听/试看正文（可用空行分段）"}`;
 
-    const res = await callAIWithStatus(sys, [{ role: 'user', content: userPrompt }], 3600, {
-      silentNoApiModal: !opts.manual,
-      modelOverride: activeChat?.modelOverride || '',
-      signal: opts.signal
-    });
-    if(!res || !res.ok || !res.text){
-      if(opts.manual) toast(res?.error || '小剧场生成失败');
-      return null;
-    }
 
-    let parsed = null;
-    try{
-      const jm = String(res.text).match(/\{[\s\S]*\}/);
-      if(jm) parsed = JSON.parse(jm[0]);
-    }catch(_){}
 
-    const cleanTxt = s => String(s || '')
-      .replace(/\[(?:POLL|LINK|FILE|STICKER|VOICEMSG|REDPACKET|TRANSFER|CALLME|LISTEN_INVITE|GENIMG|PICK_COURSE|PAY_FOR_ME|PHONE_PASS|PHONE_ACT|PHONE_PEEK|SCHEDULE_EVENT|RECALL_MSG|RECALL_LAST|LOC|LOC_SHARE_ACCEPT|LOC_SHARE_INVITE|START_GAME|POST_MOMENT|POST_INS|WRITE_DIARY|SET_MOOD|ENTER_OFFLINE|NOTE_PREF|QUOTE|FAMILY_CARD|FAMILY_DEPOSIT|FAMILY_SPEND|GROUP_SYS|GROUP_RP|GROUP_MUTE|GROUP_UNMUTE|GROUP_TAG|GROUP_KICK_USER|GROUP_KICK_MEMBER|GROUP_LEAVE|CHAR_BLOCK_CHAT|CHAR_DELETE_USER|CHAR_UNBLOCK_CHAT|CHAR_RESTORE_USER|NEXT_AUTO|SKIP_AUTO|PAT|MUSIC|MUSIC_SEARCH|MUSIC_COLLECT|COURSE_APPROVE|COURSE_REJECT)(?::[^\]]*)?\]/gi, '')
-      .replace(/\|\|\|+/g, '\n')
-      .trim();
-
-    const title = cleanTxt(parsed?.title || '').slice(0, 32) || `${targetName} · 平行番外`;
-    const subtitle = cleanTxt(parsed?.subtitle || '').slice(0, 48);
-    const genre = cleanTxt(parsed?.genre || '').slice(0, 24) || pickedTheme.split('·')[0];
-    const body = cleanTxt(parsed?.body || '');
-    if(!body){
-      if(opts.manual) toast('未生成有效内容，请重试');
-      return null;
-    }
-
-    if(!Array.isArray(state.theaters)) state.theaters = [];
-    const newItem = {
-      id: uid('th'),
-      chatId: '',
-      charId: '',
-      charName: cleanTxt(parsed?.charName || '') || '独立同人社团',
-      userName: cleanTxt(parsed?.userName || '') || '匿名CV/作者',
-      title,
-      subtitle,
-      genre,
-      body,
-      likes: 0,
-      liked: false,
-      time: `${monthDay()} ${nowHM()}`,
-      createdAt: Date.now()
-    };
-    state.theaters.unshift(newItem);
-    saveState();
-    if(currentView === 'fanfic' && novelTab === 'theater'){
-      renderTheaterView();
-    }
-    if(opts.manual) toast('小剧场已生成');
-    return newItem;
-  }catch(_){
-    if(opts.manual) toast('小剧场生成异常');
-    return null;
-  }finally{
-    _bgTheaterRunning = false;
-    const b2 = $('#theaterGenTopBtn');
-    if(b2){ b2.disabled = false; b2.classList.remove('spin'); }
-  }
-}
-
-function renderTheaterView(){
-  return preserveMainScroll(() => {
-  const box = $('#theaterArea');
-  if(!box) return;
-  if(!Array.isArray(state.theaters)) state.theaters = [];
-  const dlsiteCats = [
-    { id: '全部', label: '全部' },
-    { id: '同人音声', label: '音声' },
-    { id: '漫画', label: '漫画' },
-    { id: 'ASMR', label: 'ASMR' },
-    { id: '同人志', label: '同人志' },
-    { id: '已购入', label: '已购' }
-  ];
-  if(!window._dlsiteCat) window._dlsiteCat = '全部';
-  const list = state.theaters.filter(item => {
-    if(window._dlsiteCat === '全部') return true;
-    if(window._dlsiteCat === '已购入') return !!item.bought;
-    if(window._dlsiteCat === '收藏') return !!item.liked;
-    const txt = `${item.genre || ''} ${item.title || ''} ${item.subtitle || ''}`;
-    return txt.includes(window._dlsiteCat);
-  });
-  const feat = list[0] || state.theaters[0] || null;
-  const featRj = feat ? (feat.rjCode || `RJ${String(100000 + ((String(feat.id || '').split('').reduce((a, c) => a + c.charCodeAt(0), 0) * 7919) % 899999)).padStart(6, '0')}`) : 'RJ000000';
-
-  const windowShellStart = `
-    <div style="border:1px solid #b5b5bf;border-radius:10px;background:#f4f4f6;color:#2c2c34;box-shadow:0 4px 16px rgba(0,0,0,.08);overflow:hidden;font-family:-apple-system,'PingFang SC',sans-serif;">
-      <!-- 复古窗口顶栏 -->
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:linear-gradient(180deg,#ececf0,#dcdce2);border-bottom:1px solid #b5b5bf;">
-        <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.6px;color:#4a4a55;">
-          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#c99fb2;border:1px solid #9e7688;"></span>
-          <span>DLSITE · 音声工坊</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:4px;">
-          <span style="width:14px;height:14px;border-radius:50%;border:1px solid #a6a6b2;background:#f8f8fa;display:grid;place-items:center;font-size:9px;color:#666;line-height:1;">—</span>
-          <span style="width:14px;height:14px;border-radius:50%;border:1px solid #a6a6b2;background:#f8f8fa;display:grid;place-items:center;font-size:8px;color:#666;line-height:1;">□</span>
-          <span style="width:14px;height:14px;border-radius:50%;border:1px solid #a6a6b2;background:#f8f8fa;display:grid;place-items:center;font-size:9px;color:#666;line-height:1;">×</span>
-        </div>
-      </div>
-      <!-- 菜单栏 -->
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 10px;background:#fafafc;border-bottom:1px solid #dcdce2;font-size:10.5px;color:#555562;">
-        <div style="display:flex;gap:12px;">
-          <span id="dlMenuFile" style="cursor:pointer;">文件(F)</span>
-          <span id="dlMenuWorks" style="cursor:pointer;">作品(W)</span>
-          <span id="dlMenuCircle" style="cursor:pointer;">社团(C)</span>
-          <span id="dlMenuFav" style="cursor:pointer;">收藏(L)</span>
-        </div>
-        <button type="button" id="dlsiteQuickGenBtn" style="border:1px solid #b5b5bf;background:linear-gradient(180deg,#fff,#ececf0);color:#333;border-radius:5px;padding:2px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">+ 刷新作</button>
-      </div>
-      <!-- 复古音声试听条 -->
-      <div style="margin:8px;padding:8px 10px;border-radius:8px;border:1px solid #c5b6be;background:linear-gradient(180deg,#f5edf1,#e4d5dc);display:flex;align-items:center;gap:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7);">
-        <div style="width:38px;height:38px;border-radius:6px;border:1px solid #b39ea8;background:linear-gradient(135deg,#d8c2cd,#b99eab);display:grid;place-items:center;flex:none;font-size:10px;font-weight:800;color:#fff;font-family:ui-monospace,monospace;">${escapeHtml(featRj.slice(0, 4))}</div>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:11.5px;font-weight:700;color:#2c2428;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(feat ? (feat.title || '无题音声') : '暂无试听作品')}</div>
-          <div style="font-size:9.5px;color:#6e5b64;margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(feat ? `${featRj} · ${feat.charName || '独立社团'}` : '点击右上角刷新作生成')}</div>
-          <div style="height:4px;border-radius:99px;background:rgba(255,255,255,.65);border:1px solid rgba(150,120,135,.35);overflow:hidden;">
-            <div style="width:${feat ? '38%' : '0%'};height:100%;background:#a87b90;"></div>
-          </div>
-        </div>
-        <div style="display:flex;gap:4px;flex:none;">
-          <button type="button" id="dlsitePlayerPlayBtn" style="width:26px;height:24px;border-radius:5px;border:1px solid #b39ea8;background:linear-gradient(180deg,#fff,#ede4e8);color:#4a3942;font-size:10px;display:grid;place-items:center;cursor:pointer;">▶</button>
-        </div>
-      </div>
-      <!-- 分类 Tab 栏 -->
-      <div style="display:flex;overflow-x:auto;scrollbar-width:none;background:#f8f8fa;border-top:1px solid #dcdce2;border-bottom:1px solid #c8c8d0;">
-        ${dlsiteCats.map(c => {
-          const active = window._dlsiteCat === c.id;
-          const cnt = c.id === '全部' ? state.theaters.length : (c.id === '已购入' ? state.theaters.filter(x => x.bought).length : state.theaters.filter(x => `${x.genre || ''} ${x.title || ''} ${x.subtitle || ''}`.includes(c.id)).length);
-          return `<button type="button" data-dlcat="${escapeAttr(c.id)}" style="flex:1;min-width:0;white-space:nowrap;padding:7px 2px;border:none;border-right:1px solid #e4e4ea;background:${active ? '#fff' : 'transparent'};color:${active ? '#2c2c34' : '#7a7a88'};font-size:10.5px;font-weight:${active ? '700' : '500'};cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;border-bottom:${active ? '2px solid #b08498' : '2px solid transparent'};">
-            <span>${escapeHtml(c.label)}</span>
-            <span style="font-size:9px;padding:0 4px;border-radius:99px;background:${active ? '#e8d5de' : '#e6e6ec'};color:#555;">${cnt}</span>
-          </button>`;
-        }).join('')}
-      </div>
-  `;
-
-  if(!list.length){
-    box.innerHTML = windowShellStart + `<div style="padding:28px 16px;text-align:center;font-size:11.5px;color:#7a7a88;background:#fff;">该分类暂无作品，点上方「+ 刷新作」生成</div></div>`;
-    box.querySelectorAll('[data-dlcat]').forEach(btn => {
-      btn.onclick = () => { window._dlsiteCat = btn.dataset.dlcat; renderTheaterView(); };
-    });
-    if($('#dlsiteQuickGenBtn')) $('#dlsiteQuickGenBtn').onclick = async () => {
-    const btn = $('#dlsiteQuickGenBtn');
-    if(!btn) return;
-    if(window._dlsiteGenAbortCtrl){
-      try{ window._dlsiteGenAbortCtrl.abort(); }catch(_){}
-      window._dlsiteGenAbortCtrl = null;
-      _bgTheaterRunning = false;
-      btn.innerHTML = '+ 刷新作';
-      toast('已打断生成');
-      return;
-    }
-    const ctrl = new AbortController();
-    window._dlsiteGenAbortCtrl = ctrl;
-    const oldHtml = btn.innerHTML;
-    btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" style="display:inline-block;animation:spin .9s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>生成中…</span>`;
-    toast('正在生成 DLsite 新作品，请稍候…');
-    try{
-      state.theaters = (state.theaters || []).filter(x => x && (x.liked || x.bought));
-      saveState();
-      const chat = getActiveChat();
-      const ch = chat && !chat.isGroup ? getChar(chat.charId) : (getCurrentLifeChar() || state.chars?.[0]);
-      const batchCount = 3 + Math.floor(Math.random() * 3); // 每次生成 3~5 个作品
-      for(let bi = 0; bi < batchCount; bi++){
-        if(ctrl.signal.aborted) break;
-        await spawnIsolatedBgTheater(chat, ch, getCurrentUser(), { manual: bi === 0, signal: ctrl.signal });
-      }
-    }catch(e){
-      if(e?.name !== 'AbortError') toast('生成异常：' + (e?.message || '请检查接口'));
-    }finally{
-      window._dlsiteGenAbortCtrl = null;
-      if($('#dlsiteQuickGenBtn')){
-        $('#dlsiteQuickGenBtn').innerHTML = oldHtml;
-      }
-    }
-  };
-    if($('#dlMenuFile')) $('#dlMenuFile').onclick = () => {
-      openModal(`
-        <h3>定制想看的 DLsite 作品</h3>
-        <div class="field">
-          <label>输入想看的题材 / XP / 梗 / 关键词</label>
-          <textarea id="dlCustomWantInp" rows="3" placeholder="例如：雨夜被困在胶囊旅馆的双耳低语、傲娇学长反差同人志、主视角耳搔催眠…"></textarea>
-        </div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button type="button" class="btn accent" id="dlCustomGenGoBtn">立即生成</button>
-        </div>
-      `);
-      $('#dlCustomWantInp')?.focus();
-      $('#dlCustomGenGoBtn').onclick = async () => {
-        const want = ($('#dlCustomWantInp')?.value || '').trim();
-        closeModal();
-        const chat = getActiveChat();
-        const ch = chat && !chat.isGroup ? getChar(chat.charId) : (getCurrentLifeChar() || state.chars?.[0]);
-        toast('正在定制生成 DLsite 作品，请稍候…');
-        await spawnIsolatedBgTheater(chat, ch, getCurrentUser(), { manual: true, customWant: want });
-      };
-    };
-    if($('#dlMenuWorks')) $('#dlMenuWorks').onclick = () => {
-      openModal(`
-        <h3>作品屏蔽词设置</h3>
-        <div class="field">
-          <label>输入禁止生成的内容 / Tag（用逗号或空格分隔）</label>
-          <textarea id="dlBlockedTagsInp" rows="3" placeholder="例如：NTR、重口、猎奇、虐心…">${escapeHtml(state.dlsiteBlockedTags || '')}</textarea>
-        </div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button type="button" class="btn accent" id="dlBlockedSaveBtn">保存设置</button>
-        </div>
-      `);
-      $('#dlBlockedSaveBtn').onclick = () => {
-        state.dlsiteBlockedTags = ($('#dlBlockedTagsInp')?.value || '').trim();
-        saveState(); closeModal();
-        toast(state.dlsiteBlockedTags ? '已保存屏蔽 Tag' : '已清空屏蔽 Tag');
-      };
-    };
-    if($('#dlMenuCircle')) $('#dlMenuCircle').onclick = () => {
-      const circles = [...new Set(state.theaters.map(x => x.charName).filter(Boolean))];
-      toast(circles.length ? `已收录社团：${circles.slice(0, 5).join('、')}` : '暂无社团记录');
-    };
-    if($('#dlMenuFav')) $('#dlMenuFav').onclick = () => { window._dlsiteCat = '收藏'; renderTheaterView(); };
-    return;
-  }
-
-  const rowsHtml = list.map((item, idx) => {
-    const rjNum = item.rjCode || `RJ${String(100000 + ((String(item.id || '').split('').reduce((a, c) => a + c.charCodeAt(0), 0) * 7919 + idx * 131) % 899999)).padStart(6, '0')}`;
-    const price = item.price || [660, 880, 1100, 1320, 1650][idx % 5];
-    return `
-      <div data-thid="${escapeAttr(item.id)}" style="position:relative;display:flex;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid #ececf0;cursor:pointer;">
-        <div style="width:42px;height:42px;border-radius:6px;border:1px solid #d0d0d8;background:linear-gradient(145deg,#ececf2,#dcdce4);display:grid;place-items:center;flex:none;font-size:10px;font-weight:800;color:#666674;font-family:ui-monospace,monospace;">${escapeHtml(rjNum.slice(-4))}</div>
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <div style="font-size:12.5px;font-weight:700;color:#2c2c34;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title || '无题音声作品')}</div>
-            <span style="font-size:10px;color:#8c8c98;flex:none;">¥${price}</span>
-          </div>
-          <div style="font-size:10.5px;color:#7a7a88;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(rjNum)} · ${escapeHtml(item.charName || '独立社团')} · ${escapeHtml(item.genre || '同人音声')}</div>
-          <div style="font-size:11px;color:#555562;margin-top:4px;max-height:52px;overflow-y:auto;line-height:1.45;">${escapeHtml(item.body || '')}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:7px;">
-            <div style="display:flex;gap:6px;">
-              <button type="button" data-thact="play" style="border:1px solid #c8c8d2;background:#f7f7f9;color:#444;border-radius:4px;padding:2px 7px;font-size:10px;cursor:pointer;">▶ 试听</button>
-              <button type="button" data-thact="buy" style="border:1px solid ${item.bought ? '#b08498' : '#c8c8d2'};background:${item.bought ? '#f2e6ec' : '#f7f7f9'};color:${item.bought ? '#8a526c' : '#444'};border-radius:4px;padding:2px 7px;font-size:10px;font-weight:${item.bought ? '700' : '400'};cursor:pointer;">${item._buying ? '<span style="display:inline-flex;align-items:center;gap:3px;"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" style="display:inline-block;animation:spin .9s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>解锁中…</span>' : (item.bought ? '已购 ✓' : '购入')}</button>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button type="button" class="like-btn ${item.liked ? 'liked' : ''}" data-thact="like">${ICONS.heart}<span>${item.likes || 0}</span></button>
-              <button type="button" class="bare-del-btn" data-thact="del" title="删除" aria-label="删除">${ICONS.trash}</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  box.innerHTML = windowShellStart + `<div style="max-height:280px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;">${rowsHtml}</div></div>`;
-
-  box.querySelectorAll('[data-dlcat]').forEach(btn => {
-    btn.onclick = () => { window._dlsiteCat = btn.dataset.dlcat; renderTheaterView(); };
-  });
-  if($('#dlsiteQuickGenBtn')) $('#dlsiteQuickGenBtn').onclick = async () => {
-    const btn = $('#dlsiteQuickGenBtn');
-    if(!btn) return;
-    if(window._dlsiteGenAbortCtrl){
-      try{ window._dlsiteGenAbortCtrl.abort(); }catch(_){}
-      window._dlsiteGenAbortCtrl = null;
-      _bgTheaterRunning = false;
-      btn.innerHTML = '+ 刷新作';
-      toast('已打断生成');
-      return;
-    }
-    const ctrl = new AbortController();
-    window._dlsiteGenAbortCtrl = ctrl;
-    const oldHtml = btn.innerHTML;
-    btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" style="display:inline-block;animation:spin .9s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>生成中…</span>`;
-    toast('正在生成 DLsite 新作品，请稍候…');
-    try{
-      state.theaters = (state.theaters || []).filter(x => x && (x.liked || x.bought));
-      saveState();
-      const chat = getActiveChat();
-      const ch = chat && !chat.isGroup ? getChar(chat.charId) : (getCurrentLifeChar() || state.chars?.[0]);
-      const batchCount = 3 + Math.floor(Math.random() * 3); // 每次生成 3~5 个作品
-      for(let bi = 0; bi < batchCount; bi++){
-        if(ctrl.signal.aborted) break;
-        await spawnIsolatedBgTheater(chat, ch, getCurrentUser(), { manual: bi === 0, signal: ctrl.signal });
-      }
-    }catch(e){
-      if(e?.name !== 'AbortError') toast('生成异常：' + (e?.message || '请检查接口'));
-    }finally{
-      window._dlsiteGenAbortCtrl = null;
-      if($('#dlsiteQuickGenBtn')){
-        $('#dlsiteQuickGenBtn').innerHTML = oldHtml;
-      }
-    }
-  };
-  if($('#dlMenuFile')) $('#dlMenuFile').onclick = () => {
-    openModal(`
-      <h3>定制想看的 DLsite 作品</h3>
-      <div class="field">
-        <label>输入想看的题材 / XP / 梗 / 关键词</label>
-        <textarea id="dlCustomWantInp" rows="3" placeholder="例如：雨夜被困在胶囊旅馆的双耳低语、傲娇学长反差同人志、主视角耳搔催眠…"></textarea>
-      </div>
-      <div class="btn-row" style="justify-content:flex-end;">
-        <button type="button" class="btn accent" id="dlCustomGenGoBtn">立即生成</button>
-      </div>
-    `);
-    $('#dlCustomWantInp')?.focus();
-    $('#dlCustomGenGoBtn').onclick = async () => {
-      const want = ($('#dlCustomWantInp')?.value || '').trim();
-      closeModal();
-      const chat = getActiveChat();
-      const ch = chat && !chat.isGroup ? getChar(chat.charId) : (getCurrentLifeChar() || state.chars?.[0]);
-      toast('正在定制生成 DLsite 作品，请稍候…');
-      await spawnIsolatedBgTheater(chat, ch, getCurrentUser(), { manual: true, customWant: want });
-    };
-  };
-  if($('#dlMenuWorks')) $('#dlMenuWorks').onclick = () => {
-    openModal(`
-      <h3>作品屏蔽词设置</h3>
-      <div class="field">
-        <label>输入禁止生成的内容 / Tag（用逗号或空格分隔）</label>
-        <textarea id="dlBlockedTagsInp" rows="3" placeholder="例如：NTR、重口、猎奇、虐心…">${escapeHtml(state.dlsiteBlockedTags || '')}</textarea>
-      </div>
-      <div class="btn-row" style="justify-content:flex-end;">
-        <button type="button" class="btn accent" id="dlBlockedSaveBtn">保存设置</button>
-      </div>
-    `);
-    $('#dlBlockedSaveBtn').onclick = () => {
-      state.dlsiteBlockedTags = ($('#dlBlockedTagsInp')?.value || '').trim();
-      saveState(); closeModal();
-      toast(state.dlsiteBlockedTags ? '已保存屏蔽 Tag' : '已清空屏蔽 Tag');
-    };
-  };
-  if($('#dlMenuCircle')) $('#dlMenuCircle').onclick = () => {
-    const circles = [...new Set(state.theaters.map(x => x.charName).filter(Boolean))];
-    toast(circles.length ? `已收录社团：${circles.slice(0, 5).join('、')}` : '暂无社团记录');
-  };
-  if($('#dlMenuFav')) $('#dlMenuFav').onclick = () => { window._dlsiteCat = '收藏'; renderTheaterView(); };
-  if($('#dlsitePlayerPlayBtn') && feat){
-    $('#dlsitePlayerPlayBtn').onclick = () => openTheaterDetailModal(feat.id);
-  }
-
-  box.querySelectorAll('[data-thid]').forEach(el => {
-    const id = el.dataset.thid;
-    const item = list.find(x => x.id === id);
-    if(!item) return;
-    const playBtn = el.querySelector('[data-thact="play"]');
-    if(playBtn) playBtn.onclick = e => { e.stopPropagation(); openTheaterDetailModal(item.id); };
-    const buyBtn = el.querySelector('[data-thact="buy"]');
-    if(buyBtn) buyBtn.onclick = e => {
-      e.stopPropagation();
-      if(item._buying) return;
-      if(item.bought){
-        openTheaterDetailModal(item.id);
-        return;
-      }
-      const rjPrice = item.price || [660, 880, 1100, 1320, 1650][list.indexOf(item) % 5];
-      const rmbCost = Math.max(10, Math.round(rjPrice * 0.05));
-      openModal(`
-        <h3>确认购入作品</h3>
-        <div class="simple-card" style="line-height:1.7;font-size:12.5px;margin-bottom:12px;">
-          <div><strong>${escapeHtml(item.title || '无题作品')}</strong></div>
-          <div class="muted" style="margin-top:4px;">社团：${escapeHtml(item.charName || '独立同人社团')} · ${escapeHtml(item.genre || '同人作品')}</div>
-          <div style="margin-top:8px;">售价：<strong style="color:#e5484d;">¥${rjPrice} JPY</strong>（折合人民币 <strong>¥${rmbCost}.00</strong>）</div>
-        </div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button type="button" class="btn" id="dlBuyCancelBtn">取消</button>
-          <button type="button" class="btn accent" id="dlBuyConfirmBtn">确认购入 ¥${rmbCost}</button>
-        </div>
-      `);
-      $('#dlBuyCancelBtn').onclick = closeModal;
-      $('#dlBuyConfirmBtn').onclick = async () => {
-        if(!adjustUserBalance(-rmbCost, `DLsite 购入《${item.title || '作品'}》`)){
-          toast('余额不足，请先去卡包/银库充值');
-          return;
-        }
-        item._buying = true;
-        closeModal();
-        renderTheaterView();
-        toast(`已扣款 ¥${rmbCost}，正在生成完整版…`);
-        try{
-          const fullSys = '你是 DLsite 综合同人作品库的内容编辑。请严格按用户购入的作品设定，扩写并输出完整版正文（8000~10000字，越多越好、越详尽越好），不要输出任何 JSON、markdown 代码块或多余解释，直接输出完整正文。';
-          const fullPrompt = `作品标题：《${item.title}》\n分类：${item.genre || '同人音声'}\n社团：${item.charName || '独立社团'} / CV或作者：${item.userName || '匿名'}\n简介与试听片段：\n${item.body || ''}\n\n请基于以上内容，完整创作出【8000~10000字】的正式完整版内容（如果是音声/ASMR，请写出全部 Track 01~Track 08 的完整台本、详细环境音/呼吸/声道细节与剧情推进；如果是漫画/同人志，请写出完整全本剧情、分镜动作与对白细节）。字数务必极其充实饱满，能写多少写多少，绝不缩水！`;
-          const res = await callAIWithStatus(fullSys, [{ role: 'user', content: fullPrompt }], 8192, { silentNoApiModal: true });
-          delete item._buying;
-          if(res && res.ok && res.text && res.text.trim().length > 200){
-            item.fullBody = res.text.trim();
-            item.bought = true;
-            item.price = rjPrice;
-            saveState();
-            toast(`《${item.title}》完整版已解锁，已加入「已购」！`);
-            if(currentView === 'fanfic' && novelTab === 'theater') renderTheaterView();
-          }else{
-            adjustUserBalance(rmbCost, `DLsite 解锁失败退款《${item.title || '作品'}》`);
-            saveState();
-            if(currentView === 'fanfic' && novelTab === 'theater') renderTheaterView();
-            toast('完整版生成失败，已自动退回款项');
-          }
-        }catch(_){
-          delete item._buying;
-          adjustUserBalance(rmbCost, `DLsite 解锁异常退款《${item.title || '作品'}》`);
-          saveState();
-          if(currentView === 'fanfic' && novelTab === 'theater') renderTheaterView();
-          toast('完整版生成异常，已自动退回款项');
-        }
-      };
-    };
-    el.querySelector('[data-thact="like"]').onclick = e => {
-      e.stopPropagation();
-      item.liked = !item.liked;
-      item.likes = Math.max(0, (item.likes || 0) + (item.liked ? 1 : -1));
-      saveState(); renderTheaterView();
-    };
-    el.querySelector('[data-thact="del"]').onclick = e => {
-      e.stopPropagation();
-      askConfirm('确定删除这部作品吗？', () => {
-        state.theaters = state.theaters.filter(x => x.id !== id);
-        saveState(); renderTheaterView();
-        toast('已删除');
-      }, '删除');
-    };
-    el.onclick = () => openTheaterDetailModal(item.id);
-  });
-  });
-}
-
-function openTheaterDetailModal(theaterId){
-  const item = (state.theaters || []).find(x => x.id === theaterId);
-  if(!item) return;
-
-  const drawModal = () => {
-    openModal(`
-      <h3 style="margin-bottom:3px;">${escapeHtml(item.title || '无题番外')}</h3>
-      ${item.subtitle ? `<div style="font-size:12.5px;color:var(--ink-2);margin-bottom:6px;line-height:1.5;">${escapeHtml(item.subtitle)}</div>` : ''}
-      <div class="ff-kicker" style="margin-bottom:8px;">${escapeHtml(item.genre || '同人作品')} · ${escapeHtml(item.charName || '独立社团')}${item.userName ? ' · ' + escapeHtml(item.userName) : ''} · ${escapeHtml(item.time || '')} · ${((item.fullBody || item.body || '').length)} 字${item.fullBody ? ' · 完整版 ✓' : ''}</div>
-      <div class="simple-card" style="max-height:54dvh;overflow-y:auto;">
-        <div class="sc-body" style="line-height:1.9;white-space:pre-wrap;">${formatRichTextHtml(item.fullBody || item.body || '')}</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;">
-        <button type="button" class="mini-btn ${item.liked ? 'accent' : ''}" id="thDetLikeBtn">${item.liked ? '已喜欢 ♥' : '喜欢 ♡'} (${item.likes || 0})</button>
-        <button type="button" class="mini-btn" id="thDetCopyBtn">复制</button>
-        <button type="button" class="mini-btn danger" id="thDetDelBtn" style="margin-left:auto;">删除</button>
-      </div>
-    `);
-    $('#thDetLikeBtn').onclick = () => {
-      item.liked = !item.liked;
-      item.likes = Math.max(0, (item.likes || 0) + (item.liked ? 1 : -1));
-      saveState(); drawModal();
-      if(currentView === 'fanfic' && novelTab === 'theater') renderTheaterView();
-    };
-    $('#thDetCopyBtn').onclick = () => {
-      const full = `${item.title}\n\n${item.body}`;
-      if(navigator.clipboard) navigator.clipboard.writeText(full).then(() => toast('已复制小剧场正文')).catch(() => toast('复制失败'));
-      else toast('已复制');
-    };
-    $('#thDetDelBtn').onclick = () => {
-      askConfirm('确定删除这部作品吗？', () => {
-        state.theaters = (state.theaters || []).filter(x => x.id !== item.id);
-        saveState(); closeModal();
-        if(currentView === 'fanfic' && novelTab === 'theater') renderTheaterView();
-        toast('已删除');
-      }, '删除');
-    };
-  };
-  drawModal();
-}
 
 function renderFanfics(){
   return preserveMainScroll(() => {
-  $$('#novelTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.ntab === novelTab));
-  const searchArea = $('#novelSearchArea');
-  const theaterArea = $('#theaterArea');
   const box = $('#foodList');
   const importBtn = $('#novelImportTxtBtn');
-  const theaterGenBtn = $('#theaterGenTopBtn');
-  if(novelTab === 'anime') novelTab = 'theater';
-  const isResMode = ['search','manga'].includes(novelTab);
-  const isTheaterMode = novelTab === 'theater';
-  if(searchArea) searchArea.style.display = isResMode ? 'block' : 'none';
-  if(theaterArea && !theaterArea.closest('#charCalDlsiteMount')) theaterArea.style.display = isTheaterMode ? 'block' : 'none';
-  if(box) box.style.display = novelTab === 'shelf' ? 'block' : 'none';
-  if($('#novelHeaderActs')) $('#novelHeaderActs').style.display = isResMode ? 'none' : 'flex';
-  if(importBtn) importBtn.style.display = isTheaterMode ? 'none' : '';
-  if(theaterGenBtn){
-    theaterGenBtn.style.display = isTheaterMode ? '' : 'none';
-    theaterGenBtn.onclick = () => spawnIsolatedBgTheater(null, null, null, { manual: true });
-  }
-  if(isTheaterMode){
-    renderTheaterView();
-    return;
-  }
-  if(isResMode){
-    if($('#novelHeaderActs')) $('#novelHeaderActs').style.display = 'none';
-    if($('#novelSearchBackBtn')) $('#novelSearchBackBtn').style.display = 'inline-flex';
-    const ph = { search:'搜小说书名或关键词…', manga:'搜漫画名称…' }[novelTab];
-    if($('#fanficSearchInput')) $('#fanficSearchInput').placeholder = ph || '输入关键词…';
-    $$('#novelSearchTypeTabs .books-seg-tab').forEach(b => b.classList.toggle('active', b.dataset.nst === novelTab));
-    renderOpenMediaResults();
-    return;
-  }
+  if(box) box.style.display = 'block';
+  if($('#novelHeaderActs')) $('#novelHeaderActs').style.display = 'flex';
+  if(importBtn) importBtn.style.display = '';
   if(!box) return;
   const allList = state.fanfics || [];
   if(!window._booksStudioState){
@@ -26580,7 +25828,6 @@ function renderFanfics(){
         <span>${allList.length} 本书</span>
       </div>
       <div class="books-studio-acts">
-        <button type="button" class="bare-icon-act" id="novelGoSearchBtn" title="小说库 / 漫画库" aria-label="小说库 / 漫画库"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></button>
         <button type="button" class="bare-icon-act" id="novelImportTxtBtn" title="导入 TXT" aria-label="导入 TXT"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
     </div>
@@ -26600,7 +25847,7 @@ function renderFanfics(){
       </div>
       <div class="books-center-meta">
         <div class="bcm-title">暂无书籍</div>
-        <div class="bcm-author">可导入 TXT 或去「小说库」收藏</div>
+        <div class="bcm-author">可点击上方或封面导入 TXT</div>
       </div>
       <div class="books-progress-card">
         <div class="books-prog-head"><span>阅读进度</span><span>0%</span></div>
@@ -26646,8 +25893,6 @@ function renderFanfics(){
       </div>
     `}
   `;
-  const goSearch = $('#novelGoSearchBtn');
-  if(goSearch) goSearch.onclick = () => { novelTab = 'search'; renderFanfics(); };
   const impBtn = $('#novelImportTxtBtn');
   if(impBtn) impBtn.onclick = () => $('#novelTxtFileInput')?.click();
   box.querySelectorAll('[data-bstat]').forEach(btn => {
@@ -26731,379 +25976,9 @@ function renderFanfics(){
     if(centerEl) centerEl.onclick = () => openNovelDetailModal(cur.id);
     const contBtn = $('#booksContinueBtn');
     if(contBtn) contBtn.onclick = () => openFullscreenNovelReader(cur.id);
-  }
-  });
+    }
+    });
 }
-
-async function queryAniList(q, mediaType){
-  try{
-    const res = await fetchWithTimeout('https://graphql.anilist.co', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        query: 'query($s:String,$t:MediaType){Page(perPage:10){media(search:$s,type:$t){id title{native romaji english} chapters episodes averageScore description(asHtml:false) coverImage{medium}}}}',
-        variables: { s: q, t: mediaType }
-      })
-    }, 4500);
-    if(!res.ok) return [];
-    const data = await res.json();
-    return data?.data?.Page?.media || [];
-  }catch(_){ return []; }
-}
-
-async function queryJikanMedia(q){
-  try{
-    const res = await fetchWithTimeout(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(q)}&limit=10`, {}, 4500);
-    if(!res.ok) return [];
-    const data = await res.json();
-    return Array.isArray(data?.data) ? data.data : [];
-  }catch(_){ return []; }
-}
-
-async function queryBangumiMedia(q, typeNum = 1){
-  // typeNum: 1=书籍/漫画/轻小说（主站 api.bgm.tv + 备用域名 api.bangumi.tv 双通道）
-  const hosts = ['https://api.bgm.tv', 'https://api.bangumi.tv'];
-  for(const host of hosts){
-    try{
-      const postRes = await fetchWithTimeout(`${host}/v0/search/subjects?limit=10`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ keyword: q, filter: { type: [typeNum] } })
-      }, 4000);
-      if(postRes.ok){
-        const pd = await postRes.json();
-        if(Array.isArray(pd?.data) && pd.data.length) return pd.data;
-      }
-    }catch(_){}
-    try{
-      const res = await fetchWithTimeout(`${host}/search/subject/${encodeURIComponent(q)}?type=${typeNum}&responseGroup=small&max_results=10`, {}, 4000);
-      if(res.ok){
-        const data = await res.json();
-        if(Array.isArray(data?.list) && data.list.length) return data.list;
-      }
-    }catch(_){}
-  }
-  return [];
-}
-
-async function queryKitsuMedia(q){
-  try{
-    const res = await fetchWithTimeout(`https://kitsu.io/api/edge/manga?filter[text]=${encodeURIComponent(q)}&page[limit]=10`, {
-      headers: { 'Accept': 'application/vnd.api+json' }
-    }, 4500);
-    if(!res.ok) return [];
-    const data = await res.json();
-    return Array.isArray(data?.data) ? data.data : [];
-  }catch(_){ return []; }
-}
-
-async function queryMangaDex(q){
-  try{
-    const res = await fetchWithTimeout(`https://api.mangadex.org/manga?title=${encodeURIComponent(q)}&limit=10&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive`, {}, 4500);
-    if(!res.ok) return [];
-    const data = await res.json();
-    return Array.isArray(data?.data) ? data.data : [];
-  }catch(_){ return []; }
-}
-
-async function queryItunesManga(q){
-  try{
-    const data = await fetchJsonWithFallback(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=ebook&limit=10&country=CN`, true);
-    return Array.isArray(data?.results) ? data.results : [];
-  }catch(_){ return []; }
-}
-
-async function searchFanfics(){
-  const inp = $('#fanficSearchInput');
-  const q = inp.value.trim();
-  if(!q) return toast('输入检索关键词');
-  const btn = $('#fanficSearchBtn');
-  btn.textContent = '检索中…'; btn.disabled = true;
-
-  if(novelTab === 'manga'){
-    let arr = [];
-    const customManga = (state.mangaApi || '').trim();
-    if(customManga && customManga.includes('{q}')){
-      try{
-        const res = await fetchWithTimeout(customManga.replace('{q}', encodeURIComponent(q)), {}, 4500);
-        if(res.ok){
-          const data = await res.json();
-          arr = (data?.data || data?.list || data?.results || []).slice(0, 10).map(m => ({
-            id: String(m.id || uid('mg')), kind: 'manga_bgm', kindLabel: '漫画库',
-            title: m.name_cn || m.name || m.title || q,
-            author: m.air_date || m.author || '漫画',
-            desc: stripHtmlText(m.summary || m.desc || m.description || ''),
-            cover: m.images?.medium || m.cover || ''
-          }));
-        }
-      }catch(_){}
-    }
-    if(!arr.length){
-      try{
-        const jRes = await fetchWithTimeout(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(q)}&limit=10`, {}, 4500);
-        if(jRes.ok){
-          const jd = await jRes.json();
-          arr = (jd?.data || []).slice(0, 10).map(m => ({
-            id: String(m.mal_id || uid('mg')), kind: 'manga_al', kindLabel: 'Jikan 漫画',
-            title: m.title_japanese || m.title || q,
-            author: `${m.chapters ? m.chapters + ' 话' : '连载/完结'} · ★${m.score || '-'}`,
-            desc: stripHtmlText(m.synopsis || '').slice(0, 220),
-            cover: m.images?.jpg?.image_url || ''
-          }));
-        }
-      }catch(_){}
-    }
-    if(!arr.length){
-      try{
-        const bgmRes = await fetchWithTimeout(`https://api.bgm.tv/search/subject/${encodeURIComponent(q)}?type=1&responseGroup=small&max_results=10`, {}, 4500);
-        if(bgmRes.ok){
-          const bd = await bgmRes.json();
-          arr = (bd?.list || []).slice(0, 10).map(m => ({
-            id: String(m.id || uid('mg')), kind: 'manga_bgm', kindLabel: 'Bangumi 漫画',
-            title: m.name_cn || m.name || q,
-            author: m.air_date || '漫画',
-            desc: stripHtmlText(m.summary || ''),
-            cover: m.images?.medium || ''
-          }));
-        }
-      }catch(_){}
-    }
-    if(!arr.length){
-      const al = await queryAniList(q, 'MANGA');
-      arr = al.map(m => ({
-        id: String(m.id), kind: 'manga_al', kindLabel: 'AniList 漫画',
-        title: m.title?.native || m.title?.english || m.title?.romaji || q,
-        author: `${m.chapters ? m.chapters + ' 话' : '连载/完结'} · ★${m.averageScore ? (m.averageScore/10).toFixed(1) : '-'}`,
-        desc: stripHtmlText(m.description || '').slice(0, 220),
-        cover: m.coverImage?.medium || ''
-      }));
-    }
-    // 备用漫画源 1：Bangumi 双域名中文漫画库
-    if(!arr.length){
-      const bgm = await queryBangumiMedia(q, 1);
-      arr = bgm.map(m => ({
-        id: String(m.id), kind: 'manga_bgm', kindLabel: 'Bangumi 漫画库',
-        title: m.name_cn || m.name || q,
-        author: m.air_date || 'Bangumi',
-        desc: stripHtmlText(m.summary || '').slice(0, 220),
-        cover: m.images?.medium || m.images?.common || ''
-      }));
-    }
-    // 备用漫画源 2：MangaDex（支持直接拉取章节阅读）
-    if(!arr.length){
-      const md = await queryMangaDex(q);
-      arr = md.map(m => {
-        const attr = m.attributes || {};
-        const t = attr.title?.['zh-hk'] || attr.title?.zh || attr.title?.en || Object.values(attr.title || {})[0] || q;
-        const d = attr.description?.zh || attr.description?.['zh-hk'] || attr.description?.en || '';
-        const covRel = (m.relationships || []).find(r => r.type === 'cover_art');
-        const covFile = covRel?.attributes?.fileName;
-        return {
-          id: String(m.id), kind: 'manga_md', kindLabel: 'MangaDex 漫画',
-          title: t,
-          author: `${attr.status || '连载'} · ${attr.year || ''}`.trim(),
-          desc: stripHtmlText(d).slice(0, 220),
-          cover: covFile ? `https://uploads.mangadex.org/covers/${m.id}/${covFile}.256.jpg` : ''
-        };
-      });
-    }
-    // 备用漫画源 3：Jikan (MyAnimeList)
-    if(!arr.length){
-      const jk = await queryJikanMedia(q);
-      arr = jk.map(m => ({
-        id: String(m.mal_id), kind: 'manga_al', kindLabel: 'Jikan MAL 漫画',
-        title: m.title_japanese || m.title || q,
-        author: `${m.chapters ? m.chapters + ' 话' : '漫画'} · ★${m.score || '-'}`,
-        desc: stripHtmlText(m.synopsis || '').slice(0, 220),
-        cover: m.images?.jpg?.image_url || ''
-      }));
-    }
-    // 备用漫画源 4：Kitsu 漫画库
-    if(!arr.length){
-      const kt = await queryKitsuMedia(q);
-      arr = kt.map(m => {
-        const a = m.attributes || {};
-        return {
-          id: String(m.id), kind: 'manga_al', kindLabel: 'Kitsu 漫画库',
-          title: a.titles?.ja_jp || a.canonicalTitle || a.titles?.en || q,
-          author: `${a.chapterCount ? a.chapterCount + ' 话' : '漫画'} · ★${a.averageRating ? (Number(a.averageRating)/10).toFixed(1) : '-'}`,
-          desc: stripHtmlText(a.synopsis || a.description || '').slice(0, 220),
-          cover: a.posterImage?.small || a.posterImage?.medium || ''
-        };
-      });
-    }
-    // 备用漫画源 5（新增直连稳源）：iTunes CN 漫画书库
-    if(!arr.length){
-      const it = await queryItunesManga(q);
-      arr = it.map(b => ({
-        id: String(b.trackId || uid('itm')), kind: 'manga_bgm', kindLabel: 'iTunes 漫画书库',
-        title: b.trackName || q,
-        author: b.artistName || 'iTunes Books',
-        desc: stripHtmlText(b.description || '').slice(0, 220),
-        cover: (b.artworkUrl100 || '').replace('100x100', '256x256')
-      }));
-    }
-    state.mediaResults_manga = arr;
-    saveState(); renderOpenMediaResults();
-    if(!arr.length) toast('未搜到相关漫画');
-    btn.textContent = '检索'; btn.disabled = false;
-    return;
-  }
-
-  if(novelTab === 'search'){
-    let arr = [];
-    const fetchBookRes = async (url) => {
-      try{
-        const res = await fetchWithTimeout(url, {}, 3800);
-        if(!res.ok) return [];
-        const data = await res.json();
-        if(Array.isArray(data?.results) && data.results.some(x => x.trackName || x.collectionName)){
-          return data.results.filter(b => b.trackName || b.collectionName).slice(0, 10).map(b => {
-            const desc = stripHtmlText(b.description || '');
-            return {
-              id: String(b.trackId || b.collectionId || uid('bk')),
-              kind: 'novel', kindLabel: 'Apple Books 书库',
-              title: b.trackName || b.collectionName || q,
-              author: b.artistName || '作者',
-              desc: desc.slice(0, 180) || `${b.formattedPrice || '电子书'} · 点击查看与收藏`,
-              body: desc,
-              cover: (b.artworkUrl100 || b.artworkUrl60 || '').replace('100x100bb', '200x200bb')
-            };
-          });
-        }
-        if(Array.isArray(data?.query?.search) && data.query.search.length){
-          return data.query.search.slice(0, 10).map(w => ({
-            id: String(w.pageid), kind: 'novel', kindLabel: '维基文库',
-            title: w.title || q, author: '中文维基文库',
-            desc: stripHtmlText(w.snippet || '') || '点击读取完整正文',
-            cover: '', wsTitle: w.title
-          }));
-        }
-        if(Array.isArray(data?.items) && data.items.some(x => x.volumeInfo)){
-          return data.items.slice(0, 10).map(g => {
-            const v = g.volumeInfo || {};
-            const desc = stripHtmlText(v.description || '');
-            return {
-              id: String(g.id || uid('gb')), kind: 'novel', kindLabel: 'Google Books 书库',
-              title: v.title || q,
-              author: (v.authors || []).join(', ') || '作者',
-              desc: desc.slice(0, 180) || `${v.publishedDate || ''} · ${v.pageCount ? v.pageCount + '页' : '图书'}`,
-              body: desc,
-              cover: (v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail || '').replace(/^http:/, 'https:')
-            };
-          });
-        }
-        if(Array.isArray(data?.docs)){
-          return data.docs.slice(0, 10).map(d => ({
-            id: String(d.key || uid('ol')), kind: 'novel', kindLabel: 'OpenLibrary 书库',
-            title: d.title || q,
-            author: (d.author_name || []).join(', ') || '作者',
-            desc: `${d.first_publish_year ? d.first_publish_year + '年 · ' : ''}${(d.subject || []).slice(0, 3).join(' / ') || '点击收藏阅读'}`,
-            cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : ''
-          }));
-        }
-        if(Array.isArray(data?.results)){
-          return data.results.slice(0, 10).map(b => ({
-            id: String(b.id), kind: 'novel', kindLabel: 'Gutendex 书库',
-            title: b.title || q, author: (b.authors || []).map(a => a.name).join(', ') || '作者',
-            desc: `下载量 ${b.download_count || 0}`, cover: b.formats?.['image/jpeg'] || '',
-            textUrl: b.formats?.['text/plain; charset=utf-8'] || b.formats?.['text/plain'] || ''
-          }));
-        }
-      }catch(_){}
-      return [];
-    };
-
-    const tpl = (state.novelApi || DEFAULT_STATE.novelApi).replace('{q}', encodeURIComponent(q));
-    arr = await fetchBookRes(tpl);
-    if(!arr.length && !tpl.includes('itunes.apple.com')){
-      arr = await fetchBookRes(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=ebook&limit=10&country=US`);
-    }
-    // 备用小说源 1：中文维基文库（古典小说/散文/完整正文可直接读取）
-    if(!arr.length){
-      arr = await fetchBookRes(`https://zh.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&format=json&origin=*&srlimit=10`);
-    }
-    // 备用小说源 2：Google Books 公开图书 API
-    if(!arr.length){
-      arr = await fetchBookRes(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=10`);
-    }
-    // 备用小说源 3：Gutendex 公共版权小说库（带 txt 全文链接）
-    if(!arr.length){
-      arr = await fetchBookRes(`https://gutendex.com/books?search=${encodeURIComponent(q)}`);
-    }
-    // 备用小说源 4：OpenLibrary 全球开放书库
-    if(!arr.length){
-      arr = await fetchBookRes(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=10`);
-    }
-    // 备用小说源 5：Bangumi 书籍/轻小说库
-    if(!arr.length){
-      const bgm = await queryBangumiMedia(q, 1);
-      arr = bgm.map(b => ({
-        id: String(b.id), kind: 'novel', kindLabel: 'Bangumi 轻小说/书籍',
-        title: b.name_cn || b.name || q,
-        author: b.air_date || 'Bangumi',
-        desc: stripHtmlText(b.summary || '').slice(0, 220),
-        body: stripHtmlText(b.summary || ''),
-        cover: b.images?.medium || b.images?.common || ''
-      }));
-    }
-    // 备用小说源 6：AniList 轻小说/书库
-    if(!arr.length){
-      const al = await queryAniList(q, 'MANGA');
-      arr = al.map(m => ({
-        id: String(m.id), kind: 'novel', kindLabel: 'AniList 书库',
-        title: m.title?.native || m.title?.english || m.title?.romaji || q,
-        author: 'AniList 书库',
-        desc: stripHtmlText(m.description || '').slice(0, 220),
-        body: stripHtmlText(m.description || ''),
-        cover: m.coverImage?.medium || ''
-      }));
-    }
-    if(arr.length){
-      state.mediaResults_search = arr;
-      saveState(); renderOpenMediaResults();
-      btn.textContent = '检索'; btn.disabled = false;
-      return;
-    }
-  }
-
-  const ch = getCurrentLifeChar();
-  const user = getCurrentUser();
-  if(!state.api?.url || !state.api?.key){
-    btn.textContent = '检索'; btn.disabled = false;
-    promptConnectApiModal('检索生成同人创作');
-    return;
-  }
-  const prompt = `请你作为同人写手，围绕检索词「${q}」创作 2 篇风格迥异的短篇故事（可参考当前角色 ${ch?.name || ''} 与用户 ${user?.name || '你'} 的设定）。严格返回 JSON 数组，每项包含 title、subtitle、fandom、author、tags(数组)、body(350-600字)。`;
-  const raw = await callAI(prompt, [{ role:'user', content: q }], 1800);
-  btn.textContent = '检索'; btn.disabled = false;
-  let results = [];
-  if(raw){
-    try{
-      const m = raw.match(/\[[\s\S]*\]/);
-      if(m){
-        const arr = JSON.parse(m[0]);
-        if(Array.isArray(arr)){
-          results = arr.filter(item => item && item.title && item.body).map(item => ({
-            id: uid('srff'), kind: 'novel', kindLabel: '创作',
-            title: item.title, subtitle: item.subtitle || '',
-            fandom: item.fandom || q, author: item.author || '佚名',
-            desc: item.subtitle || item.body.slice(0, 100),
-            body: item.body, tags: Array.isArray(item.tags) ? item.tags : [q]
-          }));
-        }
-      }
-    }catch(e){}
-  }
-  if(!results.length){
-    toast('未搜到相关内容');
-    return;
-  }
-  state.mediaResults_search = results;
-  saveState();
-  renderOpenMediaResults();
-}
-
 
 let pocketTab = 'all';
 function renderUserDiary(){
@@ -28497,14 +27372,10 @@ function renderSettings(){
   $('#apiTemp').value = state.api.temp ?? 0.8;
   if($('#apiStreamSwitch')) $('#apiStreamSwitch').classList.toggle('on', !!state.api.stream);
   if($('#apiReasoningMode')) $('#apiReasoningMode').value = state.api.reasoningEffort || 'medium';
-  $('#musicApiInput').value = state.musicApi || '';
-  if($('#webSearchApiInput')) $('#webSearchApiInput').value = state.webSearchApi || '';
-  if($('#novelApiInput')) $('#novelApiInput').value = state.novelApi || '';
   if($('#mcpEnableSwitch')) $('#mcpEnableSwitch').classList.toggle('on', !!state.mcp?.enabled);
   if($('#mcpUrlInput')) $('#mcpUrlInput').value = state.mcp?.url || '';
   if($('#mcpKeyInput')) $('#mcpKeyInput').value = state.mcp?.key || '';
   if($('#mcpPanelSummary')) $('#mcpPanelSummary').textContent = state.mcp?.enabled ? (state.mcp?.url ? '已启用' : '已开启 · 待填地址') : '未启用';
-  if($('#mangaApiInput')) $('#mangaApiInput').value = state.mangaApi || '';
   $('#customCssInput').value = state.customCss || '';
   renderSavedCssSlotList('theme', $('#customCssSavedList'), $('#customCssSlotCount'), (it) => {
     state.customCss = it.code || '';
@@ -29365,12 +28236,12 @@ async function startCharPhoneTakeover(chat){
       `14. dial_phone（打开电话页查看通话或拨打 / target=联系人名）\n` +
       `15. shop_buy（去购物 APP 下单买东西放进TA口袋并扣卡包余额 / target=APP名, detail=商品名或留空买第一个）\n` +
       `16. open_app（点开某个游戏/应用逛逛 / target=APP名, detail=想记的进度/备注）\n` +
-      `17. refresh_feed（在手机上顺手刷新朋友圈、论坛、INS 或 DLsite 作品库看新内容 / target=moments|forum|ins|dlsite）\n` +
+      `17. refresh_feed（在手机上顺手刷新朋友圈、论坛或 INS 看新内容 / target=moments|forum|ins）\n` +
       `17. play_music（打开音乐搜歌播放 / target=歌名或歌手）\n` +
       `18. search_web（在搜索页真搜一个词并看结果 / target=搜索关键词）\n` +
       `19. add_pocket（在「我的口袋」塞进随身纸条或小礼物 / target=标题, detail=内容）\n` +
       `20. check_album（翻看记忆相册拍立得墙）\n` +
-      `21. read_novel（翻看小说漫画与小剧场 / target=书名关键词）\n` +
+      `21. read_novel（翻看小说漫画 / target=书名关键词）\n` +
       `22. check_wallet（看卡包余额）\n` +
       `23. transfer_self（往对方卡包转零花钱 / detail=金额数字如52）\n` +
       `24. feed_pet（去电子宠物页面喂食或互动 / detail=互动方式）\n` +
@@ -29563,10 +28434,6 @@ async function startCharPhoneTakeover(chat){
           showView('ins'); await sleep(350);
           if($('#insRefreshBtn')) $('#insRefreshBtn').click();
           feedback = '已点开并刷新了 INS 动态';
-        }else if(tFeed.includes('dlsite') || tFeed.includes('dl') || tFeed.includes('音声')){
-          showView('fanfic'); novelTab = 'theater'; renderNovelArea(); await sleep(350);
-          if($('#dlsiteQuickGenBtn')) $('#dlsiteQuickGenBtn').click();
-          feedback = '已点开 DLsite 并点击了刷新作';
         }else{
           showView('moments'); await sleep(350);
           if($('#momentsRefreshBtn')) $('#momentsRefreshBtn').click();
@@ -30965,15 +29832,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
     toast('已存入拍立得墙');
     e.target.value = '';
   };
-  $('#novelTabs').addEventListener('click', e => {
-    const t = e.target.closest('.tab'); if(!t) return;
-    novelTab = t.dataset.ntab;
-    renderFanfics();
-  });
-  $$('#novelSearchTypeTabs .books-seg-tab').forEach(btn => {
-    btn.onclick = () => { novelTab = btn.dataset.nst; renderFanfics(); };
-  });
-  $('#novelTxtFileInput').onchange = e => {
+  if($('#novelTxtFileInput')) $('#novelTxtFileInput').onchange = e => {
     const f = e.target.files[0]; if(!f) return;
     const r = new FileReader();
     r.onload = ev => {
@@ -31000,7 +29859,6 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         liked: false,
         time: nowHM()
       });
-      novelTab = 'shelf';
       saveState();
       renderFanfics();
       toast(`已导入《${title}》（共 ${chapters.length} 篇），可设置限制篇章或让 Char 来读`);
@@ -31008,10 +29866,6 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
     r.readAsText(f, 'utf-8');
     e.target.value = '';
   };
-  $('#fanficSearchBtn').onclick = searchFanfics;
-  $('#fanficSearchInput').addEventListener('keydown', e => {
-    if(e.key === 'Enter'){ e.preventDefault(); searchFanfics(); }
-  });
   $('#userDiaryAddBtn').onclick = () => openUserDiaryModal(null);
   if($('#mapCityBtn')) $('#mapCityBtn').onclick = e => { e.stopPropagation(); openMapCityModal(); };
   if($('#mapCityQuickGoBtn')) $('#mapCityQuickGoBtn').onclick = () => {
@@ -31814,7 +30668,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
   [['#themePanelToggle','#themeSettingsPanel'],
    ['#customCssToggle','#customCssPanel'],
    ['#apiPanelToggle','#apiSettingsPanel'],
-   ['#musicApiToggle','#musicApiPanel'],
+
    ['#dataSlotToggle','#dataSlotPanel'],
    ['#opLogToggle','#opLogPanel'],
    ['#pyLogToggle','#pyLogPanel'],
@@ -31846,10 +30700,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
       saveState();
     });
   });
-  $('#musicApiInput').addEventListener('change', () => { state.musicApi = $('#musicApiInput').value.trim(); saveState(); });
-  if($('#webSearchApiInput')) $('#webSearchApiInput').addEventListener('change', () => { state.webSearchApi = $('#webSearchApiInput').value.trim(); saveState(); });
-  if($('#novelApiInput')) $('#novelApiInput').addEventListener('change', () => { state.novelApi = $('#novelApiInput').value.trim(); saveState(); });
-  if($('#mangaApiInput')) $('#mangaApiInput').addEventListener('change', () => { state.mangaApi = $('#mangaApiInput').value.trim(); saveState(); });
+
   if($('#mcpEnableSwitch')) $('#mcpEnableSwitch').onclick = () => {
     if(!state.mcp || typeof state.mcp !== 'object') state.mcp = { enabled: false, url: '', key: '' };
     state.mcp.enabled = !state.mcp.enabled;
@@ -32252,13 +31103,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         }
       });
 
-      // 3. 清理资源库搜索缓存与超长网页正文快照
-      ['mediaResults_search', 'mediaResults_manga', 'mediaResults_anime'].forEach(k => {
-        if(Array.isArray(state[k]) && state[k].length){
-          cleanedItems += state[k].length;
-          delete state[k];
-        }
-      });
+      // 3. 清理超长网页正文快照
       if(Array.isArray(state.searchRecords)){
         if(state.searchRecords.length > 20){
           cleanedItems += state.searchRecords.length - 20;
@@ -32359,7 +31204,7 @@ if($('#musicPlayerBgFile')) $('#musicPlayerBgFile').onchange = e => {
         ['壁纸背景', bytesOf([state.bgUrl, state.chatBgUrl, ...chatBgList, state.musicBgUrl, state.momentsCover, state.offlineBgUrl])],
         ['聊天记录', bytesOf(state.chats)],
         ['表情相册', bytesOf([state.stickers, state.album])],
-        ['书架剧场', bytesOf([state.fanfics, state.theaters])],
+        ['书架', bytesOf([state.fanfics])],
         ['社区动态', bytesOf([state.forum, state.moments, state.ins])],
         ['人设世界', bytesOf([state.chars, state.userMasks, state.npcs, state.loreBooks])]
       ].sort((a, b) => b[1] - a[1]);
@@ -33194,7 +32039,7 @@ function buildNightActivityContextForAI(){
 
   const viewLabelMap = {
     home:'首页', messages:'微信列表', chat:'微信聊天', forum:'论坛', ins:'INS',
-    music:'听歌', fanfic:'看小说/小剧场', search:'搜网页', moments:'刷朋友圈',
+    music:'听歌', fanfic:'看小说', search:'搜网页', moments:'刷朋友圈',
     album:'翻口袋与相册', pet:'看电子宠物', apps:'玩APP', offline:'线下页', userdiary:'看口袋', mapapp:'看地图'
   };
   const where = viewLabelMap[na.lastView] || '玩手机';
