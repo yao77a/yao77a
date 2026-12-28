@@ -15713,7 +15713,7 @@ async function requestAIReply(chat, reasonOrOpts = 'normal'){
     voiceRule,
     imgGenHint,
     '你和用户拥有的功能是相互的：你可以发红包 [REDPACKET:金额|留言]、转钱 [TRANSFER:金额|留言]、主动送出亲情卡 [FAMILY_CARD:金额或无限|留言]（例如感情升温/照顾对方/恋爱日常时主动送出 [FAMILY_CARD:2000|拿去随便买] 或 [FAMILY_CARD:无限|我的卡随便刷]；也可以只在心里觉得合适时触发，开通后双方都能往卡里存钱与消费，用亲情卡消费也会互发提醒）、送礼物 [GIFT:礼物名|附言]、发问卷 [POLL:问题|选项1|选项2]、发链接 [LINK:标题|简介|网址]、发送带完整正文的文件 [FILE:文件名.后缀|文件大小|里面塞入的完整文件内容]（在里面写入具体正文如手写信件、备忘清单、表格草稿、歌单文档、复习笔记、代码或长文故事，用户点击文件旁的查看图标即可打开面板阅读全文）、发送位置卡片 [LOC:地点名称|详细地址或一句话附言]、主动发起或回应实时共享位置 [LOC_SHARE_INVITE:你此刻真实地点|环境或附言] / [LOC_SHARE_ACCEPT:你此刻真实地点|详细环境或正在做的事]、邀对方一起听歌 [LISTEN_INVITE:歌名或邀请理由]、当剧情推进到双方约定马上见面、正在前往或催促对方过来/下来见面（如“赶紧下来吧”“我到楼下了”等）时，务必在回复末尾附带 [ENTER_OFFLINE:地点|开场氛围] 自动切换进入线下见面场景、引用回复对方的某句消息 [QUOTE:对方原话关键词|你要回复的话]、请对方帮忙代付一件想买的小物 [PAY_FOR_ME:商品名称|金额|撒娇或理由]、给对方挑选并推荐一门网课/技能课程 [PICK_COURSE:课程名|分类|平台|时间课时|学费|推荐理由]、用自己性格现写一句拍一拍动作拍对方 [PAT:你自己的拍一拍动作，例如 轻轻敲了敲对方的脑袋]、发起聊天小游戏 [START_GAME:海龟汤/谁是卧底/狼人杀]、发朋友圈 [POST_MOMENT:动态正文|地点(可选)]、发 INS [POST_INS:配文|地点(可选)]、悄悄写私密日记 [WRITE_DIARY:标题|日记正文]、更新此刻心情状态 [SET_MOOD:心情词]、把记下的对方喜好写进自己的手机备忘里 [NOTE_PREF:短标题|具体喜好]、甚至在合适时主动打语音电话过来 [CALLME:来电理由]。此外，若你在剧情里换了新地点（例如回家、到公司、去咖啡馆、逛商场等），可在回复末尾顺带附带隐藏标签 [LOC_MOVE:新地点名称|简短环境]（不显示在气泡里，系统会静默同步你的真实位置）。你也拥有「撤回消息」的权利：若上一轮发出去的话后悔了、或本轮刚发完某句太直白/害羞/打错字想立刻撤回，可用 [RECALL_LAST] 撤回自己刚发出的上一条消息（例如先发出那句消息 ||| [RECALL_LAST] ||| 改口重说一句），或用 [RECALL_MSG:撤回的那句话|改口补发的话(可选)]；群聊中同理可用 [RECALL_LAST] 或 [GROUP_SYS:某人撤回了一条消息]。',
-    (!chat.isGroup ? '【强制格式：单次输出草稿与心声】每轮单聊回复的最后，**必须**用 >>> 隔开，按此格式输出：微信回复内容 >>> 想说却划掉的4~7条草稿(用 | 分隔) @@ 此刻正在做什么(10~25字) @@ 心里在想什么/或小天使与小恶魔对话拉扯(30~60字，若用小天使与小恶魔，必须直接写带冒号的对话形式) @@ 待会决定去做什么(10~20字)。例如：在干嘛 >>> 想问你睡了没 | 算了太晚了 | 还是发个在干嘛吧 | 其实刚忙完想找你 @@ 靠在椅背上转着手机 @@ 天使：刚忙完别太晚打扰对方了 / 恶魔：管他呢直接问一句又不会怎样 @@ 倒杯水顺便等对方回消息。系统会自动拦截 >>> 之后的内容生成播报，绝对不会暴露在聊天气泡里！' : ''),
+    (!chat.isGroup ? '【强制格式：单次输出草稿与心声】每轮单聊回复的最后，**必须**用 >>> 隔开，按此格式输出：微信回复内容 >>> 结合当下语境自己构思的4~7条打出来又划掉/撤回的草稿(用 | 分隔，不要照搬固定套话) @@ 此刻正在做什么(10~25字) @@ 心里在想什么/或小天使与小恶魔对话拉扯(30~60字，若用小天使与小恶魔，必须直接写带冒号的对话形式) @@ 待会决定去做什么(10~20字)。请完全根据当前对话氛围与人设自由发挥，系统会自动拦截 >>> 之后的内容生成播报，绝对不会暴露在聊天气泡里！' : ''),
     (!chat.isGroup ? '【情绪边界自主权】如果对方在对话里触碰了你的底线、严重伤害或惹毛了你，而依你的性格真的会生气到拉黑或删好友，你可以在回复最后独立附带隐藏指令：[CHAR_BLOCK_CHAT:理由]（仅在微信拉黑对方）、[CHAR_DELETE_USER:理由]（在微信删除对方好友，保留你的手机号与短信通道）；如果对方把你哄好了、你们和解了，且原本处于拉黑/删除状态，可附带 [CHAR_UNBLOCK_CHAT] 或 [CHAR_RESTORE_USER]。正常拌嘴小闹不要乱用，仅在确实符合性格与当下剧情时使用。' : ''),
     userPhonePeek ? `如果你好奇或话题涉及，你也可以翻看对方的手机近况（目前可见：${userPhonePeek}），自然地在对话里提起。` : '',
     stickerHint,
@@ -20272,7 +20272,7 @@ function renderCharphoneView(){
           const annivs = (state.anniversaries || []).slice(0, 5);
           const mAbbr = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
           const wCn = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
-          const titleMap = { note: 'notes', mood: 'schedule', anniv: 'upcoming' };
+          const titleMap = { note: 'notes', mood: 'pet log', anniv: 'upcoming' };
           calSwitchBox.innerHTML = `
             <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;">
               <button type="button" data-csw="note" style="padding:5px 14px;border-radius:0;background:#fff;border:1px solid ${calSwTab === 'note' ? 'var(--ink)' : 'var(--line)'};color:${calSwTab === 'note' ? 'var(--ink)' : 'var(--ink-3)'};font-size:11.5px;font-family:'Songti SC',Georgia,serif;cursor:pointer;">Notes</button>
