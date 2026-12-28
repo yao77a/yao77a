@@ -10435,6 +10435,20 @@ function openMapZoneActionModal(pin){
       if(state.mapHomePinIds) delete state.mapHomePinIds[pin.id];
       if(state.mapWorkPinIds) delete state.mapWorkPinIds[pin.id];
       if(state.mapCharHomePinIds) delete state.mapCharHomePinIds[pin.id];
+      Object.values(state.mapHomeByUser || {}).forEach(m => { if(m) delete m[pin.id]; });
+      Object.values(state.mapWorkByUser || {}).forEach(m => { if(m) delete m[pin.id]; });
+      Object.values(state.mapCharHomeByChar || {}).forEach(m => { if(m) delete m[pin.id]; });
+      Object.values(state.mapCharWorkByChar || {}).forEach(m => { if(m) delete m[pin.id]; });
+      Object.values(state.charLocations || {}).forEach(cl => {
+        if(cl && (cl.pinId === pin.id || (cl.locName && cl.locName === pin.name))){
+          cl.pinId = '';
+          cl.locName = '';
+          cl.locDetail = '';
+        }
+      });
+      if(!state.deletedMapLocKeys || !Array.isArray(state.deletedMapLocKeys)) state.deletedMapLocKeys = [];
+      const delKey = `${getActiveMapCity()}::${pin.name}::${pin.detail || ''}`;
+      if(!state.deletedMapLocKeys.includes(delKey)) state.deletedMapLocKeys.push(delKey);
       saveState();
       closeModal();
       renderMapApp();
@@ -10568,6 +10582,8 @@ function getAllMapLocations(){
         const msgCity = (m.city || defaultCity || city).trim();
         if(msgCity !== city) return;
         const key = `${m.locName}::${m.locDetail || ''}`;
+        const delKey = `${city}::${key}`;
+        if(Array.isArray(state.deletedMapLocKeys) && state.deletedMapLocKeys.includes(delKey)) return;
         if(!seenChatKeys.has(key)){
           seenChatKeys.add(key);
           const z = inferMapZone(m.locName, m.locDetail);
